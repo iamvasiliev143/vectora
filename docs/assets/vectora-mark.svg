@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="291 180 740 740" width="740" height="740">
+  <title>Vectora</title>
+  <defs>
+    <linearGradient id="vl" x1="380" y1="360" x2="660" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EBDDFF"/>
+      <stop offset="0.45" stop-color="#A77BF7"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="vr" x1="880" y1="370" x2="650" y2="530" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9B6CF6"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="300" y1="600" x2="930" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="0.5" stop-color="#A178F5"/>
+      <stop offset="1" stop-color="#C9B0FB"/>
+    </linearGradient>
+    <linearGradient id="star" x1="912" y1="347" x2="1022" y2="458" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#B794F6"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1254" height="1254" fill="#000"/>
+
+  <!-- V mark -->
+  <path d="M750 370 H883 L748 560 L624 560 Z" fill="url(#vr)"/>
+  <path d="M357 368 H492 Q510 368 522 384 L700 635 L625 742 Z" fill="url(#vl)" stroke="#000" stroke-width="16" paint-order="stroke"/>
+
+  <!-- orbit: crescent in front of the V, with a background-coloured gap -->
+  <g transform="translate(606 530) scale(1.06 1.04) rotate(-12.5) translate(-614 -548)">
+    <path id="orbit" fill-rule="evenodd"
+      d="M392 512
+         C 300 548, 292 590, 360 606
+         C 470 640, 700 626, 860 576
+         C 940 550, 960 520, 900 500
+         C 960 522, 930 548, 850 562
+         C 690 586, 480 588, 388 570
+         C 344 560, 348 538, 392 512 Z"
+      fill="url(#ring)" stroke="#000" stroke-width="14" paint-order="stroke"/>
+  </g>
+
+  <!-- sparkle -->
+  <path d="M968 347 C972 390 980 400 1022 404 C980 408 972 418 968 458 C964 418 956 408 914 404 C956 400 964 390 968 347 Z" fill="url(#star)"/>
+</svg>
