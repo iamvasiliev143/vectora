@@ -23,6 +23,7 @@ Project terms. A new term is added here first and only then used in documents, c
 | Decision agent | A read-only agent that compares alternatives on a standard matrix and recommends with a confidence score; never writes code. | [Decision board](catalog/agents.md#decision-board) |
 | Decision record | A structured comparison of options with weights, scores, recommendation, confidence and reversal conditions. | [Template](../templates/decision-record.md) |
 | Department | A group of agents with a shared mission and a core lead. | [Structure](organization/structure.md#departments) |
+| Edition | One of the ways Vectora is offered: Kit (MIT, in any repository), Core (open source, self-hosted), Cloud (hosted by us), Enterprise (in the customer's infrastructure). | [Product](../PRODUCT.md#editions) |
 | Eval case | A reference task with input, expected result and rubric that proves an agent or skill works. | [Evals](../evals/README.md) |
 | Fallback agent | The core agent that covers an extended agent's zone when the extended agent is not in the active profile. | [Structure](organization/structure.md#activation-profiles) |
 | Handoff report | Result, changed files, evidence of checks, limitations, open questions and the next owner. | [Template](../templates/handoff-report.md) |

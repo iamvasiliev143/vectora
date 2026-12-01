@@ -6,6 +6,8 @@ Self-hosted, open-source workspace for developers and coding agents (Claude Code
 
 > Status: pre-alpha skeleton. Part of the [vectora-os](https://github.com/vectora-os) organization.
 
+What Vectora is, its editions (Kit, Core, Cloud, Enterprise) and where the line between them is — [PRODUCT.md](PRODUCT.md); phases — [ROADMAP.md](ROADMAP.md).
+
 ## Run
 
 ```bash
