@@ -1,4 +1,4 @@
-// The project's package manager: AI OS scripts run through it, and hints name it, so a pnpm, Yarn or Bun
+// The project's package manager: Vectora Kit scripts run through it, and hints name it, so a pnpm, Yarn or Bun
 // project that forbids npm (devEngines.packageManager with onFail: error) keeps working.
 // Order: package.json `packageManager` → `devEngines.packageManager` → lockfile → npm.
 import { existsSync, readFileSync } from 'node:fs';

@@ -1,5 +1,5 @@
 // Installation manifest (aios.manifest.json): classifies repository paths as managed, seed, block or excluded.
-// Used by the installer (bin/ai-os.mjs) and by check:framework (framework files must be self-contained).
+// Used by the installer (bin/vectora-kit.mjs) and by check:framework (framework files must be self-contained).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 

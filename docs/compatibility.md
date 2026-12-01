@@ -2,7 +2,7 @@
 
 ## Framework versions
 
-AI Engineering OS follows [Semantic Versioning](https://semver.org/). The version is in the framework's `package.json` and in each installed project's `.aios/lock.json`; `ai-os status` compares them.
+Vectora Kit follows [Semantic Versioning](https://semver.org/). The version is in the framework's `package.json` and in each installed project's `.aios/lock.json`; `vectora-kit status` compares them.
 
 | Change | Version bump |
 | --- | --- |
@@ -10,7 +10,7 @@ AI Engineering OS follows [Semantic Versioning](https://semver.org/). The versio
 | New agents, skills, workflows, profiles, runtimes, commands; backward-compatible schema additions | minor |
 | Content fixes and clarifications, bug fixes in tooling | patch |
 
-Migrations between major versions are described in the changelog and handled by `ai-os update` where possible (for example, files generated before 1.0 are recognized and replaced).
+Migrations between major versions are described in the changelog and handled by `vectora-kit update` where possible (for example, files generated before 1.0 are recognized and replaced).
 
 ## Requirements
 
@@ -37,4 +37,4 @@ To report a verified combination, record the runtime version, the framework vers
 
 ## Changelog
 
-Release history of the framework is kept in its source repository: https://github.com/iamvasiliev143/ai-os/blob/main/CHANGELOG.md
+Release history of the framework is kept in its source repository: https://github.com/vectora-os/kit/blob/main/CHANGELOG.md

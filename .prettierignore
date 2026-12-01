@@ -10,7 +10,7 @@ pnpm-lock.yaml
 **/out-tsc
 LICENSE
 
-# AI Engineering OS (managed by ai-os update; formatted upstream)
+# Vectora Kit (managed by vectora-kit update; formatted upstream)
 .agents/
 .aios/
 .aios.yml

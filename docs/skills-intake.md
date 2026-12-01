@@ -1,11 +1,11 @@
 # Third-party skills intake
 
-Official agent skills for the chosen stack, taken in on 2026-12-01 through the AI OS intake procedure (`.agents/skills/skill-engineering/references/external-intake.md`): cloned at a pinned commit into a quarantine folder outside the repository, reviewed as text (license, scripts, hooks, MCP requirements, instructions, stack), nothing from them was run. Pinned skills live in `.agents/skills/<name>/` unchanged, with the source license file where the source has one, and are recorded in [`skills-lock.json`](../skills-lock.json) (source, commit, folder hash). Updating one means repeating the intake.
+Official agent skills for the chosen stack, taken in on 2026-12-01 through the Vectora Kit intake procedure (`.agents/skills/skill-engineering/references/external-intake.md`): cloned at a pinned commit into a quarantine folder outside the repository, reviewed as text (license, scripts, hooks, MCP requirements, instructions, stack), nothing from them was run. Pinned skills live in `.agents/skills/<name>/` unchanged, with the source license file where the source has one, and are recorded in [`skills-lock.json`](../skills-lock.json) (source, commit, folder hash). Updating one means repeating the intake.
 
 | Skill | Source @ commit | License | Decision | Reason |
 | --- | --- | --- | --- | --- |
-| `angular-developer` | `angular/angular` `skills/dev-skills/angular-developer` @ `99535e1` | MIT (Google) | pinned | Official, current Angular. Overlaps the AI OS `angular` skill, which stays as the short method; this one is the reference. |
-| `nestjs` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned, replaces the AI OS `nestjs` skill | Official, written for NestJS 12. Mentions NestJS Observe — overridden by the telemetry invariant in `AGENTS.md`. |
+| `angular-developer` | `angular/angular` `skills/dev-skills/angular-developer` @ `99535e1` | MIT (Google) | pinned | Official, current Angular. Overlaps the Vectora Kit `angular` skill, which stays as the short method; this one is the reference. |
+| `nestjs` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned, replaces the Vectora Kit `nestjs` skill | Official, written for NestJS 12. Mentions NestJS Observe — overridden by the telemetry invariant in `AGENTS.md`. |
 | `nestjs-feature` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned | Endpoints with Zod / Standard Schema validation — matches `packages/contracts`. Its structure reference recommends Observe — overridden as above. |
 | `nestjs-testing` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned | Vitest in ESM projects — matches the server setup. |
 | `nestjs-data` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned | Drizzle is the chosen ORM; adding `@nestjs/drizzle` itself still needs an ADR. |

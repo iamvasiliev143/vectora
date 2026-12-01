@@ -82,8 +82,8 @@ Violating any invariant is a blocker.
 - Definition of Done: acceptance criteria met, API and UI integrated, permissions tested, audit in place, contracts updated, a11y checked, docs updated.
 
 <!-- prettier-ignore-start -->
-<!-- aios:start — managed by AI Engineering OS; edit outside this block -->
-## AI Engineering OS
+<!-- aios:start — managed by Vectora Kit; edit outside this block -->
+## Vectora Kit
 
 This repository runs an AI engineering organization: agents with skills, workflows, councils, Project Brain, a runtime and quality gates. Humans own product vision and final approval; everything else is delegated to agents within their autonomy level. Overview — [docs/concepts.md](docs/concepts.md); installation and commands — [docs/installation.md](docs/installation.md).
 

@@ -1,14 +1,14 @@
 # Installation, configuration and commands
 
-AI Engineering OS installs into any repository: a new project, an existing codebase in any language, a solo project or an enterprise monorepo. It needs Node.js (version in `engines` of the framework's `package.json`) only to run its zero-dependency tooling; your product can be written in anything.
+Vectora Kit installs into any repository: a new project, an existing codebase in any language, a solo project or an enterprise monorepo. It needs Node.js (version in `engines` of the framework's `package.json`) only to run its zero-dependency tooling; your product can be written in anything.
 
 ## Install
 
 ```bash
 cd my-project
-npx iamvasiliev143/ai-os init
-npx iamvasiliev143/ai-os init --profile solo-dev --runtimes claude,cursor
-npx iamvasiliev143/ai-os init --dry-run       # show what would change
+npx vectora-os/kit init
+npx vectora-os/kit init --profile solo-dev --runtimes claude,cursor
+npx vectora-os/kit init --dry-run       # show what would change
 ```
 
 npx fetches the installer straight from the GitHub repository; there is no npm package to install.
@@ -18,9 +18,9 @@ npx fetches the installer straight from the GitHub repository; there is no npm p
 Run the installer with the project's own package manager. npm refuses to run any command, `npx` included, in a project whose `package.json` declares another package manager in `devEngines.packageManager` with `onFail: "error"` (`EBADDEVENGINES`):
 
 ```bash
-pnpm dlx github:iamvasiliev143/ai-os init
-yarn dlx github:iamvasiliev143/ai-os init
-bunx github:iamvasiliev143/ai-os init
+pnpm dlx github:vectora-os/kit init
+yarn dlx github:vectora-os/kit init
+bunx github:vectora-os/kit init
 ```
 
 The installed tooling detects the project's package manager (`packageManager` in `package.json`, then `devEngines.packageManager`, then the lockfile, otherwise npm): quality gates run project scripts through it; hints, task cards and generated agent files name it, e.g. `pnpm run check`, `pnpm run brain query "<topic>"` (pnpm, Yarn and Bun need no `--` before script arguments). The seeded `.github/workflows/ai-checks.yml` is built for it as well: package manager setup, dependency install from the lockfile, the Node version from `.nvmrc` or `.node-version`. The commands below use npm; substitute your package manager.
@@ -40,15 +40,15 @@ The rules are in the framework's installation manifest (`aios.manifest.json`):
 | --- | --- | --- |
 | **managed** — framework files | `.agents/`, `workflows/`, `playbooks/`, `templates/`, `checklists/`, `standards/`, `policies/`, `prompts/`, `runtime/`, `scripts/`, `evals/`, `integrations/`, framework docs in `docs/` | Replaced if you did not change them; if you did, yours is kept and the new version is written next to it as `<file>.aios-new` |
 | **seed** — project-owned starting points | `.aios.yml`, `docs/glossary.md`, `docs/adr/README.md`, `project-brain/context/*`, `.github/` workflow and PR template | Created once if missing, never touched again |
-| **blocks** — shared files | `AGENTS.md` and `docs/README.md` (a block between `aios:start`/`aios:end` markers), `.gitignore` (a marked block), `CLAUDE.md` (`@AGENTS.md` line), `package.json` (scripts), `.claude/settings.json` (deny rules) | Only the AI OS part is refreshed; everything else in the file stays yours |
+| **blocks** — shared files | `AGENTS.md` and `docs/README.md` (a block between `aios:start`/`aios:end` markers), `.gitignore` (a marked block), `CLAUDE.md` (`@AGENTS.md` line), `package.json` (scripts), `.claude/settings.json` (deny rules) | Only the Vectora Kit part is refreshed; everything else in the file stays yours |
 
 Existing files are never overwritten on `init`: a framework file that already exists with different content gets an `.aios-new` sibling. An npm script name that already exists (for example `check`) is installed as `aios:check`.
 
 ## Update
 
 ```bash
-npx iamvasiliev143/ai-os update        # from the latest framework version
-npx iamvasiliev143/ai-os status        # installed version, files you changed, pending .aios-new merges
+npx vectora-os/kit update        # from the latest framework version
+npx vectora-os/kit status        # installed version, files you changed, pending .aios-new merges
 ```
 
 `.aios/lock.json` records the installed version and a hash of every framework file as installed. On update, for each framework file:
@@ -153,4 +153,4 @@ Generated files carry a marker; regeneration never deletes files without it. Sup
 
 ## Uninstall
 
-Delete the managed directories listed above, the AI OS blocks (between the `aios` markers) and `.aios/`. Seed files are yours to keep.
+Delete the managed directories listed above, the Vectora Kit blocks (between the `aios` markers) and `.aios/`. Seed files are yours to keep.
