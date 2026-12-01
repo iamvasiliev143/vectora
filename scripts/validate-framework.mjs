@@ -118,7 +118,7 @@ for (const f of scanned) {
 }
 
 // 5. Framework files are self-contained: links from managed files point only to managed, seed or block files,
-//    and anchors only into managed files or into the AI OS block of block files — so an installed copy has no broken links.
+//    and anchors only into managed files or into the Vectora Kit block of block files — so an installed copy has no broken links.
 const manifest = loadManifest(root);
 if (manifest) {
   const BLOCK_ANCHORS = new Set(blockAnchors());
@@ -138,7 +138,7 @@ if (manifest) {
       const cls = classify(manifest, rp);
       if (cls === 'project' || cls === 'exclude') problems.push(`${p}: framework file links to ${rp}, which is not installed with the framework (${cls})`);
       else if (anchor && cls === 'seed') problems.push(`${p}: anchor into a project-owned file ${rp}#${anchor}`);
-      else if (anchor && cls === 'block' && !BLOCK_ANCHORS.has(`${rp}#${anchor}`)) problems.push(`${p}: anchor ${rp}#${anchor} is outside the AI OS block`);
+      else if (anchor && cls === 'block' && !BLOCK_ANCHORS.has(`${rp}#${anchor}`)) problems.push(`${p}: anchor ${rp}#${anchor} is outside the Vectora Kit block`);
     }
   }
 }
@@ -149,7 +149,7 @@ if (manifest?.gitignore && existsSync(join(root, '.gitignore'))) {
   if (!m || m[1].trimEnd() !== manifest.gitignore.join('\n')) problems.push('.gitignore: the aios block differs from aios.manifest.json gitignore');
 }
 
-// Anchors available inside the AI OS block of AGENTS.md and docs/README.md.
+// Anchors available inside the Vectora Kit block of AGENTS.md and docs/README.md.
 function blockAnchors() {
   const out = [];
   for (const f of ['AGENTS.md', 'docs/README.md']) {

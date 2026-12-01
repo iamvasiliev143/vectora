@@ -18,8 +18,8 @@ The framework was a template: projects copied files and then could not take impr
 
 Option 3.
 
-- `aios.manifest.json` classifies every path. Managed files are framework-owned. Seed files are created once and belong to the project. Blocks are shared files where AI OS owns only a marked block, merged npm scripts or deny rules, or a line.
-- `ai-os init | update | status` (`bin/ai-os.mjs`), run straight from the GitHub repository with `npx iamvasiliev143/ai-os init`; publishing to npm is optional and not required. State lives in `.aios/lock.json`, which the project commits.
+- `aios.manifest.json` classifies every path. Managed files are framework-owned. Seed files are created once and belong to the project. Blocks are shared files where Vectora Kit owns only a marked block, merged npm scripts or deny rules, or a line.
+- `vectora-kit init | update | status` (`bin/vectora-kit.mjs`), run straight from the GitHub repository with `npx vectora-os/kit init`; publishing to npm is optional and not required. State lives in `.aios/lock.json`, which the project commits.
 - Update rules: an unchanged file is replaced; a locally changed file is kept, and when the framework also changed it, the new version is written as `<file>.aios-new`; deletions are respected.
 - `.aios.yml` holds the project, its stack (with stack-based agent activation), profile, memory, quality strictness and runtimes. It is injected into generated agents as Project context.
 - Profiles become files in `.agents/profiles/`.

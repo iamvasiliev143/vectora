@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Quality gates (lint, format, types, tests, AI OS checks) run in ai-checks.yml.
+  # Quality gates (lint, format, types, tests, Vectora Kit checks) run in ai-checks.yml.
   build:
     name: nx sync + build
     runs-on: ubuntu-latest

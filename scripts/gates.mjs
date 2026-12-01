@@ -18,7 +18,7 @@ export function loadGates(file = join(root, 'policies', 'quality-gates.json')) {
 }
 
 // Gates marked frameworkOnly (e.g. the framework's own script tests) run only in the framework source repository,
-// not in projects where AI OS is installed (.aios/lock.json present).
+// not in projects where Vectora Kit is installed (.aios/lock.json present).
 export function selectGates(gates, stage, { installed = existsSync(join(root, '.aios', 'lock.json')) } = {}) {
   const order = ['pre-merge', 'pre-release'];
   const upTo = order.indexOf(stage);

@@ -67,7 +67,7 @@ flowchart LR
 
 | Path | Purpose | README |
 | --- | --- | --- |
-| `AGENTS.md`, `CLAUDE.md` | Entry point for every agent: project part plus the AI OS block | — |
+| `AGENTS.md`, `CLAUDE.md` | Entry point for every agent: project part plus the Vectora Kit block | — |
 | `.aios.yml`, `.aios/lock.json` | Project configuration; installed framework version and file hashes | [installation](installation.md) |
 | `.agents/agents/` | Canonical agents (schema: [templates/agent.md](../templates/agent.md)) | [catalog](catalog/agents.md) |
 | `.agents/skills/` | Canonical skills (schema: [templates/skill.md](../templates/skill.md)) | [catalog](catalog/skills.md) |
@@ -82,7 +82,7 @@ flowchart LR
 | `prompts/` | Orchestration, council, review and brain prompts | [README](../prompts/README.md) |
 | `project-brain/` | Persistent project knowledge | [README](../project-brain/README.md) |
 | `evals/` | Reference cases for agents and skills | [README](../evals/README.md) |
-| `examples/` | Worked end-to-end examples | [README](https://github.com/iamvasiliev143/ai-os/tree/main/examples) |
+| `examples/` | Worked end-to-end examples | [README](https://github.com/vectora-os/kit/tree/main/examples) |
 | `integrations/` | Runtimes, GitHub, CI, Notion, MCP | [README](../integrations/README.md) |
 | `runtime/` | Router, task planner, memory loader, executor, reviewer, evaluator | [README](../runtime/README.md) |
 | `scripts/` | Zero-dependency tooling and its tests | [README](../scripts/README.md) |

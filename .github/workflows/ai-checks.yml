@@ -1,6 +1,6 @@
 name: ai-checks
 
-# Pre-merge quality gates of AI Engineering OS (policies/quality-gates.json) on every pull request and push to main.
+# Pre-merge quality gates of Vectora Kit (policies/quality-gates.json) on every pull request and push to main.
 # Make this job a required status check in the branch protection of main.
 on:
   pull_request:
