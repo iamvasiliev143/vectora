@@ -4,6 +4,9 @@
 
 ## Product
 
+- [Product and editions](../PRODUCT.md) — vision, Kit / Core / Cloud / Enterprise and the line between them.
+- [Product roadmap](../ROADMAP.md) — phases and exit criteria.
+
 ## Architecture
 
 - [Architecture decisions (ADR)](adr/README.md) — this project's decisions.
