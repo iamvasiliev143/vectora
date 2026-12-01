@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/vectora-logo.svg" alt="Vectora" width="320"></p>
+
 # Vectora OS
 
 Self-hosted, open-source workspace for developers and coding agents (Claude Code, Codex): issues, documents, ADRs and indexed project knowledge in one place, available to agents over MCP with citations and pinned revisions. Agents work in their own environment and report evidence; humans accept the result.
