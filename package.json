@@ -1,8 +1,8 @@
 {
-  "name": "@vectora/source",
+  "name": "@vectora-os/source",
   "version": "0.0.0",
   "private": true,
-  "description": "VECTORA — self-hosted workspace for developers and coding agents",
+  "description": "Vectora OS — self-hosted workspace for developers and coding agents",
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@12.25.1",
   "engines": {

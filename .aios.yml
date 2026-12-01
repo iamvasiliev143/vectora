@@ -2,7 +2,7 @@
 # Detected by ai-os init; edit freely — this file belongs to the project.
 version: 1
 project:
-  name: vectora
+  name: vectora-os
   type: developer-platform
   description: Self-hosted workspace for developers and coding agents (issues, docs, ADRs, knowledge over MCP).
 stack:

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Response of `GET /api/health`: liveness of the VECTORA instance. */
+/** Response of `GET /api/health`: liveness of the Vectora OS instance. */
 export const HealthResponse = z.object({
   status: z.literal('ok'),
   version: z.string().min(1),
