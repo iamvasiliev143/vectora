@@ -1,5 +1,5 @@
 {
-  "name": "@vectora/cli",
+  "name": "@vectora-os/cli",
   "version": "0.0.1",
   "private": true,
   "nx": {

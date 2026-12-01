@@ -1,6 +1,6 @@
 # Framework decisions (ADR)
 
-Architecture decisions of AI Engineering OS itself. They ship and update with the framework (`ai-os update`); a project records its own decisions in [docs/adr/](../../adr/README.md). Rules and template are the same as for project ADRs ([template](../../../templates/adr.md)).
+Architecture decisions of Vectora Kit itself. They ship and update with the framework (`vectora-kit update`); a project records its own decisions in [docs/adr/](../../adr/README.md). Rules and template are the same as for project ADRs ([template](../../../templates/adr.md)).
 
 | ADR | Title | Status |
 | --- | --- | --- |

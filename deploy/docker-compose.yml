@@ -1,4 +1,4 @@
-# VECTORA: two containers — the app and Postgres with pgvector.
+# Vectora OS: two containers — the app and Postgres with pgvector.
 # Usage: cd deploy && docker compose up -d   →   http://localhost:8080
 name: vectora
 

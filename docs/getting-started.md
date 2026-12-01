@@ -22,7 +22,7 @@ Expected: `agents:sync — profile "core": 20 of 110 agents generated`, and `gat
 | [Organization structure](organization/structure.md) | Who does what and how requests are routed |
 | [Agent catalog](catalog/agents.md) | All agents, their roles, tier and fallback |
 | [workflows/new-feature.md](../workflows/new-feature.md) | A complete multi-agent flow |
-| [examples/team-invitations](https://github.com/iamvasiliev143/ai-os/tree/main/examples/team-invitations) | The flow on a concrete case, including a council |
+| [examples/team-invitations](https://github.com/vectora-os/kit/tree/main/examples/team-invitations) | The flow on a concrete case, including a council |
 
 ## 3. Choose a profile
 

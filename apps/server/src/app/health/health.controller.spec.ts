@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { HealthResponse } from '@vectora/contracts';
+import { HealthResponse } from '@vectora-os/contracts';
 import { HealthController } from './health.controller.js';
 
 describe('HealthController', () => {

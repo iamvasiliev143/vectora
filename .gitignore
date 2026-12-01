@@ -53,7 +53,7 @@ vitest.config.*.timestamp*
 
 __screenshots__/
 
-# aios:start — managed by AI Engineering OS; edit outside this block
+# aios:start — managed by Vectora Kit; edit outside this block
 # Secrets
 .env
 .env.*

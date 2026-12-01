@@ -1,8 +1,12 @@
-# VECTORA
+<p align="center"><img src="docs/assets/vectora-logo.svg" alt="Vectora" width="320"></p>
+
+# Vectora OS
 
 Self-hosted, open-source workspace for developers and coding agents (Claude Code, Codex): issues, documents, ADRs and indexed project knowledge in one place, available to agents over MCP with citations and pinned revisions. Agents work in their own environment and report evidence; humans accept the result.
 
-> Status: pre-alpha skeleton. The name is a working title.
+> Status: pre-alpha skeleton. Part of the [vectora-os](https://github.com/vectora-os) organization.
+
+What Vectora is, its editions (Kit, Core, Cloud, Enterprise) and where the line between them is — [PRODUCT.md](PRODUCT.md); phases — [ROADMAP.md](ROADMAP.md).
 
 ## Run
 
