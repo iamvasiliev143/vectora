@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Single VECTORA image: NestJS server (api + mcp + worker by ROLE) and the Angular web build.
+# Single Vectora OS image: NestJS server (api + mcp + worker by ROLE) and the Angular web build.
 # Build from the repository root: docker build -f deploy/Dockerfile .
 
 ARG NODE_IMAGE=node:26-bookworm-slim

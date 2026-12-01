@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthResponse } from '@vectora/contracts';
+import { HealthResponse } from '@vectora-os/contracts';
 
 @Controller('health')
 export class HealthController {

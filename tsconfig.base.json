@@ -16,11 +16,11 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@vectora/source"],
+    "customConditions": ["@vectora-os/source"],
     "noUncheckedSideEffectImports": false,
     "types": ["*"],
     "paths": {
-      "@vectora/ui": ["./packages/ui/src/index.ts"]
+      "@vectora-os/ui": ["./packages/ui/src/index.ts"]
     }
   }
 }

@@ -15,7 +15,7 @@ describe('App', () => {
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('tui-root')).not.toBeNull();
-    expect(root.querySelector('h1')?.textContent).toContain('VECTORA');
+    expect(root.querySelector('h1')?.textContent).toContain('Vectora OS');
     expect(root.querySelector('button[tuiButton]')?.textContent).toContain(
       'Get started',
     );
