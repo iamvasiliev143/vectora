@@ -23,7 +23,22 @@
     "tags": [
       "type:lib",
       "platform:node"
-    ]
+    ],
+    "targets": {
+      "bench": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "cwd": "packages/knowledge",
+          "command": "tsx eval/bench.ts"
+        }
+      }
+    }
   },
-  "dependencies": {}
+  "dependencies": {},
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.2",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
+  }
 }

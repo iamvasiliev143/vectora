@@ -1,0 +1,40 @@
+import { loadGoldenSet } from './golden-set.js';
+
+describe('golden set (eval/fixtures)', () => {
+  it('is well formed: unique ids, judged chunks exist, expected size and mix', async () => {
+    const { chunks, queries } = await loadGoldenSet();
+
+    const ids = new Set(chunks.map((c) => c.id));
+    expect(ids.size).toBe(chunks.length);
+    expect(chunks.length).toBeGreaterThanOrEqual(230);
+    expect(queries.length).toBeGreaterThanOrEqual(50);
+    expect(new Set(queries.map((q) => q.id)).size).toBe(queries.length);
+
+    for (const chunk of chunks) {
+      expect(['doc', 'adr', 'issue']).toContain(chunk.kind);
+      expect(['en', 'ru', 'uk']).toContain(chunk.lang);
+      expect(chunk.text.length).toBeGreaterThan(40);
+    }
+    for (const query of queries) {
+      const judged = Object.entries(query.relevant);
+      expect(judged.length, query.id).toBeGreaterThan(0);
+      expect(
+        judged.some(([, grade]) => grade === 2),
+        query.id,
+      ).toBe(true);
+      for (const [id, grade] of judged) {
+        expect(ids.has(id), `${query.id} → ${id}`).toBe(true);
+        expect([1, 2]).toContain(grade);
+      }
+    }
+
+    const langs = new Set(chunks.map((c) => c.lang));
+    expect([...langs].sort()).toEqual(['en', 'ru', 'uk']);
+    const types = new Set(queries.map((q) => q.type));
+    expect([...types].sort()).toEqual([
+      'cross-lingual',
+      'lexical',
+      'paraphrase',
+    ]);
+  });
+});
