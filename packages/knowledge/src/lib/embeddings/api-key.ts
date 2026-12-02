@@ -23,8 +23,11 @@ export async function resolveApiKey(
   source: ApiKeySource = {},
 ): Promise<string> {
   if (!KEY_REF.test(ref) || ref.endsWith('_FILE')) {
+    // Quote the value only if it looks like a variable name: an admin may have pasted the key.
+    const shown = /^[A-Z][A-Z0-9_]{0,63}$/.test(ref) ? ` (got ${ref})` : '';
     throw new EmbeddingError(
-      `apiKeyRef must name an environment variable starting with VECTORA_EMBEDDINGS_ (got "${ref.slice(0, 64)}").`,
+      `apiKeyRef must name an environment variable starting with VECTORA_EMBEDDINGS_${shown}, ` +
+        'not hold the key itself.',
       'config',
     );
   }
@@ -55,9 +58,11 @@ export async function resolveApiKey(
       'config',
     );
   }
-  if (/[\r\n]/.test(key)) {
+  // A header value: visible ASCII only. CR/LF would inject headers; tabs, NUL or non-ASCII make
+  // fetch fail locally in a way that looks like a network error.
+  if (!/^[\x21-\x7e]+$/.test(key)) {
     throw new EmbeddingError(
-      `The embeddings API key in ${ref} spans several lines.`,
+      `The embeddings API key in ${ref} has spaces, line breaks or characters outside printable ASCII.`,
       'config',
     );
   }

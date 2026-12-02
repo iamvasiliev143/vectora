@@ -13,7 +13,10 @@ export type FakeFault =
   | 'hang'
   | 'reset'
   | { redirect: string }
-  | { wrongDimension: number };
+  | { wrongDimension: number }
+  | { badIndex: 'missing' | 'duplicate' | 'out-of-range' }
+  | 'null-embedding'
+  | 'not-json';
 
 export interface FakeRequest {
   path: string;
@@ -107,15 +110,21 @@ export class FakeOpenAiServer {
       this.hanging.add(res);
       return;
     }
+    if (fault === 'not-json') {
+      res
+        .writeHead(200, { 'content-type': 'text/html' })
+        .end('<html>proxy login</html>');
+      return;
+    }
     if (fault === 'reset') {
       res.socket?.destroy();
       return;
     }
-    if (fault && 'redirect' in fault) {
+    if (typeof fault === 'object' && 'redirect' in fault) {
       res.writeHead(307, { location: fault.redirect }).end();
       return;
     }
-    if (fault && 'status' in fault) {
+    if (typeof fault === 'object' && 'status' in fault) {
       res
         .writeHead(fault.status, {
           'content-type': 'application/json',
@@ -134,7 +143,7 @@ export class FakeOpenAiServer {
           embeddings: input.map((text) =>
             fakeVector(
               text,
-              fault && 'wrongDimension' in fault
+              typeof fault === 'object' && 'wrongDimension' in fault
                 ? fault.wrongDimension
                 : this.options.dimension,
             ),
@@ -163,7 +172,7 @@ export class FakeOpenAiServer {
       return;
     }
     const dimension =
-      fault && 'wrongDimension' in fault
+      typeof fault === 'object' && 'wrongDimension' in fault
         ? fault.wrongDimension
         : (body.dimensions ?? this.options.dimension);
     const input = body.input ?? [];
@@ -173,6 +182,16 @@ export class FakeOpenAiServer {
       embedding: fakeVector(text, dimension),
     }));
     if (this.shuffle) data.reverse();
+    if (fault === 'null-embedding' && data[0]) {
+      (data[0] as { embedding: unknown }).embedding = null;
+    }
+    if (fault && typeof fault === 'object' && 'badIndex' in fault && data[0]) {
+      const first = data[0] as { index?: number };
+      if (fault.badIndex === 'missing') delete first.index;
+      if (fault.badIndex === 'duplicate' && data[1])
+        first.index = data[1].index;
+      if (fault.badIndex === 'out-of-range') first.index = 99;
+    }
     res
       .writeHead(200, { 'content-type': 'application/json' })
       .end(JSON.stringify({ object: 'list', data, model: body.model }));

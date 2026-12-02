@@ -3,11 +3,12 @@ import {
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
 import pg from 'pg';
-import { STORAGE_PROTOTYPE_SQL } from './storage-prototype.sql.js';
+import { STORAGE_PROTOTYPE_SQL } from '../../testing/storage-prototype.sql.js';
 import {
   createEmbeddingIndexSql,
   dropEmbeddingIndexSql,
   embeddingIndexName,
+  embeddingIndexStateSql,
   nearestChunksSql,
   toVectorLiteral,
 } from './storage.js';
@@ -149,12 +150,81 @@ describe('embedding storage prototype (pgvector 0.8.7, PG 19)', () => {
     }
   });
 
-  it('the partial index rejects a vector of another dimension in that set', async () => {
+  it('rejects a vector of another dimension in a set: the trigger first, the partial index too', async () => {
     const id = await addChunk('stray');
     await expect(embed(db, setA, id, topicVector(0, 12))).rejects.toThrow(
-      /expected 8 dimensions, not 12/,
+      /embedding set \d+ expects 8 dimensions, got 12/,
     );
+    await db.query(
+      'ALTER TABLE knowledge_embedding DISABLE TRIGGER knowledge_embedding_dimension',
+    );
+    try {
+      await expect(embed(db, setA, id, topicVector(0, 12))).rejects.toThrow(
+        /expected 8 dimensions, not 12/,
+      );
+    } finally {
+      await db.query(
+        'ALTER TABLE knowledge_embedding ENABLE TRIGGER knowledge_embedding_dimension',
+      );
+    }
     await db.query('DELETE FROM knowledge_chunk WHERE id = $1', [id]);
+  });
+
+  it('a building set without an index still refuses a wrong dimension', async () => {
+    const building = await createSet(db, 'model-w', 8, 'building');
+    try {
+      await expect(
+        embed(db, building, chunks[0] ?? 0, topicVector(0, 5)),
+      ).rejects.toThrow(/expects 8 dimensions, got 5/);
+    } finally {
+      await db.query('DELETE FROM embedding_set WHERE id = $1', [building]);
+    }
+  });
+
+  it('detects an INVALID index left by a failed concurrent build and rebuilds it', async () => {
+    const setW = await createSet(db, 'model-w', 8, 'building');
+    try {
+      for (const [i, id] of chunks.entries()) {
+        await embed(db, setW, id, topicVector(i, 8));
+      }
+      // A wrong vector that got in some other way (here: the trigger switched off).
+      await db.query(
+        'ALTER TABLE knowledge_embedding DISABLE TRIGGER knowledge_embedding_dimension',
+      );
+      await db.query(
+        'UPDATE knowledge_embedding SET embedding = $1::vector WHERE set_id = $2 AND chunk_id = $3',
+        [toVectorLiteral(topicVector(0, 6)), setW, chunks[0]],
+      );
+      await db.query(
+        'ALTER TABLE knowledge_embedding ENABLE TRIGGER knowledge_embedding_dimension',
+      );
+
+      await expect(db.query(createEmbeddingIndexSql(setW, 8))).rejects.toThrow(
+        /expected 8 dimensions, not 6/,
+      );
+      expect((await db.query(embeddingIndexStateSql(setW))).rows).toEqual([
+        { valid: false },
+      ]);
+      // A retried job: IF NOT EXISTS skips the invalid index silently.
+      await db.query(
+        'DELETE FROM knowledge_embedding WHERE set_id = $1 AND chunk_id = $2',
+        [setW, chunks[0]],
+      );
+      await db.query(createEmbeddingIndexSql(setW, 8));
+      expect((await db.query(embeddingIndexStateSql(setW))).rows).toEqual([
+        { valid: false },
+      ]);
+      // What the reindex job does before a switch: drop the invalid index and build it again.
+      await db.query(dropEmbeddingIndexSql(setW));
+      expect((await db.query(embeddingIndexStateSql(setW))).rows).toEqual([]);
+      await db.query(createEmbeddingIndexSql(setW, 8));
+      expect((await db.query(embeddingIndexStateSql(setW))).rows).toEqual([
+        { valid: true },
+      ]);
+    } finally {
+      await db.query(dropEmbeddingIndexSql(setW));
+      await db.query('DELETE FROM embedding_set WHERE id = $1', [setW]);
+    }
   });
 
   it('allows only one active set', async () => {
@@ -190,6 +260,10 @@ describe('embedding storage prototype (pgvector 0.8.7, PG 19)', () => {
       );
     }
     await db.query(createEmbeddingIndexSql(setB, 12));
+    // Switch only onto a valid index.
+    expect((await db.query(embeddingIndexStateSql(setB))).rows).toEqual([
+      { valid: true },
+    ]);
 
     // Readers keep using A until the switch.
     expect(await activeSet(db)).toBe(setA);

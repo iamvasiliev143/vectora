@@ -1,4 +1,4 @@
-import { loadGoldenSet } from './golden-set.js';
+import { loadGoldenSet } from '../../testing/golden-set.js';
 
 describe('golden set (eval/fixtures)', () => {
   it('is well formed: unique ids, judged chunks exist, expected size and mix', async () => {
@@ -26,6 +26,16 @@ describe('golden set (eval/fixtures)', () => {
         expect(ids.has(id), `${query.id} → ${id}`).toBe(true);
         expect([1, 2]).toContain(grade);
       }
+    }
+
+    // cross-lingual ⇔ every answer graded 2 is in another language than the query.
+    const langOf = new Map(chunks.map((c) => [c.id, c.lang]));
+    for (const query of queries) {
+      const best = Object.entries(query.relevant)
+        .filter(([, grade]) => grade === 2)
+        .map(([id]) => langOf.get(id));
+      const allOther = best.every((lang) => lang !== query.lang);
+      expect(query.type === 'cross-lingual', `${query.id} type`).toBe(allOther);
     }
 
     const langs = new Set(chunks.map((c) => c.lang));

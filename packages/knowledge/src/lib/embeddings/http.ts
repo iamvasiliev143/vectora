@@ -47,14 +47,25 @@ function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-/** `Retry-After` in seconds or as an HTTP date; `null` when absent or unreadable. */
+/**
+ * `Retry-After` in (possibly fractional) seconds or as an HTTP date; `null` when absent or
+ * unreadable, so the normal backoff applies. An HTTP date has letters (day and month names):
+ * anything else, like "1.5x", is not handed to `Date.parse`, which reads odd strings as dates.
+ */
 export function retryAfterMs(
   value: string | null,
   now = Date.now(),
 ): number | null {
   if (!value) return null;
   const trimmed = value.trim();
-  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000;
+  if (/^\d+(\.\d+)?$/.test(trimmed)) return Math.round(Number(trimmed) * 1000);
+  if (
+    !/^[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(
+      trimmed,
+    )
+  ) {
+    return null;
+  }
   const date = Date.parse(trimmed);
   if (Number.isNaN(date)) return null;
   return Math.max(0, date - now);
@@ -71,8 +82,11 @@ function joinPath(base: URL, path: string): URL {
   return url;
 }
 
-/** A provider's error code or type, if it looks like one; never free text from the body. */
-function errorCode(body: string): string | null {
+/**
+ * A provider's error code or type, if it looks like one; never free text from the body, and never
+ * a value that appears in a request header (an endpoint could echo the key back as a "code").
+ */
+function errorCode(body: string, secrets: readonly string[]): string | null {
   try {
     const parsed = JSON.parse(body) as {
       error?: { code?: unknown; type?: unknown } | unknown;
@@ -82,7 +96,8 @@ function errorCode(body: string): string | null {
     for (const candidate of [error?.code, error?.type]) {
       if (
         typeof candidate === 'string' &&
-        /^[A-Za-z0-9_.-]{1,64}$/.test(candidate)
+        /^[A-Za-z0-9_.-]{1,64}$/.test(candidate) &&
+        !secrets.some((secret) => secret.includes(candidate))
       ) {
         return candidate;
       }
@@ -155,24 +170,53 @@ export async function postJson(
     } catch (error) {
       if (!(error instanceof Retryable)) throw error;
       if (attempt >= maxRetries) throw error.error;
+      if (error.delayMs !== null && error.delayMs > RETRY_AFTER_CAP_MS) {
+        // The provider asks for a longer pause than a request should wait: give the job back.
+        throw new EmbeddingError(
+          `${error.error.message} It asks to retry after ${Math.round(error.delayMs / 1000)} s, longer than ${RETRY_AFTER_CAP_MS / 1000} s: not retried now.`,
+          error.error.code,
+          error.error.status,
+        );
+      }
       const backoff = Math.min(BACKOFF_CAP_MS, backoffMs * 2 ** attempt);
-      const delay =
-        error.delayMs !== null
-          ? Math.min(RETRY_AFTER_CAP_MS, error.delayMs)
-          : backoff / 2 + random() * (backoff / 2);
+      const delay = error.delayMs ?? backoff / 2 + random() * (backoff / 2);
       await sleep(delay, request.signal);
     }
   }
 
   async function attemptOnce(): Promise<unknown> {
     request.signal?.throwIfAborted();
-    const base = await assertAllowedBaseUrl(request.baseUrl, options.lookup);
-    const url = joinPath(base, request.path);
-    const endpoint = describeEndpoint(url);
+    // One deadline for the DNS check and the request.
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = request.signal
       ? AbortSignal.any([request.signal, timeout])
       : timeout;
+    let base: URL;
+    try {
+      base = await assertAllowedBaseUrl(
+        request.baseUrl,
+        options.lookup,
+        signal,
+      );
+    } catch (error) {
+      if (request.signal?.aborted) throw request.signal.reason as Error;
+      if (timeout.aborted) {
+        throw new Retryable(
+          new EmbeddingError(
+            `Resolving the embeddings host took longer than ${Math.round(timeoutMs / 1000)} s.`,
+            'timeout',
+          ),
+          null,
+        );
+      }
+      // A name that does not resolve now may resolve on the next attempt; a denied one never will.
+      if (error instanceof EmbeddingError && error.code === 'network') {
+        throw new Retryable(error, null);
+      }
+      throw error;
+    }
+    const url = joinPath(base, request.path);
+    const endpoint = describeEndpoint(url);
 
     let response: Response;
     try {
@@ -236,7 +280,7 @@ export async function postJson(
     }
 
     if (!response.ok) {
-      const code = errorCode(text);
+      const code = errorCode(text, Object.values(request.headers ?? {}));
       const error = new EmbeddingError(
         `The embeddings endpoint ${endpoint} answered HTTP ${response.status}${code ? ` (${code})` : ''}.`,
         'http',

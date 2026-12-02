@@ -24,7 +24,7 @@ import {
   chunkText,
   loadGoldenSet,
   type GoldenQuery,
-} from '../src/lib/eval/golden-set.js';
+} from '../src/testing/golden-set.js';
 import {
   dotProduct,
   meanMetrics,

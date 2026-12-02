@@ -68,11 +68,29 @@ describe('resolveApiKey', () => {
     expect((error as Error).message).not.toContain(KEY);
   });
 
-  it('refuses a key that spans several lines (header injection)', async () => {
-    await expect(
-      resolveApiKey('VECTORA_EMBEDDINGS_API_KEY', {
-        env: { VECTORA_EMBEDDINGS_API_KEY: `${KEY}\r\nX-Evil: 1` },
-      }),
-    ).rejects.toThrow(/several lines/);
+  it.each([
+    ['line breaks (header injection)', `${KEY}\r\nX-Evil: 1`],
+    ['a tab', `sk-a\tb`],
+    ['a NUL', 'sk-a\u0000b'],
+    ['non-ASCII', 'sk-ключ'],
+    ['a space inside', 'sk-a b'],
+  ])('refuses a key with %s', async (_, value) => {
+    const error = await resolveApiKey('VECTORA_EMBEDDINGS_API_KEY', {
+      env: { VECTORA_EMBEDDINGS_API_KEY: value },
+    }).catch((e: unknown) => e);
+    expect((error as Error).message).toMatch(/printable ASCII/);
+    expect((error as Error).message).not.toContain('sk-');
+  });
+
+  it('never quotes an apiKeyRef that looks like a pasted key', async () => {
+    const error = await resolveApiKey('sk-proj-REALSECRETVALUE1234567890', {
+      env: {},
+    }).catch((e: unknown) => e);
+    expect((error as Error).message).toMatch(/not hold the key itself/);
+    expect((error as Error).message).not.toContain('REALSECRET');
+    // A name-shaped mistake is quoted, to help fix it.
+    await expect(resolveApiKey('OPENAI_API_KEY', { env: {} })).rejects.toThrow(
+      /got OPENAI_API_KEY/,
+    );
   });
 });

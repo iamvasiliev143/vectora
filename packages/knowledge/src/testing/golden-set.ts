@@ -24,22 +24,23 @@ export interface GoldenSet {
   queries: GoldenQuery[];
 }
 
-/** `packages/knowledge/eval/fixtures`, from `src/lib/eval` and from `dist/lib/eval` alike. */
+/** `packages/knowledge/eval/fixtures`. */
 export const GOLDEN_SET_DIR = fileURLToPath(
-  new URL('../../../eval/fixtures/', import.meta.url),
+  new URL('../../eval/fixtures/', import.meta.url),
 );
 
 function parseLines<T>(text: string, file: string): T[] {
-  return text
-    .split('\n')
-    .filter((line) => line.trim().length > 0)
-    .map((line, i) => {
-      try {
-        return JSON.parse(line) as T;
-      } catch {
-        throw new Error(`${file}:${i + 1} is not valid JSON`);
-      }
-    });
+  const out: T[] = [];
+  text.split('\n').forEach((line, i) => {
+    if (line.trim().length === 0) return;
+    try {
+      out.push(JSON.parse(line) as T);
+    } catch {
+      // i + 1: the line number in the file, blank lines included.
+      throw new Error(`${file}:${i + 1} is not valid JSON`);
+    }
+  });
+  return out;
 }
 
 export async function loadGoldenSet(dir = GOLDEN_SET_DIR): Promise<GoldenSet> {

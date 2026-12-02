@@ -171,6 +171,8 @@ describe('OpenAI-compatible provider (BYOK) against a fake server', () => {
   });
 
   it('stops at once when the caller aborts, without retrying', async () => {
+    // A long per-attempt timeout: the abort, not the timeout, must end the request.
+    http = { ...http, timeoutMs: 10_000 };
     const p = await provider();
     server.fail('hang');
     const controller = new AbortController();
@@ -178,6 +180,119 @@ describe('OpenAI-compatible provider (BYOK) against a fake server', () => {
     setTimeout(() => controller.abort(new Error('shutdown')), 50);
     await expect(pending).rejects.toThrow('shutdown');
     expect(server.requests).toHaveLength(1);
+  });
+
+  it('stops during the backoff pause when the caller aborts (real sleep)', async () => {
+    const { sleep: _fake, ...real } = http;
+    http = { ...real, backoffMs: 10_000 };
+    const p = await provider();
+    server.fail({ status: 503 });
+    const controller = new AbortController();
+    const started = Date.now();
+    const pending = p.embed(['x'], 'document', controller.signal);
+    setTimeout(() => controller.abort(new Error('shutdown')), 100);
+    await expect(pending).rejects.toThrow('shutdown');
+    expect(Date.now() - started).toBeLessThan(3_000);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  it('follows an HTTP-date Retry-After, and gives up at once on one longer than 60 s', async () => {
+    const p = await provider();
+    server.fail({
+      status: 429,
+      retryAfter: new Date(Date.now() + 3_000).toUTCString(),
+    });
+    await expect(p.embed(['x'], 'document')).resolves.toHaveLength(1);
+    expect(delays[0]).toBeGreaterThan(1_000);
+    expect(delays[0]).toBeLessThanOrEqual(3_000);
+
+    server.requests.length = 0;
+    server.fail({ status: 429, retryAfter: '3600' });
+    const error = await p.embed(['x'], 'document').catch((e: unknown) => e);
+    expect((error as EmbeddingError).status).toBe(429);
+    expect((error as Error).message).toMatch(/retry after 3600 s.*not retried/);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  it.each(['missing', 'duplicate', 'out-of-range'] as const)(
+    'refuses a response with a %s "index"',
+    async (badIndex) => {
+      const p = await provider();
+      server.fail({ badIndex });
+      await expect(p.embed(['a', 'b'], 'document')).rejects.toThrow(
+        /missing, repeated or out-of-range "index"/,
+      );
+      expect(server.requests).toHaveLength(1);
+    },
+  );
+
+  it('reports a non-vector item as a bad response, not as a model change', async () => {
+    const p = await provider();
+    server.fail('null-embedding');
+    const error = await p
+      .embed(['a', 'b'], 'document')
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(EmbeddingError);
+    expect(error).not.toBeInstanceOf(EmbeddingDimensionError);
+    expect((error as EmbeddingError).code).toBe('bad-response');
+  });
+
+  it('refuses a 200 response that is not JSON (a captive proxy page)', async () => {
+    const p = await provider();
+    server.fail('not-json');
+    const error = await p.embed(['x'], 'document').catch((e: unknown) => e);
+    expect((error as EmbeddingError).code).toBe('bad-response');
+    expect((error as Error).message).not.toContain('proxy login');
+  });
+
+  it('checks the address again before every retry (SSRF)', async () => {
+    const port = new URL(baseUrl).port;
+    const answers = ['127.0.0.1', '169.254.169.254'];
+    http = {
+      ...http,
+      lookup: async () => [
+        { address: answers.shift() ?? '169.254.169.254', family: 4 },
+      ],
+    };
+    server.fail({ status: 503 });
+    const error = await createEmbeddingProvider(
+      {
+        provider: 'openai-compatible',
+        baseUrl: `http://localhost:${port}/v1`,
+        model: 'm',
+        apiKeyRef: 'VECTORA_EMBEDDINGS_API_KEY',
+      },
+      { env: { VECTORA_EMBEDDINGS_API_KEY: KEY }, http },
+    ).catch((e: unknown) => e);
+    // The first attempt passed the check and got 503; before the retry the name "moved" to the
+    // metadata address, and the retry is refused without a second request.
+    expect(error).toBeInstanceOf(EmbeddingUrlDeniedError);
+    expect(server.requests).toHaveLength(1);
+  });
+
+  it('retries when the host does not resolve for a moment (restarting container)', async () => {
+    const port = new URL(baseUrl).port;
+    let calls = 0;
+    http = {
+      ...http,
+      lookup: async () => {
+        calls++;
+        if (calls === 1) throw new Error('EAI_AGAIN');
+        return [{ address: '127.0.0.1', family: 4 }];
+      },
+    };
+    const p = await createEmbeddingProvider(
+      {
+        provider: 'openai-compatible',
+        baseUrl: `http://localhost:${port}/v1`,
+        model: 'm',
+        apiKeyRef: 'VECTORA_EMBEDDINGS_API_KEY',
+      },
+      { env: { VECTORA_EMBEDDINGS_API_KEY: KEY }, http },
+    );
+    expect(p?.dimension).toBe(8);
+    expect(calls).toBe(2);
+    expect(delays).toHaveLength(1);
   });
 
   it('does not follow redirects', async () => {
@@ -386,5 +501,13 @@ describe('retryAfterMs', () => {
     expect(retryAfterMs('Wed, 02 Dec 2026 10:00:05 GMT', now)).toBe(5_000);
     expect(retryAfterMs('soon')).toBeNull();
     expect(retryAfterMs(null)).toBeNull();
+  });
+
+  it('reads fractional seconds and refuses what only looks like a date to Date.parse', () => {
+    expect(retryAfterMs('1.5')).toBe(1_500);
+    // Date.parse('1.5') is a date in 2001: it must not become a 0 ms pause.
+    expect(retryAfterMs('1.5x')).toBeNull();
+    expect(retryAfterMs('2026')).toBe(2_026_000);
+    expect(retryAfterMs('12/02/2026')).toBeNull();
   });
 });

@@ -18,6 +18,8 @@ export interface CreateProviderOptions
    * now answers with another size fails here, at startup, instead of on the first write.
    */
   expectDimension?: number;
+  /** Cancels the probe request (shutdown while the endpoint hangs). */
+  signal?: AbortSignal;
 }
 
 /** Model names as Ollama tags and Hugging Face ids use them; nothing that could break a URL or log. */
@@ -47,9 +49,11 @@ function assertBaseUrl(baseUrl: unknown): asserts baseUrl is string {
 async function probeDimension(
   request: BatchRequest,
   model: string,
+  signal?: AbortSignal,
 ): Promise<number> {
   const [vector] = await request(
     withPrefix([PROBE_TEXT], 'document', prefixesFor(model)),
+    signal,
   );
   if (!Array.isArray(vector) || vector.length === 0) {
     throw new EmbeddingError(
@@ -108,7 +112,7 @@ export async function createEmbeddingProvider(
       );
   }
 
-  const dimension = await probeDimension(request, config.model);
+  const dimension = await probeDimension(request, config.model, options.signal);
   if (requested !== undefined && dimension !== requested) {
     throw new EmbeddingDimensionError(
       `Asked ${config.model} for ${requested} dimensions, got ${dimension}: the endpoint ignores ` +

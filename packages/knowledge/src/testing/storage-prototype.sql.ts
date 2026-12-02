@@ -52,4 +52,24 @@ CREATE TABLE knowledge_embedding (
   PRIMARY KEY (set_id, chunk_id)
 );
 CREATE INDEX knowledge_embedding_chunk ON knowledge_embedding (chunk_id);
+
+-- The dimension of a set is checked on every write, also while the set is building and has no
+-- index yet: one wrong vector would otherwise make CREATE INDEX CONCURRENTLY fail and leave an
+-- INVALID index behind.
+CREATE FUNCTION knowledge_embedding_check_dimension() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+  expected integer;
+BEGIN
+  SELECT dimension INTO expected FROM embedding_set WHERE id = NEW.set_id;
+  IF vector_dims(NEW.embedding) <> expected THEN
+    RAISE EXCEPTION 'embedding set % expects % dimensions, got %',
+      NEW.set_id, expected, vector_dims(NEW.embedding);
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER knowledge_embedding_dimension
+  BEFORE INSERT OR UPDATE OF embedding, set_id ON knowledge_embedding
+  FOR EACH ROW EXECUTE FUNCTION knowledge_embedding_check_dimension();
 `;

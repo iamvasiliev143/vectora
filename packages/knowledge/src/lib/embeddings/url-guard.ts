@@ -1,6 +1,25 @@
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { BlockList, isIP } from 'node:net';
-import { EmbeddingUrlDeniedError } from './errors.js';
+import { EmbeddingError, EmbeddingUrlDeniedError } from './errors.js';
+
+/** `dns.lookup` takes no signal: stop waiting for it when the signal fires. */
+function abortable<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return promise;
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(signal.reason as Error);
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener('abort', onAbort);
+        reject(error as Error);
+      },
+    );
+  });
+}
 
 /**
  * SSRF policy for the embeddings base URL (spec §6). The URL is set by an instance admin, so the
@@ -11,7 +30,8 @@ import { EmbeddingUrlDeniedError } from './errors.js';
  *
  * Known limitation: the names are resolved here, before the request, and `fetch` resolves them
  * again. A DNS answer that changes in between (DNS rebinding) is not caught; pinning the address
- * needs a custom dispatcher (undici), which is a new dependency.
+ * needs a custom dispatcher (undici), which is a new dependency. The same holds when the operator
+ * sets NODE_USE_ENV_PROXY=1: the proxy resolves the host itself.
  */
 
 export type AddressClass = 'denied' | 'private' | 'public';
@@ -37,6 +57,12 @@ DENIED.addAddress('::', 'ipv6');
 DENIED.addSubnet('224.0.0.0', 4, 'ipv4');
 DENIED.addSubnet('240.0.0.0', 4, 'ipv4');
 DENIED.addSubnet('ff00::', 8, 'ipv6');
+// IETF protocol assignments (192.0.0.192 was Oracle Cloud's metadata), deprecated site-local,
+// Teredo tunnels and local-use NAT64: the IPv4 behind them cannot be checked.
+DENIED.addSubnet('192.0.0.0', 24, 'ipv4');
+DENIED.addSubnet('fec0::', 10, 'ipv6');
+DENIED.addSubnet('2001::', 32, 'ipv6');
+DENIED.addSubnet('64:ff9b:1::', 48, 'ipv6');
 
 const PRIVATE = new BlockList();
 PRIVATE.addSubnet('127.0.0.0', 8, 'ipv4');
@@ -49,19 +75,43 @@ PRIVATE.addSubnet('100.64.0.0', 10, 'ipv4');
 // Unique local IPv6.
 PRIVATE.addSubnet('fc00::', 7, 'ipv6');
 
-/** IPv4 carried inside IPv6 (::ffff:a.b.c.d, NAT64 64:ff9b::a.b.c.d) is judged as that IPv4. */
+/** The eight 16-bit groups of a valid IPv6 address (a trailing dotted IPv4 counts as two). */
+function ipv6Groups(address: string): number[] {
+  let text = address.toLowerCase();
+  const dotted = /(\d+\.\d+\.\d+\.\d+)$/.exec(text);
+  if (dotted?.[1]) {
+    const [a = 0, b = 0, c = 0, d = 0] = dotted[1].split('.').map(Number);
+    text = `${text.slice(0, -dotted[1].length)}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
+  }
+  const [head = '', tail] = text.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const zeros = tail === undefined ? 0 : 8 - left.length - right.length;
+  return [...left, ...Array<string>(zeros).fill('0'), ...right].map((g) =>
+    parseInt(g, 16),
+  );
+}
+
+const toIpv4 = (high: number, low: number) =>
+  [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
+
+/**
+ * The IPv4 address an IPv6 address carries, judged as that IPv4: mapped (::ffff:a.b.c.d), SIIT
+ * (::ffff:0:a.b.c.d), IPv4-compatible (::a.b.c.d), NAT64 (64:ff9b::a.b.c.d) and 6to4
+ * (2002:aabb:ccdd::). Teredo and local-use NAT64 are denied outright instead.
+ */
 function embeddedIpv4(address: string): string | null {
-  const lower = address.toLowerCase();
-  const match = /^(?:::ffff:|64:ff9b::)(.+)$/.exec(lower);
-  if (!match?.[1]) return null;
-  const rest = match[1];
-  if (isIP(rest) === 4) return rest;
-  // Hex form, e.g. ::ffff:a9fe:a9fe.
-  const hex = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(rest);
-  if (!hex?.[1] || !hex[2]) return null;
-  const high = parseInt(hex[1], 16);
-  const low = parseInt(hex[2], 16);
-  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
+  const g = ipv6Groups(address);
+  const zero = (from: number, to: number) =>
+    g.slice(from, to).every((x) => x === 0);
+  const [g0 = 0, g1 = 0, g2 = 0, , g4 = 0, g5 = 0, g6 = 0, g7 = 0] = g;
+  if (zero(0, 5) && g5 === 0xffff) return toIpv4(g6, g7);
+  if (zero(0, 4) && g4 === 0xffff && g5 === 0) return toIpv4(g6, g7);
+  // ::/96 except :: and ::1 (judged as themselves).
+  if (zero(0, 6) && (g6 !== 0 || g7 > 1)) return toIpv4(g6, g7);
+  if (g0 === 0x64 && g1 === 0xff9b && zero(2, 6)) return toIpv4(g6, g7);
+  if (g0 === 0x2002) return toIpv4(g1, g2);
+  return null;
 }
 
 export function classifyAddress(address: string): AddressClass {
@@ -79,11 +129,14 @@ export function classifyAddress(address: string): AddressClass {
 
 /**
  * Checks the base URL and every address its host resolves to, right before a request. Returns the
- * parsed URL; throws `EmbeddingUrlDeniedError` with the reason.
+ * parsed URL; throws `EmbeddingUrlDeniedError` with the reason. A name that does not resolve (or
+ * not before `signal` fires) is a network error, which the caller may retry: in compose, a
+ * restarting `ollama` container briefly has no DNS entry.
  */
 export async function assertAllowedBaseUrl(
   baseUrl: string,
   lookup: Lookup = defaultLookup,
+  signal?: AbortSignal,
 ): Promise<URL> {
   let url: URL;
   try {
@@ -106,16 +159,17 @@ export async function assertAllowedBaseUrl(
   if (isIP(host)) {
     addresses = [host];
   } else {
+    signal?.throwIfAborted();
     try {
-      addresses = (await lookup(host)).map((a) => a.address);
-    } catch {
-      throw new EmbeddingUrlDeniedError(
-        `Cannot resolve the embeddings host ${host}.`,
-      );
+      addresses = (await abortable(lookup(host), signal)).map((a) => a.address);
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      addresses = [];
     }
     if (addresses.length === 0) {
-      throw new EmbeddingUrlDeniedError(
+      throw new EmbeddingError(
         `Cannot resolve the embeddings host ${host}.`,
+        'network',
       );
     }
   }

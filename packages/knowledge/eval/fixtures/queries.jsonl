@@ -1,6 +1,6 @@
 {"id":"q01","lang":"en","type":"lexical","query":"LARKSPUR_BACKUP_CRON schedule","relevant":{"doc-backup-01":2,"doc-backup-06":2}}
 {"id":"q02","lang":"en","type":"paraphrase","query":"how long do we keep old nightly dumps before they get deleted","relevant":{"doc-backup-02":2,"iss-1201":1}}
-{"id":"q03","lang":"ru","type":"paraphrase","query":"как вернуть данные из резервной копии","relevant":{"doc-backup-03":2,"doc-mig-04":1,"iss-1202":1}}
+{"id":"q03","lang":"ru","type":"cross-lingual","query":"как вернуть данные из резервной копии","relevant":{"doc-backup-03":2,"doc-mig-04":1,"iss-1202":1}}
 {"id":"q04","lang":"en","type":"cross-lingual","query":"encrypt the backup before uploading it to object storage","relevant":{"doc-backup-04":2}}
 {"id":"q05","lang":"uk","type":"cross-lingual","query":"як перевірити, що резервна копія справна","relevant":{"doc-backup-05":2}}
 {"id":"q06","lang":"en","type":"paraphrase","query":"why did we pick this compression for dumps","relevant":{"adr-004":2}}
@@ -24,16 +24,16 @@
 {"id":"q24","lang":"en","type":"paraphrase","query":"merge keyword matches with similarity results","relevant":{"adr-022":2,"doc-search-01":2}}
 {"id":"q25","lang":"ru","type":"cross-lingual","query":"поиск не находит идентификатор с подчёркиваниями","relevant":{"iss-1702":2}}
 {"id":"q26","lang":"en","type":"cross-lingual","query":"Russian word forms are not matched by search","relevant":{"iss-1703":2,"doc-search-04":1}}
-{"id":"q27","lang":"en","type":"paraphrase","query":"switch to another embedding model without downtime","relevant":{"doc-search-03":2,"doc-emb-04":2,"iss-4503":1,"iss-4502":1}}
+{"id":"q27","lang":"en","type":"cross-lingual","query":"switch to another embedding model without downtime","relevant":{"doc-search-03":2,"doc-emb-04":2,"iss-4503":1,"iss-4502":1}}
 {"id":"q28","lang":"ru","type":"cross-lingual","query":"удалённый из проекта участник ещё видит документы на втором контейнере","relevant":{"iss-1801":2,"doc-cache-02":1,"iss-3301":1}}
 {"id":"q29","lang":"en","type":"paraphrase","query":"process memory keeps growing until it is killed","relevant":{"iss-1802":2,"iss-2501":2}}
 {"id":"q30","lang":"en","type":"lexical","query":"maximum attachment upload size","relevant":{"doc-upload-01":2,"iss-1901":2}}
-{"id":"q31","lang":"ru","type":"cross-lingual","query":"вложение SVG выполняет скрипт в браузере","relevant":{"iss-1902":2,"doc-upload-04":2}}
+{"id":"q31","lang":"ru","type":"paraphrase","query":"вложение SVG выполняет скрипт в браузере","relevant":{"iss-1902":2,"doc-upload-04":2}}
 {"id":"q32","lang":"en","type":"cross-lingual","query":"keep attachments in MinIO","relevant":{"doc-upload-03":2,"adr-028":1}}
 {"id":"q33","lang":"ru","type":"lexical","query":"письма не приходят, проверить SMTP","relevant":{"doc-notify-03":2,"doc-notify-01":1}}
 {"id":"q34","lang":"en","type":"paraphrase","query":"daily summary email arrives in the middle of the night","relevant":{"iss-2001":2,"iss-2902":1}}
 {"id":"q35","lang":"en","type":"cross-lingual","query":"mail server password leaked into the logs","relevant":{"iss-2002":2,"iss-3302":1}}
-{"id":"q36","lang":"uk","type":"paraphrase","query":"що дозволено учаснику з роллю спостерігача","relevant":{"doc-perm-01":2,"doc-perm-03":2,"iss-2102":1,"iss-2101":1}}
+{"id":"q36","lang":"uk","type":"cross-lingual","query":"що дозволено учаснику з роллю спостерігача","relevant":{"doc-perm-01":2,"doc-perm-03":2,"iss-2102":1,"iss-2101":1}}
 {"id":"q37","lang":"en","type":"paraphrase","query":"does an instance admin automatically see every project","relevant":{"doc-perm-02":2}}
 {"id":"q38","lang":"ru","type":"cross-lingual","query":"почему права проверяются в коде, а не политиками RLS","relevant":{"adr-031":2}}
 {"id":"q39","lang":"en","type":"cross-lingual","query":"audit log does not show who revoked a token","relevant":{"iss-2201":2,"doc-audit-01":1}}
@@ -47,10 +47,10 @@
 {"id":"q47","lang":"uk","type":"lexical","query":"форми множини в українському перекладі","relevant":{"iss-2601":2}}
 {"id":"q48","lang":"en","type":"cross-lingual","query":"create the first admin without the password on the command line","relevant":{"doc-cli-03":2,"iss-2702":2}}
 {"id":"q49","lang":"en","type":"paraphrase","query":"spreadsheet export from Excel imports as a single column","relevant":{"iss-2801":2}}
-{"id":"q50","lang":"ru","type":"lexical","query":"импорт проекта из Jira","relevant":{"doc-import-01":2,"iss-2802":2}}
+{"id":"q50","lang":"ru","type":"cross-lingual","query":"импорт проекта из Jira","relevant":{"doc-import-01":2,"iss-2802":2}}
 {"id":"q51","lang":"en","type":"paraphrase","query":"the nightly job ran twice with two worker containers","relevant":{"iss-2901":2}}
 {"id":"q52","lang":"en","type":"lexical","query":"agent approved its own run","relevant":{"iss-3901":2,"adr-061":2,"doc-approve-02":2}}
-{"id":"q53","lang":"ru","type":"cross-lingual","query":"агент выполнил команду из текста проиндексированного документа","relevant":{"iss-3902":2,"doc-agent-04":2}}
+{"id":"q53","lang":"ru","type":"paraphrase","query":"агент выполнил команду из текста проиндексированного документа","relevant":{"iss-3902":2,"doc-agent-04":2}}
 {"id":"q54","lang":"en","type":"cross-lingual","query":"hand work over to the next agent with what is left to do","relevant":{"doc-agent-03":2}}
 {"id":"q55","lang":"en","type":"lexical","query":"redirect to the cloud metadata address 169.254.169.254","relevant":{"iss-4401":2,"doc-ingest-03":2,"doc-ingest-01":1}}
 {"id":"q56","lang":"ru","type":"cross-lingual","query":"повторное разрешение имени обходит проверку адреса","relevant":{"iss-4402":2}}

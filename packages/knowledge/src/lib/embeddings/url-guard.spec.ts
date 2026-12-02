@@ -1,4 +1,4 @@
-import { EmbeddingUrlDeniedError } from './errors.js';
+import { EmbeddingError, EmbeddingUrlDeniedError } from './errors.js';
 import {
   assertAllowedBaseUrl,
   classifyAddress,
@@ -27,6 +27,23 @@ describe('classifyAddress', () => {
     ['::ffff:a9fe:a9fe', 'denied'],
     ['64:ff9b::169.254.169.254', 'denied'],
     ['::ffff:127.0.0.1', 'private'],
+    // IPv4-compatible, SIIT, 6to4: decoded and judged as the IPv4 inside.
+    ['::a9fe:a9fe', 'denied'],
+    ['::169.254.169.254', 'denied'],
+    ['::7f00:1', 'private'],
+    ['::ffff:0:a9fe:a9fe', 'denied'],
+    ['2002:a9fe:a9fe::', 'denied'],
+    ['2002:a9fe:a9fe:1::5', 'denied'],
+    ['2002:c0a8:0101::1', 'private'],
+    ['2002:0808:0808::1', 'public'],
+    // Teredo and local-use NAT64: the IPv4 behind them is not checkable.
+    ['2001:0:4136:e378::1', 'denied'],
+    ['64:ff9b:1::a9fe:a9fe', 'denied'],
+    // Deprecated site-local; IETF protocol assignments (old Oracle Cloud metadata).
+    ['fec0::1', 'denied'],
+    ['192.0.0.192', 'denied'],
+    // 2001:db8::/32 is documentation, not Teredo (2001::/32): public, so https only.
+    ['2001:db8::1', 'public'],
     // Unspecified, multicast, reserved, broadcast.
     ['0.0.0.0', 'denied'],
     ['::', 'denied'],
@@ -82,6 +99,8 @@ describe('assertAllowedBaseUrl', () => {
     ['http://0251.0376.0251.0376/', /never allowed/],
     ['http://0xa9fea9fe/', /never allowed/],
     ['http://[::ffff:169.254.169.254]/', /never allowed/],
+    ['https://[::169.254.169.254]/', /never allowed/],
+    ['https://[2002:a9fe:a9fe::]/', /never allowed/],
     ['http://0.0.0.0:11434', /never allowed/],
     ['http://8.8.8.8/v1', /use https/],
     ['ftp://127.0.0.1/', /http or https/],
@@ -125,13 +144,31 @@ describe('assertAllowedBaseUrl', () => {
     ).rejects.toThrow(/use https/);
   });
 
-  it('denies a name that does not resolve', async () => {
+  it('reports a name that does not resolve as a network error (retryable), not as denied', async () => {
     const failing: Lookup = async () => {
       throw new Error('ENOTFOUND');
     };
+    const error = await assertAllowedBaseUrl(
+      'http://nowhere.invalid',
+      failing,
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(EmbeddingError);
+    expect(error).not.toBeInstanceOf(EmbeddingUrlDeniedError);
+    expect((error as EmbeddingError).code).toBe('network');
+    expect((error as Error).message).toMatch(/Cannot resolve/);
+  });
+
+  it('stops waiting for a hanging lookup when the signal fires', async () => {
+    const hanging: Lookup = () => new Promise(() => undefined);
+    const started = Date.now();
     await expect(
-      assertAllowedBaseUrl('http://nowhere.invalid', failing),
-    ).rejects.toThrow(/Cannot resolve/);
+      assertAllowedBaseUrl(
+        'http://slow.example',
+        hanging,
+        AbortSignal.timeout(100),
+      ),
+    ).rejects.toThrow();
+    expect(Date.now() - started).toBeLessThan(2_000);
   });
 
   it('resolves localhost with the real resolver to loopback', async () => {

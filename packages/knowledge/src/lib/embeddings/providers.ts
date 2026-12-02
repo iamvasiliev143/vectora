@@ -59,7 +59,14 @@ export class BatchingEmbeddingProvider implements EmbeddingProvider {
         );
       }
       for (const vector of raw) {
-        const length = Array.isArray(vector) ? vector.length : -1;
+        // Not a vector at all (null, a base64 string): a broken response, not a model change.
+        if (!Array.isArray(vector)) {
+          throw new EmbeddingError(
+            'The embeddings response holds something other than a vector (expected an array of numbers).',
+            'bad-response',
+          );
+        }
+        const length = vector.length;
         if (length !== this.dimension) {
           throw new EmbeddingDimensionError(
             `The model ${this.model} returned vectors of ${length} dimensions, but this embedding set ` +

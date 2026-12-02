@@ -67,6 +67,19 @@ export function createEmbeddingIndexSql(
   );
 }
 
+/**
+ * State of a set's index: one row with `valid` true or false, or no row when it does not exist. A
+ * failed or cancelled CREATE INDEX CONCURRENTLY leaves an INVALID index that IF NOT EXISTS then
+ * skips silently: a reindex switches a set to active only when this says valid, and drops and
+ * rebuilds an invalid one.
+ */
+export function embeddingIndexStateSql(setId: number): string {
+  return (
+    'SELECT i.indisvalid AS valid FROM pg_class c JOIN pg_index i ON i.indexrelid = c.oid ' +
+    `WHERE c.relname = '${embeddingIndexName(setId)}'`
+  );
+}
+
 export function dropEmbeddingIndexSql(setId: number): string {
   return `DROP INDEX CONCURRENTLY IF EXISTS ${embeddingIndexName(setId)}`;
 }
