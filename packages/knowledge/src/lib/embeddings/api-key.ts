@@ -23,10 +23,9 @@ export async function resolveApiKey(
   source: ApiKeySource = {},
 ): Promise<string> {
   if (!KEY_REF.test(ref) || ref.endsWith('_FILE')) {
-    // Quote the value only if it looks like a variable name: an admin may have pasted the key.
-    const shown = /^[A-Z][A-Z0-9_]{0,63}$/.test(ref) ? ` (got ${ref})` : '';
+    // The value is never quoted: an admin may have pasted the key itself here.
     throw new EmbeddingError(
-      `apiKeyRef must name an environment variable starting with VECTORA_EMBEDDINGS_${shown}, ` +
+      'apiKeyRef must name an environment variable starting with VECTORA_EMBEDDINGS_, ' +
         'not hold the key itself.',
       'config',
     );

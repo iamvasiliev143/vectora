@@ -183,8 +183,8 @@ describe('OpenAI-compatible provider (BYOK) against a fake server', () => {
   });
 
   it('stops during the backoff pause when the caller aborts (real sleep)', async () => {
-    const { sleep: _fake, ...real } = http;
-    http = { ...real, backoffMs: 10_000 };
+    // The real abortable sleep: no injected one.
+    http = { ...http, sleep: undefined, backoffMs: 10_000 };
     const p = await provider();
     server.fail({ status: 503 });
     const controller = new AbortController();
@@ -345,6 +345,17 @@ describe('OpenAI-compatible provider (BYOK) against a fake server', () => {
     const text = `${(second as Error).message} ${String((second as Error).stack)}`;
     expect(text).not.toContain('Initech');
     expect(text).not.toContain(KEY);
+  });
+
+  it('drops a provider error code that is the key echoed back', async () => {
+    const p = await provider();
+    server.fail({
+      status: 400,
+      body: JSON.stringify({ error: { code: KEY, type: KEY } }),
+    });
+    const error = await p.embed(['x'], 'document').catch((e: unknown) => e);
+    expect((error as Error).message).toMatch(/answered HTTP 400\.$/);
+    expect((error as Error).message).not.toContain('SECRET');
   });
 
   it('keeps a key in the base URL query out of messages', async () => {

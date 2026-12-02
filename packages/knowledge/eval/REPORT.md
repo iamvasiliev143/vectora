@@ -42,6 +42,8 @@ nDCG@10 by query type:
 | vector | all-minilm       | 0.666   | 0.586      | 0.179         |
 | hybrid | all-minilm       | 0.781   | 0.668      | 0.170         |
 
+**Changes to the golden set** (after the first review): q03, q27, q36 and q50 became `cross-lingual` and q31 and q53 `paraphrase`, so that `cross-lingual` always means every answer graded 2 is in another language (the spec checks it); the SMTP URL in `doc-notify-01` now has `<user>:<password>` placeholders. Overall metrics did not change; the per-type split did. Run 1 used the old types.
+
 Why the hybrid falls behind: RRF rewards agreement between the lists. An OR-ed FTS query finds something for almost every query, and a chunk that is 3rd in FTS and 8th by vector (1/63 + 1/68 ≈ 0.031) outscores the right answer that is 1st by vector only (1/61 ≈ 0.016). With a weak FTS (cross-language queries) this fills the top with look-alikes. Options to test in the retrieval task: shorter FTS lists, stricter FTS matching (AND, `websearch_to_tsquery`), dropping FTS hits with a low rank score, or a per-query switch when FTS finds little.
 
 ## Speed
@@ -61,7 +63,7 @@ Model memory as Ollama reports it (`ollama ps`, CPU): all-minilm 49 MB, nomic-em
 
 On CPU, embeddinggemma indexes 21–30 chunks a second: 10,000 chunks in 6–8 minutes, with query latency of 16–22 ms (p50). That is acceptable for a background queue without a GPU, which is the usual self-hosted case.
 
-**Variance.** The GPU was shared with other work on this desktop during the later runs (79 % utilization and 7.4 GB in use before a run started), so the GPU columns spread by up to 4×; take the best run as what an idle GPU does and the CPU columns as the planning numbers. The very first run, before the warm-up embedded a full batch, had nomic-embed-text on GPU at 23 chunks/s with a query p95 of 946 ms: that run is not counted. `eval/results/2026-12-02.json` is the run on the final golden set (its GPU speeds are from a shared GPU).
+**Variance.** The GPU was shared with other work on this desktop during the later runs (79 % utilization and 7.4 GB in use before a run started), so the GPU columns spread by up to 4×; take the best run as what an idle GPU does and the CPU columns as the planning numbers. The very first run, before the warm-up embedded a full batch, had nomic-embed-text on GPU at 23 chunks/s with a query p95 of 946 ms: that run is not counted. All four runs are committed: `eval/results/2026-12-02-run1.json` (the best run, idle GPU) to `run4.json`. Quality is the same in all four; the per-type numbers above are from run 2 onwards, after the query types were corrected (see "Changes to the golden set").
 
 ## BYOK adapter
 
@@ -95,12 +97,12 @@ createEmbeddingProvider(config, options?): Promise<EmbeddingProvider | null>; //
 
 **SSRF** (spec §6). The base URL is set by an instance admin, so it is its own allowlist for loopback and private networks; checked before every attempt, every resolved address must pass:
 
-| Address                                                                                                                                                                                                                                                                                | Policy                                               |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| link-local and cloud metadata: 169.254.0.0/16, fe80::/10, fd00:ec2::254, 100.100.100.200, 168.63.129.16, 192.0.0.0/24; unspecified, multicast, reserved, broadcast, site-local fec0::/10; Teredo 2001::/32 and local-use NAT64 64:ff9b:1::/48 (the IPv4 behind them cannot be checked) | always denied                                        |
-| loopback, 10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7                                                                                                                                                                                                                             | allowed over http or https (Ollama, vLLM in the LAN) |
-| IPv4 inside IPv6 (mapped ::ffff:, SIIT ::ffff:0:, IPv4-compatible ::a.b.c.d, NAT64 64:ff9b::, 6to4 2002::/16)                                                                                                                                                                          | judged as that IPv4                                  |
-| anything else                                                                                                                                                                                                                                                                          | https only                                           |
+| Address                                                                                                                                                                                                                                                                                | Policy                                                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| link-local and cloud metadata: 169.254.0.0/16, fe80::/10, fd00:ec2::254, 100.100.100.200, 168.63.129.16, 192.0.0.0/24; unspecified, multicast, reserved, broadcast, site-local fec0::/10; Teredo 2001::/32 and local-use NAT64 64:ff9b:1::/48 (the IPv4 behind them cannot be checked) | always denied                                                                             |
+| loopback, 10/8, 172.16/12, 192.168/16, 100.64/10, fc00::/7                                                                                                                                                                                                                             | allowed over http or https (Ollama, vLLM in the LAN)                                      |
+| IPv4 inside IPv6 (mapped ::ffff:, SIIT ::ffff:0:, IPv4-compatible ::a.b.c.d, NAT64 64:ff9b::, 6to4 2002::/16)                                                                                                                                                                          | judged as that IPv4; a private IPv4 behind 6to4 or NAT64 needs https (it crosses a relay) |
+| anything else                                                                                                                                                                                                                                                                          | https only                                                                                |
 
 Also: only http and https; no credentials in the URL; decimal, octal and hex IPv4 forms are normalized by the URL parser before the check; redirects are not followed.
 
@@ -129,7 +131,7 @@ docker exec <container> ollama pull nomic-embed-text   # likewise embeddinggemma
 pnpm nx run knowledge:bench                             # BENCH_OLLAMA="gpu=http://127.0.0.1:11434,cpu=http://127.0.0.1:11435"
 ```
 
-Results: `eval/results/2026-12-02.json`. The bench is manual and not part of CI or `pnpm verify`.
+Results: `eval/results/2026-12-02-run1.json` … `run4.json`. The bench is manual and not part of CI or `pnpm verify`.
 
 ## Limitations of this evaluation
 

@@ -100,17 +100,24 @@ const toIpv4 = (high: number, low: number) =>
  * (::ffff:0:a.b.c.d), IPv4-compatible (::a.b.c.d), NAT64 (64:ff9b::a.b.c.d) and 6to4
  * (2002:aabb:ccdd::). Teredo and local-use NAT64 are denied outright instead.
  */
-function embeddedIpv4(address: string): string | null {
+function embeddedIpv4(
+  address: string,
+): { ipv4: string; translated: boolean } | null {
   const g = ipv6Groups(address);
   const zero = (from: number, to: number) =>
     g.slice(from, to).every((x) => x === 0);
   const [g0 = 0, g1 = 0, g2 = 0, , g4 = 0, g5 = 0, g6 = 0, g7 = 0] = g;
-  if (zero(0, 5) && g5 === 0xffff) return toIpv4(g6, g7);
-  if (zero(0, 4) && g4 === 0xffff && g5 === 0) return toIpv4(g6, g7);
+  const direct = (ipv4: string) => ({ ipv4, translated: false });
+  // Through a relay or a NAT64 gateway: the path to the IPv4 is not local.
+  const translated = (ipv4: string) => ({ ipv4, translated: true });
+  if (zero(0, 5) && g5 === 0xffff) return direct(toIpv4(g6, g7));
+  if (zero(0, 4) && g4 === 0xffff && g5 === 0) return direct(toIpv4(g6, g7));
   // ::/96 except :: and ::1 (judged as themselves).
-  if (zero(0, 6) && (g6 !== 0 || g7 > 1)) return toIpv4(g6, g7);
-  if (g0 === 0x64 && g1 === 0xff9b && zero(2, 6)) return toIpv4(g6, g7);
-  if (g0 === 0x2002) return toIpv4(g1, g2);
+  if (zero(0, 6) && (g6 !== 0 || g7 > 1)) return direct(toIpv4(g6, g7));
+  if (g0 === 0x64 && g1 === 0xff9b && zero(2, 6)) {
+    return translated(toIpv4(g6, g7));
+  }
+  if (g0 === 0x2002) return translated(toIpv4(g1, g2));
   return null;
 }
 
@@ -119,7 +126,11 @@ export function classifyAddress(address: string): AddressClass {
   if (family === 0) return 'denied';
   if (family === 6) {
     const v4 = embeddedIpv4(address);
-    if (v4) return classifyAddress(v4);
+    if (v4) {
+      const inner = classifyAddress(v4.ipv4);
+      // RFC 3056 and 6052 do not carry private IPv4; if they do, the key would cross a relay.
+      return v4.translated && inner === 'private' ? 'public' : inner;
+    }
   }
   const type = family === 4 ? 'ipv4' : 'ipv6';
   if (DENIED.check(address, type)) return 'denied';

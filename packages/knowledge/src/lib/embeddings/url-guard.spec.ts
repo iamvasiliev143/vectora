@@ -34,8 +34,10 @@ describe('classifyAddress', () => {
     ['::ffff:0:a9fe:a9fe', 'denied'],
     ['2002:a9fe:a9fe::', 'denied'],
     ['2002:a9fe:a9fe:1::5', 'denied'],
-    ['2002:c0a8:0101::1', 'private'],
     ['2002:0808:0808::1', 'public'],
+    // A private IPv4 behind 6to4 or NAT64 crosses a relay: https only.
+    ['2002:0a00:0001::1', 'public'],
+    ['64:ff9b::10.0.0.1', 'public'],
     // Teredo and local-use NAT64: the IPv4 behind them is not checkable.
     ['2001:0:4136:e378::1', 'denied'],
     ['64:ff9b:1::a9fe:a9fe', 'denied'],

@@ -84,7 +84,8 @@ function joinPath(base: URL, path: string): URL {
 
 /**
  * A provider's error code or type, if it looks like one; never free text from the body, and never
- * a value that appears in a request header (an endpoint could echo the key back as a "code").
+ * a value that appears in the Authorization header (an endpoint could echo the key back as a
+ * "code").
  */
 function errorCode(body: string, secrets: readonly string[]): string | null {
   try {
@@ -280,7 +281,12 @@ export async function postJson(
     }
 
     if (!response.ok) {
-      const code = errorCode(text, Object.values(request.headers ?? {}));
+      const code = errorCode(
+        text,
+        Object.entries(request.headers ?? {})
+          .filter(([name]) => name.toLowerCase() === 'authorization')
+          .map(([, value]) => value),
+      );
       const error = new EmbeddingError(
         `The embeddings endpoint ${endpoint} answered HTTP ${response.status}${code ? ` (${code})` : ''}.`,
         'http',

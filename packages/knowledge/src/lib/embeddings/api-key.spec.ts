@@ -88,9 +88,10 @@ describe('resolveApiKey', () => {
     }).catch((e: unknown) => e);
     expect((error as Error).message).toMatch(/not hold the key itself/);
     expect((error as Error).message).not.toContain('REALSECRET');
-    // A name-shaped mistake is quoted, to help fix it.
-    await expect(resolveApiKey('OPENAI_API_KEY', { env: {} })).rejects.toThrow(
-      /got OPENAI_API_KEY/,
-    );
+    // Not even a name-shaped value: an all-caps key would look like one.
+    const named = await resolveApiKey('SKLIVEABCDEF0123456789', {
+      env: {},
+    }).catch((e: unknown) => e);
+    expect((named as Error).message).not.toContain('SKLIVE');
   });
 });
