@@ -68,7 +68,10 @@ COPY --from=build /repo/dist/apps/web/browser ./public
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 8080
-# start-period: an upgrade migrates (and dumps) before the HTTP server is up.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+# The HTTP server comes up only after the pre-migration dump and the migrations (VX-ADR-25), which
+# can take minutes on a big database or while waiting for the migration lock (up to 600 s). During
+# start-period failed checks do not count; start-interval probes every 2 s there, so a normal start
+# is healthy in seconds (Docker Engine 25+; older engines ignore it). Progress: `docker compose logs -f vectora`.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10m --start-interval=2s \
   CMD node -e "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "main.js"]

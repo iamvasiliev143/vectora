@@ -439,14 +439,22 @@ describe('runMigrations (PG 19, Testcontainers)', () => {
         databaseUrl: url,
         steps: [drizzleStep(await folder(V1))],
         backup: null,
-        lockTimeoutMs: 600,
+        lockTimeoutMs: 800,
         lockPollMs: 50,
+        progressIntervalMs: 200,
         logger,
       }).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(MigrationLockTimeoutError);
       expect(logger.lines).toContain(
         'waiting for another process to finish migrating the database',
       );
+      const still = logger.lines.filter((l) => l.startsWith('still waiting'));
+      expect(still.length).toBeGreaterThanOrEqual(2);
+      for (const line of still) {
+        expect(line).toMatch(
+          /^still waiting \(\d+ s of 1 s\) for another process to finish migrating the database$/,
+        );
+      }
       const tables = await testbed.query(
         url,
         "SELECT to_regclass('items') AS t",
@@ -525,17 +533,26 @@ describe('waitForSchema (ROLE=api)', () => {
     );
   });
 
-  it('times out with instructions when nobody migrates', async () => {
+  it('times out with instructions when nobody migrates, saying it still waits on the way', async () => {
     const url = await testbed.database();
+    const logger = new MemoryLogger();
     const error = await waitForSchema({
       databaseUrl: url,
       steps: [drizzleStep(await folder(V1))],
-      timeoutMs: 300,
-      pollMs: 100,
-      logger: new MemoryLogger(),
+      timeoutMs: 800,
+      pollMs: 50,
+      progressIntervalMs: 200,
+      logger,
     }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(SchemaNotReadyError);
     expect((error as Error).message).toContain('ROLE=api does not migrate');
+    const still = logger.lines.filter((l) => l.startsWith('still waiting'));
+    expect(still.length).toBeGreaterThanOrEqual(2);
+    for (const line of still) {
+      expect(line).toMatch(
+        /^still waiting \(\d+ s of 1 s\) for a worker to migrate the database$/,
+      );
+    }
   });
 
   it('fails at once on a downgrade', async () => {

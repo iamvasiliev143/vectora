@@ -23,6 +23,8 @@ export interface RunMigrationsOptions {
   /** How long to wait for another process holding the lock. Default 10 min. */
   lockTimeoutMs?: number;
   lockPollMs?: number;
+  /** How often to repeat "still waiting" while the lock is held elsewhere. Default 15 s. */
+  progressIntervalMs?: number;
   logger?: MigrationLogger;
 }
 
@@ -36,6 +38,27 @@ export interface MigrationReport {
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const PROGRESS_INTERVAL_MS = 15_000;
+
+/**
+ * "still waiting (N s of M s)" once every `intervalMs` of a wait that started at `started`, so a
+ * long wait shows up in the logs instead of looking like a hang; `null` between reports.
+ */
+function waitProgress(
+  started: number,
+  timeoutMs: number,
+  intervalMs: number,
+): () => string | null {
+  const interval = Math.max(1, intervalMs);
+  let next = interval;
+  return () => {
+    const elapsed = Date.now() - started;
+    if (elapsed < next) return null;
+    next = (Math.floor(elapsed / interval) + 1) * interval;
+    return `still waiting (${Math.round(elapsed / 1000)} s of ${Math.round(timeoutMs / 1000)} s)`;
+  };
+}
 
 function describe(status: MigrationStepStatus): string {
   return `${status.step} ${status.current ?? 'none'} → ${status.target}`;
@@ -78,9 +101,11 @@ async function acquireLock(
   client: pg.ClientBase,
   timeoutMs: number,
   pollMs: number,
+  progressIntervalMs: number,
   logger: MigrationLogger,
 ): Promise<number> {
   const started = Date.now();
+  const progress = waitProgress(started, timeoutMs, progressIntervalMs);
   let announced = false;
   for (;;) {
     const { rows } = await client.query<{ locked: boolean }>(
@@ -99,6 +124,13 @@ async function acquireLock(
         'waiting for another process to finish migrating the database',
       );
       announced = true;
+    } else {
+      const still = progress();
+      if (still) {
+        logger.log(
+          `${still} for another process to finish migrating the database`,
+        );
+      }
     }
     await sleep(pollMs);
   }
@@ -120,6 +152,7 @@ export async function runMigrations(
       client,
       options.lockTimeoutMs ?? 10 * 60_000,
       options.lockPollMs ?? 500,
+      options.progressIntervalMs ?? PROGRESS_INTERVAL_MS,
       logger,
     );
     try {
@@ -190,6 +223,8 @@ export interface WaitForSchemaOptions {
   /** Default 5 min. */
   timeoutMs?: number;
   pollMs?: number;
+  /** How often to repeat "still waiting". Default 15 s. */
+  progressIntervalMs?: number;
   logger?: MigrationLogger;
 }
 
@@ -204,6 +239,11 @@ export async function waitForSchema(
   const timeoutMs = options.timeoutMs ?? 5 * 60_000;
   const pollMs = options.pollMs ?? 2_000;
   const started = Date.now();
+  const progress = waitProgress(
+    started,
+    timeoutMs,
+    options.progressIntervalMs ?? PROGRESS_INTERVAL_MS,
+  );
   let announced = false;
   for (;;) {
     const current = await migrationStatus(options.databaseUrl, options.steps);
@@ -221,6 +261,9 @@ export async function waitForSchema(
         `waiting for a worker to migrate the database (${pending.map(describe).join(', ')})`,
       );
       announced = true;
+    } else {
+      const still = progress();
+      if (still) logger.log(`${still} for a worker to migrate the database`);
     }
     await sleep(pollMs);
   }

@@ -19,6 +19,50 @@ On start, before the API and the job queue come up, the `vectora` container:
 
 A fresh install (no Vectora schema and no tables of any kind) has nothing to back up and skips step 3. The upgrade waits for the backup: on an 800 MB database it took about 10 s (see VX-ADR-25 for measurements), and the container reports healthy only afterwards.
 
+### A long upgrade
+
+The HTTP server, and with it `/api/health`, comes up only after the backup and the migrations. On a big database, or while another process holds the migration lock, that can take minutes. The image's healthcheck allows for it: for the first 10 minutes (`start_period`) failed checks do not count, and the container stays `starting` instead of turning `unhealthy`; meanwhile it is probed every 2 s (`start_interval`), so a normal start is healthy within seconds. `docker compose up --wait` and `depends_on: condition: service_healthy` wait through all of it.
+
+Watch the progress in the logs:
+
+```bash
+docker compose logs -f vectora
+```
+
+```text
+pre-migration backup in progress: 412.3 MB, 20 s
+still waiting (30 s of 600 s) for another process to finish migrating the database
+```
+
+The backup reports the size of the dump written so far every 10 s; a process waiting for the lock (or `ROLE=api` waiting for the schema) repeats "still waiting" every 15 s. Neither prints table names or data.
+
+If your database needs more than 10 minutes, raise the start period for the `vectora` service in your compose file:
+
+```yaml
+services:
+  vectora:
+    healthcheck:
+      start_period: 30m
+      start_interval: 2s
+```
+
+Docker Engine 25 or newer is the minimum supported version. Older engines ignore the start interval and probe every 30 s during the start period, so the container reports healthy up to 30 s later; they reject `start_interval` in a compose file.
+
+### ROLE=worker
+
+The healthcheck asks the HTTP API, and a process with `ROLE=worker` does not serve it, so it would turn `unhealthy` after the start period even when it works. Until the worker gets a healthcheck of its own, turn it off for worker containers:
+
+```yaml
+services:
+  vectora-worker:
+    image: vectora:local # the same image, depends_on, volumes and environment as `vectora`
+    environment:
+      DATABASE_URL: postgres://vectora:${POSTGRES_PASSWORD:-vectora}@postgres:5432/vectora
+      ROLE: worker
+    healthcheck:
+      disable: true
+```
+
 ## When the upgrade stops
 
 | Message | What to do |

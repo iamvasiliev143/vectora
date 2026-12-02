@@ -44,6 +44,11 @@ export interface PgDumpBackupOptions {
   pgDump?: { command: string; args?: string[] };
   /** Free bytes in `dir`; replaceable in tests. */
   freeSpace?: (dir: string) => Promise<number>;
+  /**
+   * How often to log the size of the growing dump while pg_dump runs, so a long upgrade is
+   * visible in `docker compose logs`. Default 10 s.
+   */
+  progressIntervalMs?: number;
   logger?: MigrationLogger;
 }
 
@@ -86,11 +91,13 @@ export class PgDumpBackup implements Backup {
   private readonly keep: number;
   private readonly logger: MigrationLogger;
   private readonly freeSpace: (dir: string) => Promise<number>;
+  private readonly progressIntervalMs: number;
 
   constructor(private readonly options: PgDumpBackupOptions) {
     this.keep = Math.max(1, options.keep ?? 3);
     this.logger = options.logger ?? consoleLogger;
     this.freeSpace = options.freeSpace ?? freeBytes;
+    this.progressIntervalMs = Math.max(1, options.progressIntervalMs ?? 10_000);
   }
 
   async create({
@@ -144,12 +151,15 @@ export class PgDumpBackup implements Backup {
     await (await open(partial, 'wx', 0o600)).close();
     try {
       // zstd level 1: on an 800 MB database as small as the default gzip and ~11x faster (VX-10).
-      await this.run([
-        '--format=custom',
-        '--compress=zstd:1',
-        '--no-password',
-        `--file=${partial}`,
-      ]);
+      // No --verbose: it would put table names into the logs.
+      await this.withProgress(partial, () =>
+        this.run([
+          '--format=custom',
+          '--compress=zstd:1',
+          '--no-password',
+          `--file=${partial}`,
+        ]),
+      );
       await rename(partial, file);
     } catch (error) {
       await rm(partial, { force: true });
@@ -161,6 +171,38 @@ export class PgDumpBackup implements Backup {
       `pre-migration backup: ${file} (${formatBytes(bytes)}, ${durationMs} ms)`,
     );
     return { path: file, bytes, durationMs };
+  }
+
+  /**
+   * Logs the size of the growing dump and the time spent every `progressIntervalMs` while `work`
+   * runs: only these two numbers, never the URL, the file name or anything from the database.
+   */
+  private async withProgress<T>(
+    partial: string,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    const started = performance.now();
+    let done = false;
+    const timer = setInterval(() => {
+      void stat(partial)
+        .then((s) => s.size)
+        .catch(() => 0)
+        .then((size) => {
+          if (done) return;
+          const seconds = Math.round((performance.now() - started) / 1000);
+          this.logger.log(
+            `pre-migration backup in progress: ${formatBytes(size)}, ${seconds} s`,
+          );
+        })
+        // A progress line is never worth an unhandled rejection that stops the upgrade.
+        .catch(() => undefined);
+    }, this.progressIntervalMs);
+    try {
+      return await work();
+    } finally {
+      done = true;
+      clearInterval(timer);
+    }
   }
 
   private async pgDumpMajor(): Promise<number> {

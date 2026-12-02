@@ -93,7 +93,8 @@ jobs:
             node migrate.js --status | tee ../status-before.txt
       - name: Start
         working-directory: deploy
-        run: docker compose up -d --no-build --wait
+        # The image allows a 10 min start period for long upgrades; CI data is small.
+        run: docker compose up -d --no-build --wait --wait-timeout 300
       - name: Health
         run: curl -fsS http://127.0.0.1:8080/api/health
       - name: Upgrade kept the data, schema up to date, backup readable
@@ -114,6 +115,39 @@ jobs:
             done
             echo "pre-migration backups: $count (expected: $EXPECTED or more)"
             test "$count" -ge "$EXPECTED"'
+      # VX-58: a pre-migration dump that runs longer than the old healthcheck allowed (~90 s).
+      # A database with a user table and no Vectora schema always gets a dump; a lock held on that
+      # table stalls pg_dump for 150 s. `up --wait` must still succeed and the logs show progress.
+      # With the old start-period=20s this step fails: the container turns unhealthy mid-dump.
+      - name: Slow pre-migration backup keeps the container starting
+        if: github.event_name == 'pull_request'
+        working-directory: deploy
+        run: |
+          docker compose down -v
+          docker compose up -d --wait postgres
+          psql() { docker compose exec -T postgres psql -U vectora -d vectora -v ON_ERROR_STOP=1 "$@"; }
+          psql -c "CREATE TABLE upgrade_marker (id int); INSERT INTO upgrade_marker VALUES (42);"
+          psql -c "BEGIN; LOCK TABLE upgrade_marker IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(150); COMMIT;" \
+            < /dev/null > ../lock.log 2>&1 &
+          lock_pid=$!
+          trap 'cat ../lock.log' ERR
+          locked=0
+          for _ in $(seq 1 30); do
+            locked=$(psql -tAc "SELECT count(*) FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
+              WHERE c.relname = 'upgrade_marker' AND l.mode = 'AccessExclusiveLock' AND l.granted")
+            [ "$locked" = 1 ] && break
+            sleep 1
+          done
+          test "$locked" = 1
+          started=$(date +%s)
+          docker compose up -d --no-build --wait --wait-timeout 300
+          elapsed=$(( $(date +%s) - started ))
+          echo "healthy after $elapsed s"
+          # The dump really was blocked past the old healthcheck's ~90 s, not released early.
+          test "$elapsed" -ge 120
+          test "$(docker compose logs vectora | grep -c 'pre-migration backup in progress')" -ge 10
+          test "$(psql -tAc 'SELECT id FROM upgrade_marker')" = 42
+          wait "$lock_pid"
       - name: Logs on failure
         if: failure()
         working-directory: deploy
