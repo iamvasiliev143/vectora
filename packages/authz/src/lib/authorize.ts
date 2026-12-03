@@ -81,7 +81,15 @@ export function authorize(
   principal: Principal,
   request: AuthorizeRequest,
 ): AuthorizeDecision {
-  const action: string = request.action;
+  // Callers may build both arguments from parsed input, so their runtime shape is checked: a
+  // non-string action (e.g. `['approval.decide']`) would otherwise match the action tables by
+  // string coercion and slip past the approval checks below.
+  if (!isKnownPrincipal(principal)) return deny('invalid_request');
+  if (typeof request !== 'object' || request === null) {
+    return deny('invalid_request');
+  }
+  const action: unknown = request.action;
+  if (typeof action !== 'string') return deny('invalid_request');
 
   if (isInstanceAction(action)) {
     return principal.kind === 'user' && principal.instanceAdmin === true
@@ -104,7 +112,11 @@ export function authorize(
     principal.kind === 'user'
       ? authorizeUser(principal, action, projectId)
       : authorizeAgent(principal, action, projectId);
-  if (!decision.allowed || request.action !== 'approval.decide') {
+  if (
+    !decision.allowed ||
+    action !== 'approval.decide' ||
+    !('requestedBy' in request)
+  ) {
     return decision;
   }
   return isSamePrincipal(principal, request.requestedBy)
@@ -137,20 +149,39 @@ function authorizeAgent(
 
 /** Own-property lookup, so ids like `__proto__` or `toString` never resolve to a role. */
 function roleIn(user: UserPrincipal, projectId: string): ProjectRole | null {
+  if (!isRecord(user.projectRoles)) return null;
   if (!Object.hasOwn(user.projectRoles, projectId)) return null;
   const role = user.projectRoles[projectId];
   return isProjectRole(role) ? role : null;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Only `'user'` and `'agent'` principals exist; anything else (stale session, future kind) is denied. */
+function isKnownPrincipal(principal: unknown): principal is Principal {
+  if (typeof principal !== 'object' || principal === null) return false;
+  const kind = (principal as { kind?: unknown }).kind;
+  return kind === 'user' || kind === 'agent';
+}
+
+/** `projects` is `'all'` or an array; a plain string must not match project ids by substring. */
 function tokenCoversProject(agent: AgentPrincipal, projectId: string): boolean {
-  return agent.projects === 'all' || agent.projects.includes(projectId);
+  return (
+    agent.projects === 'all' ||
+    (Array.isArray(agent.projects) && agent.projects.includes(projectId))
+  );
 }
 
 function scopesAllow(agent: AgentPrincipal, action: ProjectAction): boolean {
-  return agent.scopes.some(
-    (scope) =>
-      Object.hasOwn(SCOPE_ACTIONS, scope) &&
-      SCOPE_ACTIONS[scope].includes(action),
+  return (
+    Array.isArray(agent.scopes) &&
+    agent.scopes.some(
+      (scope: ApiTokenScope) =>
+        Object.hasOwn(SCOPE_ACTIONS, scope) &&
+        SCOPE_ACTIONS[scope].includes(action),
+    )
   );
 }
 
@@ -171,12 +202,17 @@ function isSamePrincipal(principal: Principal, ref: PrincipalRef): boolean {
 
 /**
  * How a denial is reported to the caller. When the principal has no access to the project at all,
- * the answer is "not found", so a caller cannot learn which projects exist; otherwise "forbidden".
+ * the answer is "not found", so a caller cannot learn which projects exist. `invalid_request` is a
+ * bug in the caller (unknown action, missing project id or requester), not a permission problem:
+ * log it and answer as a server error. Everything else is "forbidden".
  */
-export function denialStatus(reason: DenyReason): 'not_found' | 'forbidden' {
-  return reason === 'not_a_member' || reason === 'project_not_in_token'
-    ? 'not_found'
-    : 'forbidden';
+export function denialStatus(
+  reason: DenyReason,
+): 'not_found' | 'forbidden' | 'invalid' {
+  if (reason === 'not_a_member' || reason === 'project_not_in_token') {
+    return 'not_found';
+  }
+  return reason === 'invalid_request' ? 'invalid' : 'forbidden';
 }
 
 /** Projects in which a principal may perform a project action: the filter for list and search queries. */
@@ -192,9 +228,13 @@ export function projectScope(
   action: ProjectAction,
 ): ProjectScope {
   const none: ProjectScope = { kind: 'projects', projectIds: [] };
-  if (!PROJECT_ACTIONS.includes(action)) return none;
+  if (typeof action !== 'string' || !PROJECT_ACTIONS.includes(action)) {
+    return none;
+  }
+  if (!isKnownPrincipal(principal)) return none;
 
   if (principal.kind === 'user') {
+    if (!isRecord(principal.projectRoles)) return none;
     const min = PROJECT_ACTION_MIN_ROLE[action];
     const projectIds = Object.keys(principal.projectRoles).filter(
       (id) =>
@@ -206,10 +246,12 @@ export function projectScope(
   }
 
   if (!isAgentAllowed(action) || !scopesAllow(principal, action)) return none;
-  return principal.projects === 'all'
-    ? { kind: 'all' }
-    : {
-        kind: 'projects',
-        projectIds: [...new Set(principal.projects)].filter((id) => id !== ''),
-      };
+  if (principal.projects === 'all') return { kind: 'all' };
+  if (!Array.isArray(principal.projects)) return none;
+  return {
+    kind: 'projects',
+    projectIds: [...new Set(principal.projects)].filter(
+      (id) => typeof id === 'string' && id !== '',
+    ),
+  };
 }

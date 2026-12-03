@@ -3,7 +3,7 @@ import type { ApiTokenScope } from '@vectora-os/contracts';
 
 /**
  * Project roles, lowest first (VX-ADR-11). Each role includes everything the roles before it may do.
- * The permission matrix below is the accepted refinement of VX-ADR-11 (decided 2026-12-03, VX-13).
+ * The permission matrix below is the refinement of VX-ADR-11 accepted as VX-ADR-31 (2026-12-03, VX-13).
  */
 export const PROJECT_ROLES = [
   'viewer',

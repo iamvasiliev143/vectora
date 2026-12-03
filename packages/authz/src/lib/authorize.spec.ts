@@ -37,7 +37,7 @@ const onProject = (action: ProjectAction, projectId = 'a'): AuthorizeRequest =>
     ? { action, projectId, requestedBy: other }
     : { action, projectId };
 
-// The accepted matrix (VX-13, refines VX-ADR-11), written out so a change to the policy table
+// The accepted matrix (VX-ADR-31, refines VX-ADR-11), written out so a change to the policy table
 // has to change this test too.
 const EXPECTED: Record<ProjectRole, ProjectAction[]> = {
   viewer: [
@@ -307,9 +307,113 @@ describe('denialStatus', () => {
       'missing_scope',
       'agent_not_allowed',
       'self_approval',
-      'invalid_request',
     ] as const) {
       expect(denialStatus(reason)).toBe('forbidden');
+    }
+  });
+
+  it('reports a malformed request as a caller bug, not a permission answer', () => {
+    expect(denialStatus('invalid_request')).toBe('invalid');
+  });
+});
+
+describe('authorize: runtime shape of untrusted input', () => {
+  const maintainer = user({ a: 'maintainer' });
+  const asRequest = (value: unknown) => value as AuthorizeRequest;
+
+  it('denies a non-string action instead of matching it by string coercion', () => {
+    for (const action of [['approval.decide'], ['project.read'], 42, null]) {
+      expect(
+        authorize(
+          maintainer,
+          asRequest({
+            action,
+            projectId: 'a',
+            requestedBy: { kind: 'user', userId: 'u1' },
+          }),
+        ),
+      ).toEqual({ allowed: false, reason: 'invalid_request' });
+      expect(
+        authorize(maintainer, asRequest({ action, projectId: 'a' })),
+      ).toEqual({ allowed: false, reason: 'invalid_request' });
+      expect(
+        projectScope(maintainer, action as unknown as ProjectAction),
+      ).toEqual({
+        kind: 'projects',
+        projectIds: [],
+      });
+    }
+  });
+
+  it('denies a request that is not an object', () => {
+    for (const request of [null, undefined, 'project.read', 42]) {
+      expect(authorize(maintainer, asRequest(request))).toEqual({
+        allowed: false,
+        reason: 'invalid_request',
+      });
+    }
+  });
+
+  it('denies principals of an unknown kind without throwing', () => {
+    for (const principal of [
+      { kind: 'service', tokenId: 't1', scopes: ['mcp:read'], projects: 'all' },
+      { kind: undefined, userId: 'u1', projectRoles: { a: 'owner' } },
+      null,
+      undefined,
+    ]) {
+      const p = principal as unknown as Principal;
+      expect(authorize(p, onProject('project.read'))).toEqual({
+        allowed: false,
+        reason: 'invalid_request',
+      });
+      expect(authorize(p, { action: 'user.manage' })).toEqual({
+        allowed: false,
+        reason: 'invalid_request',
+      });
+      expect(projectScope(p, 'project.read')).toEqual({
+        kind: 'projects',
+        projectIds: [],
+      });
+    }
+  });
+
+  it('does not match token projects by substring when projects is a string', () => {
+    const confused = {
+      ...agent(),
+      projects: 'demo-project' as unknown as string[],
+    };
+    expect(authorize(confused, onProject('project.read', 'demo'))).toEqual({
+      allowed: false,
+      reason: 'project_not_in_token',
+    });
+    expect(projectScope(confused, 'project.read')).toEqual({
+      kind: 'projects',
+      projectIds: [],
+    });
+  });
+
+  it('denies an agent whose scopes are not a list', () => {
+    const confused = { ...agent(), scopes: 'mcp:read' as unknown as [] };
+    expect(authorize(confused, onProject('project.read'))).toEqual({
+      allowed: false,
+      reason: 'missing_scope',
+    });
+  });
+
+  it('denies a user whose project roles are not a map', () => {
+    for (const projectRoles of [null, ['owner'], 'owner']) {
+      const confused = {
+        ...user(),
+        projectRoles: projectRoles as unknown as Record<string, ProjectRole>,
+      };
+      expect(authorize(confused, onProject('project.read', '0'))).toEqual({
+        allowed: false,
+        reason: 'not_a_member',
+      });
+      expect(projectScope(confused, 'project.read')).toEqual({
+        kind: 'projects',
+        projectIds: [],
+      });
     }
   });
 });
