@@ -27,10 +27,12 @@ Run every task through Nx with the workspace package manager: `pnpm nx <target> 
 | ------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `pnpm install`                              | Install (Node 26, pnpm 12 — see `.nvmrc`, `packageManager`)                        |
 | `pnpm verify`                               | lint + test + typecheck + build for all projects — must be green before handoff    |
+| `pnpm nx run-many -t integration`           | Testcontainers specs (`*.integration.spec.ts`); needs Docker, not part of `verify` |
 | `pnpm start:server` / `pnpm start:web`      | Dev servers (`http://localhost:8080/api`, web on 4200)                             |
 | `pnpm format`                               | Prettier                                                                           |
 | `pnpm nx sync`                              | Refresh TypeScript project references after changing dependencies between projects |
 | `cd deploy && docker compose up -d --build` | Full stack; `GET /api/health` must return `{"status":"ok"}`                        |
+| `pnpm nx e2e web`                           | Playwright smoke against the running compose stack (`BASE_URL`, default `:8080`)   |
 
 New projects are created with Nx generators (`pnpm nx g ...`), never by hand.
 

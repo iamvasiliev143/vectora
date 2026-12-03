@@ -48,7 +48,13 @@
         "targetName": "lint"
       }
     },
-    "@nx/js/tsx"
+    "@nx/js/tsx",
+    {
+      "plugin": "@nx/playwright/plugin",
+      "options": {
+        "targetName": "e2e"
+      }
+    }
   ],
   "analytics": false,
   "targetDefaults": {
@@ -60,6 +66,12 @@
       "options": {
         "args": ["--mode=integration"]
       }
+    },
+    "e2e": {
+      "cache": false
+    },
+    "e2e-ci--**/*": {
+      "cache": false
     },
     "@angular/build:application": {
       "cache": true,
