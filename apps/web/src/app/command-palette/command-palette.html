@@ -1,0 +1,31 @@
+<ng-template
+  [tuiDialogOptions]="{ label: 'Command palette', size: 's' }"
+  [(tuiDialog)]="open"
+>
+  <tui-textfield class="query">
+    <label tuiLabel [for]="inputId()">Type a command</label>
+    <input
+      autocomplete="off"
+      [id]="inputId()"
+      [attr.aria-controls]="listId()"
+      tuiInput
+      [value]="query()"
+      (input)="onQuery($event)"
+      (keydown.arrowDown)="focusList($event)"
+      (keydown.enter)="$event.preventDefault(); runFirst()"
+    />
+  </tui-textfield>
+  <tui-data-list
+    [id]="listId()"
+    aria-label="Commands"
+    emptyContent="No matching commands"
+    size="l"
+  >
+    @for (command of matches(); track command.id) {
+    <button tuiOption type="button" (click)="run(command)">
+      <tui-icon [icon]="command.icon" />
+      {{ command.label }}
+    </button>
+    }
+  </tui-data-list>
+</ng-template>

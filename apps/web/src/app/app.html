@@ -1,12 +1,60 @@
 <tui-root>
-  <main class="shell">
-    <h1 class="title">Vectora OS</h1>
-    <p class="subtitle">
-      Self-hosted workspace for developers and coding agents.
-    </p>
-    <button appearance="primary" size="m" tuiButton type="button">
-      Get started
-    </button>
-    <router-outlet />
-  </main>
+  <a class="skip-link" href="#main" (click)="focusMain(main, $event)">
+    Skip to content
+  </a>
+  <div class="layout">
+    <header class="header">
+      <a class="brand" routerLink="/">Vectora OS</a>
+      <button
+        appearance="secondary"
+        class="palette-button"
+        iconStart="@tui.search"
+        size="s"
+        tuiButton
+        type="button"
+        aria-keyshortcuts="Control+K Meta+K"
+        (click)="openPalette()"
+      >
+        Search or run a command
+        <kbd class="shortcut">Ctrl K</kbd>
+      </button>
+      <button
+        appearance="flat"
+        size="s"
+        tuiIconButton
+        type="button"
+        [iconStart]="darkMode() ? '@tui.sun' : '@tui.moon'"
+        [attr.aria-label]="
+          darkMode() ? 'Switch to light theme' : 'Switch to dark theme'
+        "
+        (click)="toggleTheme()"
+      >
+        {{ darkMode() ? 'Switch to light theme' : 'Switch to dark theme' }}
+      </button>
+    </header>
+    <nav class="sidebar" aria-label="Main">
+      <ul class="nav-list">
+        @for (item of nav; track item.path) {
+        <li>
+          <a
+            #rla="routerLinkActive"
+            class="nav-link"
+            routerLinkActive="nav-link_active"
+            [routerLink]="['/', item.path]"
+            [attr.aria-current]="rla.isActive ? 'page' : null"
+          >
+            <tui-icon [icon]="item.icon" />
+            {{ item.label }}
+          </a>
+        </li>
+        }
+      </ul>
+    </nav>
+    <main #main id="main" class="main" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+  @defer (when paletteLoaded()) {
+  <vec-command-palette [(open)]="paletteOpen" />
+  }
 </tui-root>
