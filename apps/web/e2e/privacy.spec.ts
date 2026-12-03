@@ -19,7 +19,18 @@ test('the shell loads nothing from outside the instance', async ({
   await page.goto('/');
   await expect(page.locator('tui-root')).toBeAttached();
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
-  await page.waitForLoadState('networkidle');
+  // Fonts are requested when text renders and images when they enter the page: wait for both.
+  await page.evaluate(() => document.fonts.ready);
+  const logo = page
+    .getByRole('link', { name: 'Vectora OS' })
+    .getByRole('img', { name: 'Vectora OS' });
+  await expect
+    .poll(() =>
+      logo.evaluate(
+        (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
 
   expect(foreign).toEqual([]);
 });
