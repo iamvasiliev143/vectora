@@ -84,9 +84,21 @@ export class AuthService {
     this.current.set(null);
   }
 
-  /** Another request answered 401: the session ended on the server. */
-  markSignedOut(): void {
-    this.current.set(null);
+  /**
+   * Another request answered 401: asks the server whether the session really ended. `true` (and the
+   * user forgotten) only when `/me` answers 401; a live session or an error is `false`.
+   */
+  async sessionEnded(): Promise<boolean> {
+    try {
+      currentUser(await firstValueFrom(this.http.get(`${API}/me`)));
+      return false;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        this.current.set(null);
+        return true;
+      }
+      return false;
+    }
   }
 
   private async establish(request: Observable<unknown>): Promise<CurrentUser> {

@@ -122,6 +122,23 @@ describe('AuthService', () => {
     expect(auth.user()).toBeNull();
   });
 
+  it('sessionEnded asks the server and forgets the user only on 401', async () => {
+    const alive = auth.sessionEnded();
+    http.expectOne('/api/auth/me').flush({ user: USER });
+    expect(await alive).toBe(false);
+    const broken = auth.sessionEnded();
+    http
+      .expectOne('/api/auth/me')
+      .flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(await broken).toBe(false);
+    const gone = auth.sessionEnded();
+    http
+      .expectOne('/api/auth/me')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    expect(await gone).toBe(true);
+    expect(auth.user()).toBeNull();
+  });
+
   it('reads whether setup is still needed', async () => {
     const required = auth.setupRequired();
     http.expectOne('/api/auth/setup').flush({ setupRequired: true });

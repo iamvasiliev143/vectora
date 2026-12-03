@@ -38,7 +38,7 @@ function configure(state: AuthState) {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: AuthService, useValue: { ...state, markSignedOut: vi.fn() } },
+      { provide: AuthService, useValue: { ...state } },
     ],
   });
 }
@@ -99,16 +99,16 @@ describe('sessionInterceptor', () => {
   let http: HttpClient;
   let backend: HttpTestingController;
   let navigate: ReturnType<typeof vi.fn>;
-  let markSignedOut: ReturnType<typeof vi.fn>;
+  let sessionEnded: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     navigate = vi.fn();
-    markSignedOut = vi.fn();
+    sessionEnded = vi.fn(async () => true);
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([sessionInterceptor])),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { markSignedOut } },
+        { provide: AuthService, useValue: { sessionEnded } },
         { provide: HARD_NAVIGATE, useValue: navigate },
       ],
     });
@@ -130,16 +130,22 @@ describe('sessionInterceptor', () => {
 
   it('a 401 from the API ends the session and reloads sign-in with the way back', async () => {
     await fail('/api/projects', 401);
-    expect(markSignedOut).toHaveBeenCalledOnce();
+    expect(sessionEnded).toHaveBeenCalledOnce();
     expect(navigate).toHaveBeenCalledWith(
       `/sign-in?next=${encodeURIComponent('/issues?filter=open')}`,
     );
   });
 
+  it('does not reload while the session is still alive (no reload loop)', async () => {
+    sessionEnded.mockResolvedValueOnce(false);
+    await fail('/api/projects', 401);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('leaves auth endpoints alone: a wrong password must not reload the page', async () => {
     await fail('/api/auth/login', 401);
     await fail('/api/auth/me', 401);
-    expect(markSignedOut).not.toHaveBeenCalled();
+    expect(sessionEnded).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
 

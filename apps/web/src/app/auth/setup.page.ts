@@ -74,12 +74,18 @@ import { validationErrors } from './validation-errors';
           {{ message }}
         </div>
       }
-      <form class="form" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      <form
+        aria-describedby="setup-help"
+        class="form"
+        novalidate
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+      >
         <label class="field" tuiLabel>
           Setup code
           <tui-textfield>
             <input
-              aria-describedby="setup-code-error setup-help"
+              aria-describedby="setup-code-error"
               autocapitalize="characters"
               autocomplete="one-time-code"
               formControlName="setupCode"

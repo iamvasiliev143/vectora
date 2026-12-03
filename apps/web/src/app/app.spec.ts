@@ -23,7 +23,7 @@ class FakeAuth {
   readonly signOut = vi.fn(async () => this.current.set(null));
   session = async () => this.current();
   setupRequired = async () => false;
-  markSignedOut = () => this.current.set(null);
+  sessionEnded = async () => true;
 }
 
 describe('App shell', () => {
