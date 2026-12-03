@@ -99,7 +99,8 @@
         "cwd": "apps/web",
         "commands": [
           "ngc -p tsconfig.app.json --noEmit",
-          "tsc -p tsconfig.spec.json --noEmit"
+          "tsc -p tsconfig.spec.json --noEmit",
+          "tsc -p tsconfig.e2e.json --noEmit"
         ],
         "parallel": false
       }

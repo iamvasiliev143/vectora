@@ -23,14 +23,16 @@ Product and technical decisions live in Notion until dogfooding (spec §11): [pr
 
 Run every task through Nx with the workspace package manager: `pnpm nx <target> <project>`, `pnpm nx run-many -t <targets>`, `pnpm nx affected -t <targets>`. Never call the underlying tools directly.
 
-| Command                                     | What                                                                               |
-| ------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `pnpm install`                              | Install (Node 26, pnpm 12 — see `.nvmrc`, `packageManager`)                        |
-| `pnpm verify`                               | lint + test + typecheck + build for all projects — must be green before handoff    |
-| `pnpm start:server` / `pnpm start:web`      | Dev servers (`http://localhost:8080/api`, web on 4200)                             |
-| `pnpm format`                               | Prettier                                                                           |
-| `pnpm nx sync`                              | Refresh TypeScript project references after changing dependencies between projects |
-| `cd deploy && docker compose up -d --build` | Full stack; `GET /api/health` must return `{"status":"ok"}`                        |
+| Command                                     | What                                                                                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                              | Install (Node 26, pnpm 12 — see `.nvmrc`, `packageManager`)                                                                     |
+| `pnpm verify`                               | lint + test + typecheck + build for all projects — must be green before handoff                                                 |
+| `pnpm nx run-many -t integration`           | Testcontainers specs (`*.integration.spec.ts`); needs Docker, not part of `verify`                                              |
+| `pnpm start:server` / `pnpm start:web`      | Dev servers (`http://localhost:8080/api`, web on 4200)                                                                          |
+| `pnpm format`                               | Prettier                                                                                                                        |
+| `pnpm nx sync`                              | Refresh TypeScript project references after changing dependencies between projects                                              |
+| `cd deploy && docker compose up -d --build` | Full stack; `GET /api/health` must return `{"status":"ok"}`                                                                     |
+| `pnpm nx e2e web`                           | Playwright smoke against the running compose stack (`BASE_URL`, default `:8080`); once: `pnpm exec playwright install chromium` |
 
 New projects are created with Nx generators (`pnpm nx g ...`), never by hand.
 
@@ -49,6 +51,7 @@ Two islands, by design (spec §3.1):
 
 - Node and shared projects use TS project references (`tsconfig.base.json`, root `tsconfig.json`, inferred `typecheck` from `@nx/js/typescript`).
 - Angular projects (`apps/web`, `packages/ui`) extend `tsconfig.angular.json`, are excluded from the `@nx/js/typescript` plugin and from root references, and type-check with `ngc` (explicit `typecheck` target). Angular generators need `NX_IGNORE_UNSUPPORTED_TS_SETUP=true`.
+- The Playwright smoke in `apps/web/e2e` is Node-side code: `apps/web/tsconfig.e2e.json` extends `tsconfig.base.json` (no DOM types) and is type-checked by `web:typecheck`.
 - Angular 22 pins TypeScript `>=6.0 <6.1`; the whole workspace is on TS 6.0 until the backend move to TS 7 is done as its own task.
 
 ## ESM and package builds

@@ -31,6 +31,8 @@ pnpm spdx:test                 # tests of the rule itself
 
 A new package sets `license` in its `package.json`; without it, it falls back to the workspace root (AGPL-3.0-only).
 
+Angular templates and styles (`.html`, `.less` in `apps/web`) carry no SPDX header: the package's `license` field and its LICENSE cover them (product owner decision of 03.12.2026, VX-40). Only the source files listed above are checked.
+
 ## When the check fails
 
 The output names the package, version and reason, and suggests `pnpm why <package>` to see who pulls it in. Then:
