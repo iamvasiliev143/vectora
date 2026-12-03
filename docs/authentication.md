@@ -2,7 +2,7 @@
 
 > Status: VX-12. Local accounts and browser sessions; the sign-in screens in the web UI and OIDC are separate tasks.
 
-Vectora OS keeps its own accounts. Passwords never leave the instance, and no external identity provider is required. Decision: ADR "Local accounts" (2026-12-03) in the ADR Register.
+Vectora OS keeps its own accounts. Passwords never leave the instance, and no external identity provider is required. Decision: VX-ADR-32 "Local accounts" (2026-12-03) in the ADR Register.
 
 ## First admin
 
@@ -19,7 +19,9 @@ Enter the code together with the admin's email and password on the setup screen 
 - stops working once the first admin exists; after that, setup answers `409`;
 - is the only secret the log ever carries, and only while the instance has no users.
 
-Someone who reaches the instance before you cannot claim it without the code. Two setups at the same moment create one admin.
+Someone who reaches the instance before you cannot claim it without the code. Two setups at the same moment create one admin. Ten wrong codes from one address within 15 minutes block that address for the rest of the window.
+
+With several `ROLE=api` replicas, each prints its own code and accepts only its own: use the code from the replica your request reaches, or set the instance up while one replica runs.
 
 ## Passwords
 
@@ -31,12 +33,14 @@ Someone who reaches the instance before you cannot claim it without the code. Tw
 
 | What | Value |
 | --- | --- |
-| Session cookie | `vectora_session`: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` over HTTPS |
+| Session cookie | `vectora_session` over HTTP; `__Host-vectora_session` over HTTPS. `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` over HTTPS |
 | Ends | after 7 days without use, or 30 days after sign-in, whichever comes first |
-| Sign-out | revokes the session on the server and clears the cookies |
+| Sign-out | revokes the session on the server and clears the cookies; without a live session it only clears the cookies |
 | Storage | only SHA-256 hashes of the session and CSRF tokens are in the database (`session` table) |
 
-Every sign-in creates a new session.
+Every sign-in creates a new session and sweeps expired sessions of all users from the table.
+
+Over HTTPS only the `__Host-` cookie counts. Browsers accept that name only from this exact origin, Secure and without `Domain`, so another site on the same host or a sibling subdomain cannot plant a session. Every `/api/auth` response handled by the endpoint carries `Cache-Control: no-store`.
 
 ### CSRF
 
@@ -46,7 +50,18 @@ Requests that change state with the session cookie (`POST`, `PUT`, `PATCH`, `DEL
 - have a JSON body;
 - come from an allowed `Origin`, when the browser sends one.
 
-Sign-in and setup also check `Origin` and JSON. Agents use Bearer tokens on `/mcp` and are not affected.
+Sign-in and setup also check `Origin` and JSON. Agents use Bearer tokens on `/mcp` and are not affected. The `Origin` check compares hostnames only, so serve nothing else you do not trust on the same hostname.
+
+## Sign-in attempts
+
+| Limit | Value |
+| --- | --- |
+| Failed sign-ins per account (email, known or not) | 10 per 15 minutes |
+| Failed sign-ins per client address | 50 per 15 minutes |
+| Wrong setup codes per client address | 10 per 15 minutes |
+| argon2 computations at once | 2; the rest wait |
+
+A blocked request gets `429` with `Retry-After`, before any password work, and the same answer whether the account exists or not. A successful sign-in clears the account's count. Counts live in each process's memory: a restart forgets them, and replicas count separately. Behind a reverse proxy every client has the proxy's address, so the per-address limit applies to all of them together; the per-account limit still applies to each account.
 
 ## Settings
 
@@ -67,13 +82,15 @@ All schemas are in `packages/contracts` (`auth.ts`).
 | --- | --- |
 | `GET /api/auth/setup` | `{ setupRequired }` |
 | `POST /api/auth/setup` | `{ setupCode, email, password }` → `201`, session cookies, `{ user }` |
-| `POST /api/auth/login` | `{ email, password }` → `200`, session cookies, `{ user }`; `401` on bad credentials |
-| `POST /api/auth/logout` | session + CSRF → `204`, cookies cleared |
+| `POST /api/auth/login` | `{ email, password }` → `200`, session cookies, `{ user }`; `401` on bad credentials; `429` when blocked |
+| `POST /api/auth/logout` | session + CSRF → `204`, cookies cleared; without a live session also `204` |
 | `GET /api/auth/me` | session → `{ user }`; `401` without one |
 
-`user` is `{ id, email, instanceAdmin }`, nothing more.
+`user` is `{ id, email, instanceAdmin }`, nothing more. Errors follow `ApiError`: `{ statusCode, error?, message, issues? }`, where `issues` lists field paths and messages, never the values sent.
+
+These session endpoints take no `idempotencyKey` or `expectedVersion`. That is an accepted exemption from the project invariant (VX-ADR-32): every sign-in must create a fresh session, setup is serialized by a lock and answers `409` once done, and sign-out is idempotent by nature.
 
 ## Not yet
 
-- No limit on sign-in attempts. argon2id slows guessing down, but there is no lockout.
 - Password change and reset come with the CLI (`vectora reset-password`, VX-11). Both revoke every session of the user.
+- Audit records for sign-ins and setup come with the audit log (VX-30); until then they are log lines without emails.

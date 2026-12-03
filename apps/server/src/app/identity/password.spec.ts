@@ -66,6 +66,8 @@ describe('password hashing', () => {
       '$argon2id$v=19$m=9999999,t=2,p=1$' + salt + '$' + tag,
       '$argon2id$v=19$m=19456,t=99,p=1$' + salt + '$' + tag,
       '$argon2id$v=19$m=19456,t=0,p=1$' + salt + '$' + tag,
+      // a tag longer than 64 bytes would make every check derive that much output
+      '$argon2id$v=19$m=19456,t=2,p=1$' + salt + '$' + 'A'.repeat(87),
     ]) {
       expect(parseHash(stored)).toBeNull();
       expect(await verifyPassword('correct horse battery', stored)).toBe(false);

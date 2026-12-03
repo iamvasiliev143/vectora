@@ -13,7 +13,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 /**
- * Identity module tables (spec §5 `user`, `session`; ADR "local accounts", 2026-12-03).
+ * Identity module tables (spec §5 `user`, `session`; VX-ADR-32, 2026-12-03).
  * Only the Identity module writes to them.
  */
 

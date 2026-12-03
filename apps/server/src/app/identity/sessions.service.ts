@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Inject, Injectable } from '@nestjs/common';
 import { appUser, type Database, session } from '@vectora-os/db';
-import { and, eq, lt, or } from 'drizzle-orm';
+import { eq, lt, or } from 'drizzle-orm';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { DATABASE } from '../database/database.module.js';
 import {
@@ -35,7 +35,7 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 export const sha256 = (value: string) =>
   createHash('sha256').update(value, 'utf8').digest('hex');
 
-/** Owner of `session` (Identity module). Lifetime: ADR "local accounts", 2026-12-03. */
+/** Owner of `session` (Identity module). Lifetime: VX-ADR-32, 2026-12-03. */
 @Injectable()
 export class SessionsService {
   constructor(
@@ -49,7 +49,7 @@ export class SessionsService {
     const token = randomBytes(32).toString('base64url');
     const csrfToken = randomBytes(32).toString('base64url');
     const absoluteExpiresAt = new Date(now.getTime() + SESSION_ABSOLUTE_MS);
-    await this.purgeExpired(userId, now);
+    await this.purgeExpired(now);
     const [row] = await this.db
       .insert(session)
       .values({
@@ -127,16 +127,17 @@ export class SessionsService {
     await this.db.delete(session).where(eq(session.userId, userId));
   }
 
-  private async purgeExpired(userId: string, now: Date): Promise<void> {
+  /**
+   * Every sign-in sweeps expired sessions of all users, so rows of people who never come back do
+   * not stay forever. One small DELETE per sign-in; no background job needed.
+   */
+  private async purgeExpired(now: Date): Promise<void> {
     await this.db
       .delete(session)
       .where(
-        and(
-          eq(session.userId, userId),
-          or(
-            lt(session.absoluteExpiresAt, now),
-            lt(session.lastSeenAt, new Date(now.getTime() - SESSION_IDLE_MS)),
-          ),
+        or(
+          lt(session.absoluteExpiresAt, now),
+          lt(session.lastSeenAt, new Date(now.getTime() - SESSION_IDLE_MS)),
         ),
       );
   }

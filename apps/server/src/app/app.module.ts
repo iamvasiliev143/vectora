@@ -19,7 +19,11 @@ const database = databaseConfigFromEnv();
     // Workers serve no HTTP: no sign-in and no setup code there.
     IdentityModule.forRoot({
       config: identityConfigFromEnv(),
-      enabled: database !== null && parseRole(process.env['ROLE']) !== 'worker',
+      disabled: !database
+        ? 'no-database'
+        : parseRole(process.env['ROLE']) === 'worker'
+          ? 'worker'
+          : null,
     }),
     McpModule,
     QueueModule.forRoot(queueConfigFromEnv()),

@@ -29,7 +29,7 @@ const digest = (code: string) =>
   createHash('sha256').update(normalizeSetupCode(code)).digest();
 
 /**
- * One-time code for creating the first instance admin (ADR "local accounts", 2026-12-03).
+ * One-time code for creating the first instance admin (VX-ADR-32, 2026-12-03).
  * Exists only in this process's memory while the instance has no user; a restart makes a new one.
  * The code is printed to the server log: the one secret the log carries, and only while the
  * instance is empty.

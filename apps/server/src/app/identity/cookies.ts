@@ -31,7 +31,7 @@ export interface CookieOptions {
 const COOKIE_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 const COOKIE_VALUE = /^[A-Za-z0-9\-._~]*$/;
 
-/** `Set-Cookie` value. Always `Path=/` and `SameSite=Lax` (ADR "local accounts"). */
+/** `Set-Cookie` value. Always `Path=/` and `SameSite=Lax` (VX-ADR-32). */
 export function serializeCookie(
   name: string,
   value: string,
