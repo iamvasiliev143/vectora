@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { resolve } from 'node:path';
 import { listenHost } from '../configure-app.js';
-import { hostnameOf } from './mcp-access.guard.js';
+import { hostnameOf } from '../http/origin.js';
 import { dataDir, mcpConfigFromEnv } from './mcp.config.js';
 
 describe('MCP config', () => {

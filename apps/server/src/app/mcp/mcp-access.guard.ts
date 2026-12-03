@@ -9,6 +9,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { hostnameOf } from '../http/origin.js';
 import type { ApiTokenPrincipal } from './tokens/api-token.js';
 import { ApiTokenService } from './tokens/api-token.service.js';
 import { MCP_CONFIG, type McpConfig } from './mcp.config.js';
@@ -17,18 +18,6 @@ export type McpRequest = IncomingMessage & {
   body?: unknown;
   vectoraPrincipal?: ApiTokenPrincipal;
 };
-
-/** Hostname of a `Host` or `Origin` value, lower-cased, or `null` if it does not parse. */
-export function hostnameOf(value: string, isOrigin: boolean): string | null {
-  try {
-    return (
-      new URL(isOrigin ? value : `http://${value}`).hostname.toLowerCase() ||
-      null
-    );
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Guards `/mcp` (spec §6–§7): `Host` allowlist and `Origin` check against DNS rebinding,

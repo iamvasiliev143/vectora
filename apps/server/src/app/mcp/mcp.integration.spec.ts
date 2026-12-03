@@ -117,7 +117,8 @@ describe('/mcp', () => {
     const { token, id } = await issue();
     // The service refuses to issue such a token; a stored record can still end up without scopes.
     const record = await store.get(id);
-    await store.put({ ...record!, scopes: [] });
+    if (!record) throw new Error('token was not stored');
+    await store.put({ ...record, scopes: [] });
 
     const list = await rpc(token, 'tools/list');
     expect(list.status).toBe(200);
