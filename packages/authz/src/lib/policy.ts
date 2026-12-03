@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import type { ApiTokenScope } from '@vectora-os/contracts';
+import {
+  type ApiTokenScope,
+  PROJECT_ROLES,
+  type ProjectRoleName,
+} from '@vectora-os/contracts';
 
 /**
- * Project roles, lowest first (VX-ADR-11). Each role includes everything the roles before it may do.
- * The permission matrix below is the refinement of VX-ADR-11 accepted as VX-ADR-31 (2026-12-03, VX-13).
+ * Project roles, lowest first (VX-ADR-11), defined once in `packages/contracts`. Each role includes
+ * everything the roles before it may do. The permission matrix below is the refinement of VX-ADR-11
+ * accepted as VX-ADR-31 (2026-12-03, VX-13).
  */
-export const PROJECT_ROLES = [
-  'viewer',
-  'member',
-  'maintainer',
-  'owner',
-] as const;
+export { PROJECT_ROLES };
 
-export type ProjectRole = (typeof PROJECT_ROLES)[number];
+export type ProjectRole = ProjectRoleName;
 
 /** Lowest project role allowed to perform each project action. */
 export const PROJECT_ACTION_MIN_ROLE = {

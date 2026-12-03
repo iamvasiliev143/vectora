@@ -37,6 +37,8 @@ export class IdentityModule {
     const clock = options.clock ?? (() => new Date());
     return {
       module: IdentityModule,
+      // Other modules use SessionGuard and UsersService without importing Identity.
+      global: true,
       controllers: [AuthController],
       providers: [
         { provide: IDENTITY_CONFIG, useValue: options.config },
@@ -48,7 +50,7 @@ export class IdentityModule {
         SessionGuard,
         SameSiteGuard,
       ],
-      exports: [SessionsService, SessionGuard, IDENTITY_CONFIG],
+      exports: [SessionsService, SessionGuard, UsersService, IDENTITY_CONFIG],
     };
   }
 }

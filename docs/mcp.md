@@ -2,7 +2,7 @@
 
 Vectora OS serves the Model Context Protocol over Streamable HTTP at `/mcp` (spec §7, VX-ADR-8). Claude Code and Codex connect to it directly by URL with a Bearer token.
 
-> Status: spike (VX-4). One read tool, `project_get`, over a fixture project `demo`; tokens are kept in a file until the database lands.
+> Status: spike (VX-4). One read tool, `project_get`. With a database it reads real projects (VX-92), whose ids are UUIDs: `GET /api/projects` lists them. Without `DATABASE_URL` it serves a fixture project `demo`. Tokens are kept in a file until VX-49.
 
 ## 1. Create a token
 
@@ -15,7 +15,7 @@ docker compose exec vectora node tokens.js create --name laptop --project demo
 pnpm nx run server:token --output-style=static -- create --name laptop --project demo
 ```
 
-Options: `--project <id>` (repeatable; `*` = every project), `--scope mcp:read` (default), `--ttl-days 30` (default; at most `90`). Every token expires (VX-ADR-22); to keep access, create a new token and revoke the old one. Other commands: `list`, `revoke <token-id>`. A revoked token stops working on the next request, without a restart.
+Options: `--project <id>` (a project's UUID, or `demo` without a database; repeatable; `*` = every project), `--scope mcp:read` (default), `--ttl-days 30` (default; at most `90`). Every token expires (VX-ADR-22); to keep access, create a new token and revoke the old one. Other commands: `list`, `revoke <token-id>`. A revoked token stops working on the next request, without a restart.
 
 Put the token in the `VECTORA_TOKEN` environment variable of your shell. Do not paste it into files you commit.
 

@@ -4,3 +4,5 @@
  * task; `pnpm nx run db:generate` turns schema changes into SQL migrations in `drizzle/`.
  */
 export * from './identity.js';
+export * from './idempotency.js';
+export * from './projects.js';

@@ -3,7 +3,10 @@ import type { ProjectSummary } from '@vectora-os/contracts';
 
 export const PROJECTS_READER = Symbol('ProjectsReader');
 
-/** Read port to the Projects module. The spike serves a fixture until Projects exists. */
+/**
+ * Read port to the Projects module. With a database it is the Projects service; without one
+ * (the spike setup, the MCP tests) a fixture with the `demo` project.
+ */
 export interface ProjectsReader {
   get(projectId: string): Promise<ProjectSummary | undefined>;
 }

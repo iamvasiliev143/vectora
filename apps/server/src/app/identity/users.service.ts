@@ -108,6 +108,16 @@ export class UsersService implements OnModuleInit {
       .where(eq(appUser.id, id));
   }
 
+  /** Case-insensitive, with the same lower() as the unique index. */
+  async findByEmail(email: string): Promise<UserRecord | null> {
+    const [row] = await this.db
+      .select()
+      .from(appUser)
+      .where(eq(sql`lower(${appUser.email})`, sql`lower(${email.trim()})`))
+      .limit(1);
+    return row ? toRecord(row) : null;
+  }
+
   async findById(id: string): Promise<UserRecord | null> {
     const [row] = await this.db
       .select()
