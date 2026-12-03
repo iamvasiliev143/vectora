@@ -27,6 +27,7 @@ import {
   type GoldenQuery,
 } from '../src/testing/golden-set.js';
 import {
+  createEmbeddingProvider,
   dotProduct,
   meanMetrics,
   percentile,
@@ -34,8 +35,7 @@ import {
   rankByCosine,
   reciprocalRankFusion,
   type QueryMetrics,
-} from '../src/lib/eval/metrics.js';
-import { createEmbeddingProvider } from '../src/lib/embeddings/factory.js';
+} from '../src/index.js';
 
 const TOP = 50;
 const here = dirname(fileURLToPath(import.meta.url));

@@ -17,6 +17,10 @@ export const LOCKFILES = [
 
 const known = (name) => (PACKAGE_MANAGERS.includes(name) ? name : null);
 
+/**
+ * @param {string} dir
+ * @returns {string | null} the package manager named in package.json, or null
+ */
 function fromPackageJson(dir) {
   const file = join(dir, 'package.json');
   if (!existsSync(file)) return null;

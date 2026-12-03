@@ -95,7 +95,7 @@ describe.skipIf(!enabled)('queue benchmark (VX-3)', () => {
 
     let started = performance.now();
     for (let i = 0; i < 1_000; i += 1) await queue.send(name, { i });
-    results['send ×1000, sequential (jobs/s)'] = Math.round(
+    results['send x1000, sequential (jobs/s)'] = Math.round(
       1_000 / ((performance.now() - started) / 1_000),
     );
 
@@ -103,7 +103,7 @@ describe.skipIf(!enabled)('queue benchmark (VX-3)', () => {
     await Promise.all(
       Array.from({ length: 1_000 }, (_, i) => queue.send(name, { i })),
     );
-    results['send ×1000, 10 connections in parallel (jobs/s)'] = Math.round(
+    results['send x1000, 10 connections in parallel (jobs/s)'] = Math.round(
       1_000 / ((performance.now() - started) / 1_000),
     );
 
@@ -114,7 +114,7 @@ describe.skipIf(!enabled)('queue benchmark (VX-3)', () => {
         Array.from({ length: 1_000 }, (_, i) => ({ data: { i } })),
       );
     }
-    results['insert ×10000 in batches of 1000 (jobs/s)'] = Math.round(
+    results['insert x10000 in batches of 1000 (jobs/s)'] = Math.round(
       10_000 / ((performance.now() - started) / 1_000),
     );
   }, 300_000);

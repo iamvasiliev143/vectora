@@ -198,14 +198,16 @@ function main(argv) {
     const i = argv.indexOf(k);
     return i === -1 ? undefined : argv[i + 1];
   };
-  try {
+  const scaffold = () => {
     if (!name && ['agent', 'skill', 'adr', 'rfc'].includes(kind)) throw new Error('a name or title is required');
-    let path;
-    if (kind === 'agent') path = scaffoldAgent(root, name, { department: opt('--department'), tier: opt('--tier') ?? 'extended', fallback: opt('--fallback') ?? 'software-engineer', readonly: argv.includes('--readonly') });
-    else if (kind === 'skill') path = scaffoldSkill(root, name, { category: opt('--category'), agent: opt('--agent') });
-    else if (kind === 'adr') path = scaffoldAdr(root, name);
-    else if (kind === 'rfc') path = scaffoldRfc(root, name);
-    else throw new Error(`Usage: ${scriptHint(pm, 'new', 'agent <id> --department <d> | skill <id> --category <c> | adr "<title>" | rfc "<title>"')}`);
+    if (kind === 'agent') return scaffoldAgent(root, name, { department: opt('--department'), tier: opt('--tier') ?? 'extended', fallback: opt('--fallback') ?? 'software-engineer', readonly: argv.includes('--readonly') });
+    if (kind === 'skill') return scaffoldSkill(root, name, { category: opt('--category'), agent: opt('--agent') });
+    if (kind === 'adr') return scaffoldAdr(root, name);
+    if (kind === 'rfc') return scaffoldRfc(root, name);
+    throw new Error(`Usage: ${scriptHint(pm, 'new', 'agent <id> --department <d> | skill <id> --category <c> | adr "<title>" | rfc "<title>"')}`);
+  };
+  try {
+    const path = scaffold();
     console.log(`new: created ${path} — fill in every <placeholder>, then: ${kind === 'adr' ? 'add it to docs/adr/README.md' : kind === 'rfc' ? 'add it to docs/rfc/README.md' : `${pm} run catalog && ${pm} run agents:sync && ${pm} run check`}`);
     return 0;
   } catch (e) {
