@@ -2,8 +2,8 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 
 // `vitest --mode integration` (the `integration` target, VX-54) runs only the Testcontainers
-// specs; `test` runs everything else and needs no Docker.
-const INTEGRATION = '**/*.integration.spec.ts';
+// specs (`*.integration.spec.ts`); `test` runs everything else and needs no Docker.
+const INTEGRATION = '**/*.integration.{test,spec}.?(c|m)[jt]s?(x)';
 
 export default defineConfig(({ mode }) => ({
   root: import.meta.dirname,

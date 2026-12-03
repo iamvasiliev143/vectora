@@ -30,11 +30,11 @@ jobs:
         run: |
           pnpm licenses:test
           pnpm licenses:check
-      # The SPDX header lint rule itself (VX-40); the headers are checked by each project's lint.
       # Known vulnerabilities in what ships in the image (VX-15). The threshold stays at moderate:
       # a finding is fixed, or overridden with a reason and a removal condition (VX-70).
       - name: Dependency vulnerabilities
         run: pnpm audit --prod --audit-level moderate
+      # The SPDX header lint rule itself (VX-40); the headers are checked by each project's lint.
       - name: SPDX header rule
         run: pnpm spdx:test
       - name: Nx sync check
@@ -43,7 +43,8 @@ jobs:
         run: pnpm nx run-many -t build
 
   # Testcontainers specs (*.integration.spec.ts), split from `test` so that `pnpm verify` needs no
-  # Docker (VX-54). Required check: the job name `integration` is in the main ruleset.
+  # Docker (VX-54). Meant as a required check: the owner adds the job name `integration` to the
+  # main ruleset (.github/rulesets/main-pr-and-checks.json) after this job first lands on main.
   integration:
     name: integration
     runs-on: ubuntu-latest

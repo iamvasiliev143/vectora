@@ -7,7 +7,10 @@
       "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
       "!{projectRoot}/tsconfig.spec.json",
       "!{projectRoot}/.eslintrc.json",
-      "!{projectRoot}/eslint.config.mjs"
+      "!{projectRoot}/eslint.config.mjs",
+      "!{projectRoot}/e2e/**/*",
+      "!{projectRoot}/playwright.config.mts",
+      "!{projectRoot}/tsconfig.e2e.json"
     ],
     "sharedGlobals": []
   },
@@ -62,7 +65,7 @@
       "dependsOn": ["^build"]
     },
     "integration": {
-      "dependsOn": ["build", "^build"],
+      "dependsOn": ["^build"],
       "options": {
         "args": ["--mode=integration"]
       }
@@ -70,7 +73,13 @@
     "e2e": {
       "cache": false
     },
+    "e2e-ci": {
+      "cache": false
+    },
     "e2e-ci--**/*": {
+      "cache": false
+    },
+    "e2e-ci--merge-reports": {
       "cache": false
     },
     "@angular/build:application": {
