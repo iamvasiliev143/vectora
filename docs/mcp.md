@@ -45,7 +45,7 @@ bearer_token_env_var = "VECTORA_TOKEN"
 | `Origin` header allowlist (sent by browsers only) | `localhost`, `127.0.0.1`, `[::1]` | `VECTORA_ALLOWED_ORIGINS` |
 | Token file | `$VECTORA_DATA_DIR/api-tokens.json` (`/data` in the image, `.vectora-data/` in development) | `VECTORA_DATA_DIR` |
 
-Requests with a foreign `Host` or `Origin` get `403`; without a valid, unexpired, unrevoked token — `401` with `WWW-Authenticate: Bearer`. A token restricted to other projects gets the same "not found" as for a missing project. Logs record the token id, tool and outcome — never the token, arguments or results.
+Requests with a foreign `Host` or `Origin` get `403`; without a valid, unexpired, unrevoked token — `401` with `WWW-Authenticate: Bearer`. A token restricted to other projects gets the same "not found" as for a missing project. Every tool call is checked by `authorize()` from [`packages/authz`](../packages/authz/README.md): the token's scopes and projects, never more than a project member may do. Logs record the token id, tool and outcome — never the token, arguments or results.
 
 Run the image through `deploy/docker-compose.yml`: the container listens on `0.0.0.0`, and only compose limits the published port to `127.0.0.1`. A plain `docker run -p 8080:8080` exposes `/mcp` on every interface of the host; use `-p 127.0.0.1:8080:8080`.
 

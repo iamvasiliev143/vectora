@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import type { AgentPrincipal } from '@vectora-os/authz';
 import type { ApiTokenScope } from '@vectora-os/contracts';
 
 /**
@@ -56,12 +57,12 @@ export function secretMatches(secret: string, expectedHash: string): boolean {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-export function canReadProject(
-  principal: ApiTokenPrincipal,
-  projectId: string,
-): boolean {
-  return (
-    principal.projectIds.includes('*') ||
-    principal.projectIds.includes(projectId)
-  );
+/** The token as an authorization principal (`packages/authz`): `['*']` becomes every project. */
+export function toAgentPrincipal(principal: ApiTokenPrincipal): AgentPrincipal {
+  return {
+    kind: 'agent',
+    tokenId: principal.tokenId,
+    scopes: principal.scopes,
+    projects: principal.projectIds.includes('*') ? 'all' : principal.projectIds,
+  };
 }

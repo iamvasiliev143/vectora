@@ -6,7 +6,11 @@ import {
   ProjectGetInput,
   ProjectGetOutput,
 } from '@vectora-os/contracts';
-import { type ApiTokenPrincipal, canReadProject } from './tokens/api-token.js';
+import { authorize, projectScope } from '@vectora-os/authz';
+import {
+  type ApiTokenPrincipal,
+  toAgentPrincipal,
+} from './tokens/api-token.js';
 import { PROJECTS_READER, type ProjectsReader } from './projects.reader.js';
 
 /**
@@ -27,7 +31,10 @@ export class McpServerFactory {
       version: process.env['VECTORA_VERSION'] ?? '0.0.0-dev',
     });
 
-    if (principal.scopes.includes('mcp:read')) {
+    const agent = toAgentPrincipal(principal);
+    const readScope = projectScope(agent, 'project.read');
+    // A tool is listed only if the token could use it in some project; each call is still authorized.
+    if (readScope.kind === 'all' || readScope.projectIds.length > 0) {
       server.registerTool(
         PROJECT_GET_TOOL,
         {
@@ -39,7 +46,10 @@ export class McpServerFactory {
           annotations: { readOnlyHint: true, openWorldHint: false },
         },
         async ({ projectId }) => {
-          const allowed = canReadProject(principal, projectId);
+          const { allowed } = authorize(agent, {
+            action: 'project.read',
+            projectId,
+          });
           const project = allowed
             ? await this.projects.get(projectId)
             : undefined;

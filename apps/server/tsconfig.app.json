@@ -42,6 +42,9 @@
     },
     {
       "path": "../../packages/contracts/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/authz/tsconfig.lib.json"
     }
   ]
 }
