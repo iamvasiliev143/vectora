@@ -6,7 +6,11 @@ import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
-import { CSRF_COOKIE, SESSION_COOKIE } from '@vectora-os/contracts';
+import {
+  CSRF_COOKIE,
+  SECURE_SESSION_COOKIE,
+  SESSION_COOKIE,
+} from '@vectora-os/contracts';
 import { createDatabase, type MigrationLogger } from '@vectora-os/db';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -25,6 +29,7 @@ import {
   SESSION_IDLE_MS,
 } from './identity.config.js';
 import { IdentityModule } from './identity.module.js';
+import { THROTTLE_RULES } from './login-throttle.js';
 import { UsersService } from './users.service.js';
 
 /** Collects every log line, so the test can check what an operator would see (and what not). */
@@ -54,6 +59,7 @@ let container: StartedPostgreSqlContainer;
 let dataDir: string;
 let app: INestApplication;
 let base: string;
+let mainUrl: string;
 let now = new Date('2026-12-03T10:00:00.000Z');
 const logs = new CapturingLogger();
 
@@ -83,6 +89,7 @@ interface ReplyBody {
 
 interface Reply {
   status: number;
+  headers: Headers;
   body: ReplyBody;
   cookies: Map<string, { value: string; attributes: string }>;
 }
@@ -127,6 +134,7 @@ async function call(
   const text = await res.text();
   return {
     status: res.status,
+    headers: res.headers,
     body: text ? (JSON.parse(text) as ReplyBody) : {},
     cookies,
   };
@@ -155,12 +163,13 @@ beforeAll(async () => {
   container = await new PostgreSqlContainer(POSTGRES_IMAGE).start();
   dataDir = await mkdtemp(join(tmpdir(), 'vectora-identity-'));
   const url = await freshDatabase('identity');
+  mainUrl = url;
   const moduleRef = await Test.createTestingModule({
     imports: [
       DatabaseModule.forRoot({ url }),
       IdentityModule.forRoot({
         config: identityConfigFromEnv({}),
-        enabled: true,
+        disabled: null,
         clock: () => now,
       }),
     ],
@@ -379,6 +388,157 @@ describe('/api/auth', () => {
     }
   });
 
+  it('auth responses are never cached, errors included', async () => {
+    const signedIn = await call('POST', '/login', {
+      body: { email: 'admin@example.test', password: PASSWORD },
+    });
+    admin = browser(signedIn);
+    const replies = [
+      signedIn,
+      await call('GET', '/setup'),
+      await call('GET', '/me', { cookies: admin.cookies }),
+      await call('POST', '/login', {
+        body: { email: 'admin@example.test', password: 'wrong password!' },
+      }),
+    ];
+    expect(replies.map((r) => r.status)).toEqual([200, 200, 200, 401]);
+    for (const reply of replies) {
+      expect(reply.headers.get('cache-control')).toBe('no-store');
+    }
+  });
+
+  it('over HTTPS the session cookie is __Host- prefixed and the plain one is ignored', async () => {
+    const https = { 'x-forwarded-proto': 'https' };
+    const reply = await call('POST', '/login', {
+      body: { email: 'admin@example.test', password: PASSWORD },
+      headers: https,
+    });
+    expect(reply.status).toBe(200);
+    const secure = reply.cookies.get(SECURE_SESSION_COOKIE);
+    expect(secure?.attributes).toContain('Secure');
+    expect(secure?.attributes).toContain('Path=/');
+    expect(secure?.attributes).not.toContain('Domain');
+    expect(reply.cookies.has(SESSION_COOKIE)).toBe(false);
+    expect(reply.cookies.get(CSRF_COOKIE)?.attributes).toContain('Secure');
+    const token = secure?.value ?? '';
+
+    const withPrefix = await call('GET', '/me', {
+      cookies: { [SECURE_SESSION_COOKIE]: token },
+      headers: https,
+    });
+    expect(withPrefix.status).toBe(200);
+    // A cookie planted under the unprefixed name (e.g. by another site on the host) does not count.
+    const planted = await call('GET', '/me', {
+      cookies: { [SESSION_COOKIE]: token },
+      headers: https,
+    });
+    expect(planted.status).toBe(401);
+  });
+
+  it('logout without a live session still clears the cookies', async () => {
+    const out = await call('POST', '/logout', {
+      cookies: { [SESSION_COOKIE]: 'A'.repeat(43) },
+      headers: { origin: 'http://localhost:8080' },
+    });
+    expect(out.status).toBe(204);
+    expect(out.cookies.get(SESSION_COOKIE)?.attributes).toContain('Max-Age=0');
+    const crossSite = await call('POST', '/logout', {
+      headers: { origin: 'https://evil.test' },
+    });
+    expect(crossSite.status).toBe(403);
+  });
+
+  it('an unknown email costs as much as a wrong password', async () => {
+    const time = async (email: string) => {
+      const started = performance.now();
+      const reply = await call('POST', '/login', {
+        body: { email, password: 'definitely wrong' },
+      });
+      expect(reply.status).toBe(401);
+      return performance.now() - started;
+    };
+    const median = (xs: number[]) => xs.sort((a, b) => a - b)[1] as number;
+    const wrong = median([
+      await time('admin@example.test'),
+      await time('admin@example.test'),
+      await time('admin@example.test'),
+    ]);
+    const unknown = median([
+      await time('nobody-a@example.test'),
+      await time('nobody-b@example.test'),
+      await time('nobody-c@example.test'),
+    ]);
+    // Without the dummy verify an unknown email answers in a few ms, against tens for argon2.
+    expect(unknown).toBeGreaterThan(wrong * 0.5);
+  });
+
+  it('blocks an account after repeated failures, known or not, with Retry-After', async () => {
+    const attempt = (email: string, password = 'wrong password!') =>
+      call('POST', '/login', { body: { email, password } });
+    for (let i = 0; i < THROTTLE_RULES.account.maxFailures; i += 1) {
+      expect((await attempt('target@example.test')).status).toBe(401);
+    }
+    const blocked = await attempt('Target@Example.test');
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get('retry-after'))).toBeGreaterThan(0);
+    // other accounts are not affected
+    expect((await attempt('admin@example.test', PASSWORD)).status).toBe(200);
+    // the block lifts after the window
+    now = new Date(now.getTime() + THROTTLE_RULES.account.windowMs + 1000);
+    expect((await attempt('target@example.test')).status).toBe(401);
+  });
+
+  it('a burst of parallel attempts cannot get past the limit', async () => {
+    const replies = await Promise.all(
+      Array.from({ length: 25 }, () =>
+        call('POST', '/login', {
+          body: { email: 'burst@example.test', password: 'wrong password!' },
+        }),
+      ),
+    );
+    const statuses = replies.map((r) => r.status);
+    expect(statuses.filter((s) => s === 401).length).toBeLessThanOrEqual(
+      THROTTLE_RULES.account.maxFailures,
+    );
+    expect(statuses.filter((s) => s === 429).length).toBeGreaterThanOrEqual(
+      25 - THROTTLE_RULES.account.maxFailures,
+    );
+    expect(statuses.every((s) => s === 401 || s === 429)).toBe(true);
+    now = new Date(now.getTime() + THROTTLE_RULES.account.windowMs + 1000);
+  });
+
+  it('upgrades a hash with old parameters at sign-in and bumps the version', async () => {
+    const { argon2Sync } = await import('node:crypto');
+    const salt = Buffer.from('0123456789abcdef');
+    const tag = argon2Sync('argon2id', {
+      message: 'legacy password!',
+      nonce: salt,
+      parallelism: 1,
+      tagLength: 32,
+      memory: 4096,
+      passes: 1,
+    });
+    const b64 = (b: Buffer) => b.toString('base64').replace(/=+$/, '');
+    const weak = `$argon2id$v=19$m=4096,t=1,p=1$${b64(salt)}$${b64(tag)}`;
+    const pool = new pg.Pool({ connectionString: mainUrl });
+    await pool.query(
+      "insert into app_user (email, password_hash) values ('legacy@example.test', $1)",
+      [weak],
+    );
+    const reply = await call('POST', '/login', {
+      body: { email: 'legacy@example.test', password: 'legacy password!' },
+    });
+    expect(reply.status).toBe(200);
+    const { rows } = await pool.query(
+      "select password_hash, version from app_user where email = 'legacy@example.test'",
+    );
+    expect(rows[0].password_hash).toMatch(
+      /^\$argon2id\$v=19\$m=19456,t=2,p=1\$/,
+    );
+    expect(rows[0].version).toBe(2);
+    await pool.end();
+  });
+
   it('logs no password, session token or CSRF token', async () => {
     const all = logs.lines.join('\n');
     expect(all).not.toContain(PASSWORD);
@@ -392,7 +552,7 @@ describe('first-admin race', () => {
   it('only one of two concurrent setups creates an admin', async () => {
     const url = await freshDatabase('identity_race');
     const pool = new pg.Pool({ connectionString: url });
-    const users = new UsersService(createDatabase(pool));
+    const users = new UsersService(createDatabase(pool), () => new Date());
     const results = await Promise.all([
       users.createFirstAdmin('a@example.test', PASSWORD),
       users.createFirstAdmin('b@example.test', PASSWORD),

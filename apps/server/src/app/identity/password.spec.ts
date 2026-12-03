@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   ARGON2_PARAMS,
+  HashQueueFullError,
+  MAX_CONCURRENT_HASHES,
+  MAX_QUEUED_HASHES,
   hashPassword,
   needsRehash,
   parseHash,
@@ -66,12 +69,29 @@ describe('password hashing', () => {
       '$argon2id$v=19$m=9999999,t=2,p=1$' + salt + '$' + tag,
       '$argon2id$v=19$m=19456,t=99,p=1$' + salt + '$' + tag,
       '$argon2id$v=19$m=19456,t=0,p=1$' + salt + '$' + tag,
+      // a tag longer than 64 bytes would make every check derive that much output
+      '$argon2id$v=19$m=19456,t=2,p=1$' + salt + '$' + 'A'.repeat(87),
     ]) {
       expect(parseHash(stored)).toBeNull();
       expect(await verifyPassword('correct horse battery', stored)).toBe(false);
       expect(needsRehash(stored)).toBe(true);
     }
   });
+
+  it('refuses work beyond the queue instead of queueing without bound', async () => {
+    const total = MAX_CONCURRENT_HASHES + MAX_QUEUED_HASHES + 5;
+    const results = await Promise.allSettled(
+      Array.from({ length: total }, () => hashPassword('queue pressure test')),
+    );
+    const refused = results.filter(
+      (r) => r.status === 'rejected' && r.reason instanceof HashQueueFullError,
+    );
+    expect(refused).toHaveLength(5);
+    // the queue drains and accepts work again
+    await expect(hashPassword('after the burst')).resolves.toMatch(
+      /^\$argon2id/,
+    );
+  }, 60_000);
 
   it('the dummy check always fails', async () => {
     expect(await verifyAgainstDummy('anything at all')).toBe(false);

@@ -2,7 +2,7 @@
 import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /**
- * Password hashing (ADR "local accounts", 2026-12-03): argon2id from `node:crypto`, OWASP
+ * Password hashing (VX-ADR-32, 2026-12-03): argon2id from `node:crypto`, OWASP
  * parameters, stored as a PHC string so the parameters can be raised later and old hashes
  * still verify (and get rehashed on login).
  */
@@ -17,6 +17,40 @@ export const ARGON2_PARAMS = {
 /** Bounds for parameters read back from a stored hash, so a corrupted row cannot exhaust memory. */
 const LIMITS = { memory: 1_048_576, passes: 16, parallelism: 16 } as const;
 
+/**
+ * At most this many argon2 computations run at once (each takes 19 MiB and a libuv thread);
+ * the rest wait. A flood of sign-ins then cannot starve the thread pool of DNS and file I/O.
+ */
+export const MAX_CONCURRENT_HASHES = 2;
+/** Beyond this many waiting computations new ones are refused instead of queued. */
+export const MAX_QUEUED_HASHES = 32;
+
+/** The argon2 queue is full: the caller should answer "try again later". */
+export class HashQueueFullError extends Error {
+  constructor() {
+    super('Too many password checks in progress');
+  }
+}
+
+let running = 0;
+const waiting: (() => void)[] = [];
+
+async function withHashSlot<T>(work: () => Promise<T>): Promise<T> {
+  if (running >= MAX_CONCURRENT_HASHES) {
+    if (waiting.length >= MAX_QUEUED_HASHES) throw new HashQueueFullError();
+    await new Promise<void>((resolve) => waiting.push(resolve));
+  } else {
+    running += 1;
+  }
+  try {
+    return await work();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else running -= 1;
+  }
+}
+
 interface Argon2Params {
   memory: number;
   passes: number;
@@ -24,6 +58,15 @@ interface Argon2Params {
 }
 
 function derive(
+  password: string,
+  salt: Buffer,
+  params: Argon2Params,
+  tagLength: number,
+): Promise<Buffer> {
+  return withHashSlot(() => deriveNow(password, salt, params, tagLength));
+}
+
+function deriveNow(
   password: string,
   salt: Buffer,
   params: Argon2Params,
@@ -65,7 +108,7 @@ interface ParsedHash extends Argon2Params {
 }
 
 const PHC =
-  /^\$argon2id\$v=19\$m=(\d{1,7}),t=(\d{1,2}),p=(\d{1,2})\$([A-Za-z0-9+/]{11,})\$([A-Za-z0-9+/]{22,})$/;
+  /^\$argon2id\$v=19\$m=(\d{1,7}),t=(\d{1,2}),p=(\d{1,2})\$([A-Za-z0-9+/]{11,64})\$([A-Za-z0-9+/]{22,86})$/;
 
 export function parseHash(stored: string): ParsedHash | null {
   const match = PHC.exec(stored);
@@ -123,12 +166,22 @@ export function needsRehash(stored: string): boolean {
 
 let dummy: Promise<string> | undefined;
 
+/** Builds the dummy hash ahead of time, so even the first unknown-email check costs one verify. */
+export function prepareDummyHash(): Promise<string> {
+  // A failure is not cached: a stuck rejection would make unknown emails answer 500 and
+  // known ones 401, which tells them apart.
+  dummy ??= hashPassword(randomBytes(16).toString('hex')).catch((error) => {
+    dummy = undefined;
+    throw error;
+  });
+  return dummy;
+}
+
 /**
  * Burns the same time as a real check when the email is unknown, so response time does not
  * tell whether an account exists.
  */
 export async function verifyAgainstDummy(password: string): Promise<false> {
-  dummy ??= hashPassword(randomBytes(16).toString('hex'));
-  await verifyPassword(password, await dummy);
+  await verifyPassword(password, await prepareDummyHash());
   return false;
 }

@@ -4,7 +4,7 @@ import { allowedOriginsFromEnv } from '../http/origin.js';
 
 export const IDENTITY_CONFIG = Symbol('IdentityConfig');
 
-/** Session lifetime (ADR "local accounts", 2026-12-03). */
+/** Session lifetime (VX-ADR-32, 2026-12-03). */
 export const SESSION_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
 export const SESSION_ABSOLUTE_MS = 30 * 24 * 60 * 60 * 1000;
 /** `last_seen_at` is written at most this often, so every request does not update a row. */
