@@ -22,6 +22,7 @@ interface Reply {
 let app: INestApplication;
 let port: number;
 let tokens: ApiTokenService;
+const store = new InMemoryApiTokenStore();
 
 function send(
   method: string,
@@ -98,7 +99,7 @@ beforeAll(async () => {
     .overrideProvider(MCP_CONFIG)
     .useValue(config)
     .overrideProvider(API_TOKEN_STORE)
-    .useValue(new InMemoryApiTokenStore())
+    .useValue(store)
     .compile();
   app = moduleRef.createNestApplication(new NodeAdapter(), { logger: false });
   configureApp(app);
@@ -112,6 +113,24 @@ afterAll(async () => {
 });
 
 describe('/mcp', () => {
+  it('does not list project_get for a token that can read no project', async () => {
+    const { token, id } = await issue();
+    // The service refuses to issue such a token; a stored record can still end up without scopes.
+    const record = await store.get(id);
+    await store.put({ ...record!, scopes: [] });
+
+    const list = await rpc(token, 'tools/list');
+    expect(list.status).toBe(200);
+    // With no tool registered the server declares no tools capability, so tools/list is unknown.
+    expect(JSON.parse(list.body).error?.code).toBe(-32601);
+
+    const call = await rpc(token, 'tools/call', {
+      name: 'project_get',
+      arguments: { projectId: 'demo' },
+    });
+    expect(call.body).not.toContain('Demo project');
+  });
+
   it('initializes, lists project_get and returns a project end to end', async () => {
     const { token } = await issue();
 

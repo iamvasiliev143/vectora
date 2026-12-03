@@ -26,5 +26,7 @@
       "platform:shared"
     ]
   },
-  "dependencies": {}
+  "dependencies": {
+    "@vectora-os/contracts": "workspace:*"
+  }
 }
