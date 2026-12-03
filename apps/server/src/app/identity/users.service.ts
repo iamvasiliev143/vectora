@@ -4,6 +4,7 @@ import { appUser, type Database } from '@vectora-os/db';
 import { eq, sql } from 'drizzle-orm';
 import { DATABASE } from '../database/database.module.js';
 import {
+  HashQueueFullError,
   hashPassword,
   needsRehash,
   prepareDummyHash,
@@ -83,16 +84,28 @@ export class UsersService implements OnModuleInit {
     if (!row) return verifyAgainstDummy(password).then(() => null);
     if (!(await verifyPassword(password, row.passwordHash))) return null;
     if (needsRehash(row.passwordHash)) {
-      await this.db
-        .update(appUser)
-        .set({
-          passwordHash: await hashPassword(password),
-          version: sql`${appUser.version} + 1`,
-          updatedAt: this.now(),
-        })
-        .where(eq(appUser.id, row.id));
+      await this.upgradeHash(row.id, password);
     }
     return toRecord(row);
+  }
+
+  /** Best effort: when the argon2 queue is full the upgrade waits for the next sign-in. */
+  private async upgradeHash(id: string, password: string): Promise<void> {
+    let passwordHash: string;
+    try {
+      passwordHash = await hashPassword(password);
+    } catch (error) {
+      if (error instanceof HashQueueFullError) return;
+      throw error;
+    }
+    await this.db
+      .update(appUser)
+      .set({
+        passwordHash,
+        version: sql`${appUser.version} + 1`,
+        updatedAt: this.now(),
+      })
+      .where(eq(appUser.id, id));
   }
 
   async findById(id: string): Promise<UserRecord | null> {

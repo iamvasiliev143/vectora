@@ -188,7 +188,12 @@ export class AuthController {
     this.throttle.recordFailure(address, THROTTLE_RULES.address);
     const user = await this.users
       .authenticate(input.email, input.password)
-      .catch((error: unknown) => rethrowBusy(error, res));
+      .catch((error: unknown) => {
+        // Not a wrong password: the attempt does not count against the user.
+        this.throttle.forgiveOne(account);
+        this.throttle.forgiveOne(address);
+        return rethrowBusy(error, res);
+      });
     if (!user) {
       // Same answer for an unknown email and a wrong password; the email is not logged.
       this.logger.warn('rejected: invalid credentials');
