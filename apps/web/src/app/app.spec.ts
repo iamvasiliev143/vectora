@@ -68,7 +68,7 @@ describe('App shell', () => {
   it('opens the command palette with Ctrl+K', async () => {
     const { fixture } = await render();
     document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }),
+      new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', ctrlKey: true }),
     );
     await fixture.whenStable();
     expect(document.querySelector('tui-dialog')).not.toBeNull();

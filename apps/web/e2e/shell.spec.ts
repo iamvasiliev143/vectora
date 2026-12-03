@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const SECTIONS = [
   'Projects',
@@ -118,64 +118,97 @@ test('an unknown address shows the not-found page in the shell', async ({
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 });
 
-/** Text token on a stack of background tokens (bottom first), as the shell uses them. */
-const PAIRS: { text: string; on: string[] }[] = [
-  { text: '--tui-text-primary', on: ['--tui-background-base'] },
-  { text: '--tui-text-secondary', on: ['--tui-background-base'] },
-  { text: '--tui-text-action', on: ['--tui-background-base'] },
-  { text: '--tui-text-primary', on: ['--tui-background-base-alt'] },
-  {
-    text: '--tui-text-primary',
-    on: ['--tui-background-base-alt', '--tui-background-neutral-1'],
-  },
-  { text: '--tui-text-primary', on: ['--tui-background-elevation-1'] },
-];
+test('Ctrl+K reopened mid-close still returns focus where it was', async ({
+  page,
+}) => {
+  const issues = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Issues' });
+  await issues.focus();
 
-/** WCAG 2.x contrast of each pair, with translucent tokens composited by a canvas. */
-async function contrasts(page: Page) {
-  return page.evaluate((pairs) => {
-    const ctx = document.createElement('canvas').getContext('2d', {
-      willReadFrequently: true,
+  const dialog = page.getByRole('dialog', { name: 'Command palette' });
+  await page.keyboard.press('Control+k');
+  await expect(dialog.getByLabel('Type a command')).toBeFocused();
+  // Close and reopen at once, while the first dialog is still animating out.
+  await page.keyboard.press('Control+k');
+  await page.keyboard.press('Control+k');
+  await expect(dialog.getByLabel('Type a command')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('tui-dialog')).toHaveCount(0);
+  await expect(issues).toBeFocused();
+});
+
+test('the shell reflows at 320 px without horizontal scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(
+    page.getByRole('button', { name: 'Search or run a command' }),
+  ).toBeVisible();
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('query strings do not bind to page inputs', async ({ page }) => {
+  await page.goto('/projects?section=Injected');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Projects' }),
+  ).toBeVisible();
+});
+
+/**
+ * WCAG 2.x contrast of an element's text against what is actually painted behind it: every ancestor
+ * background, translucent layers included, composited on a canvas. Runs in the page.
+ */
+const measureContrast = (el: Element): number => {
+  const ctx = document.createElement('canvas').getContext('2d', {
+    willReadFrequently: true,
+  });
+  if (!ctx) throw new Error('no 2d canvas');
+  const layers: string[] = [];
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const background = getComputedStyle(node).backgroundColor;
+    if (background !== 'rgba(0, 0, 0, 0)' && background !== 'transparent') {
+      layers.unshift(background);
+    }
+  }
+  const paint = (colors: string[]) => {
+    ctx.clearRect(0, 0, 1, 1);
+    for (const color of ['#fff', ...colors]) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+    }
+    return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+  };
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
-    if (!ctx) throw new Error('no 2d canvas');
-    const probe = document.body.appendChild(document.createElement('span'));
-    const resolve = (token: string) => {
-      probe.style.color = `var(${token})`;
-      return getComputedStyle(probe).color;
-    };
-    const paint = (layers: string[]) => {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0, 0, 1, 1);
-      for (const layer of layers) {
-        ctx.fillStyle = layer;
-        ctx.fillRect(0, 0, 1, 1);
-      }
-      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-      return [r, g, b];
-    };
-    const luminance = (rgb: number[]) => {
-      const [r, g, b] = rgb.map((v) => {
-        const c = v / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const result = pairs.map(({ text, on }) => {
-      const background = on.map(resolve);
-      const bg = luminance(paint(['#fff', ...background]));
-      const fg = luminance(paint(['#fff', ...background, resolve(text)]));
-      const ratio = (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
-      return { pair: `${text} on ${on.join(' + ')}`, ratio };
-    });
-    probe.remove();
-    return result;
-  }, PAIRS);
-}
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const bg = luminance(paint(layers));
+  const fg = luminance(paint([...layers, getComputedStyle(el).color]));
+  return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05);
+};
+
+/** Wait for Taiga's colour transitions after a hover or focus change to finish. */
+const settle = (page: Page) =>
+  page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => !(a instanceof CSSTransition) || a.playState !== 'running'),
+  );
 
 const THEME_ATTRIBUTE = { light: null, dark: 'dark' } as const;
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`semantic text tokens meet WCAG AA (4.5:1) in the ${theme} theme`, async ({
+  test(`text the shell renders meets WCAG AA (4.5:1) in the ${theme} theme`, async ({
     page,
   }) => {
     await page.evaluate((dark) => {
@@ -186,7 +219,59 @@ for (const theme of ['light', 'dark'] as const) {
       .poll(() => page.locator('body').getAttribute('tuiTheme'))
       .toBe(THEME_ATTRIBUTE[theme]);
 
-    const failing = (await contrasts(page)).filter((c) => c.ratio < 4.5);
-    expect(failing, JSON.stringify(failing)).toEqual([]);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    const paletteButton = page.getByRole('button', {
+      name: 'Search or run a command',
+    });
+    const results: { what: string; ratio: number }[] = [];
+    const check = async (what: string, target: Locator) => {
+      results.push({ what, ratio: await target.evaluate(measureContrast) });
+    };
+
+    await page.mouse.move(700, 500);
+    await settle(page);
+    await check('brand', page.getByRole('link', { name: 'Vectora OS' }));
+    await check('palette button', paletteButton.locator('.palette-label'));
+    await check('shortcut hint', paletteButton.locator('kbd'));
+    await check('nav link', nav.getByRole('link', { name: 'Issues' }));
+    await check('active nav link', nav.getByRole('link', { name: 'Projects' }));
+    await check('page heading', page.locator('main h1'));
+    await check('page text', page.locator('main p'));
+
+    await paletteButton.hover();
+    await settle(page);
+    await check(
+      'palette button, hover',
+      paletteButton.locator('.palette-label'),
+    );
+    await nav.getByRole('link', { name: 'Issues' }).hover();
+    await settle(page);
+    await check('nav link, hover', nav.getByRole('link', { name: 'Issues' }));
+    await page.mouse.move(700, 500);
+
+    await page.keyboard.press('Tab');
+    await settle(page);
+    await check(
+      'skip link, focused',
+      page.getByRole('link', { name: 'Skip to content' }),
+    );
+
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Command palette' });
+    await expect(dialog.getByLabel('Type a command')).toBeFocused();
+    await settle(page);
+    await check(
+      'dialog heading',
+      dialog.getByRole('heading', { name: 'Command palette' }),
+    );
+    await check('option', dialog.getByRole('option').first());
+    await page.keyboard.press('ArrowDown');
+    await settle(page);
+    await check('option, focused', dialog.getByRole('option').first());
+    await dialog.getByLabel('Type a command').fill('zzzz');
+    await check('no matches', dialog.getByText('No matching commands'));
+
+    const failing = results.filter((r) => r.ratio < 4.5);
+    expect(failing, JSON.stringify(results)).toEqual([]);
   });
 }

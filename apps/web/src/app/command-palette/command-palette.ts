@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   ChangeDetectionStrategy,
+  Component,
+  ElementRef,
   Injector,
   afterNextRender,
-  Component,
   computed,
   effect,
   inject,
   model,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -39,14 +41,14 @@ import { filterCommands, type PaletteCommand } from './commands';
 export class CommandPalette {
   private readonly router = inject(Router);
   private readonly darkMode = inject(TUI_DARK_MODE);
+  private readonly injector = inject(Injector);
+  // The dialog content is this component's template rendered through Taiga's portal; queries see it.
+  private readonly queryInput =
+    viewChild<ElementRef<HTMLInputElement>>('queryInput');
+  private readonly list = viewChild('list', { read: ElementRef });
 
   readonly open = model(false);
   protected readonly query = signal('');
-  /** Unique per opening: a closing dialog can still be in the DOM while the next one opens. */
-  protected readonly listId = signal('');
-  protected readonly inputId = signal('');
-  private openings = 0;
-  private readonly injector = inject(Injector);
 
   private readonly commands = computed<readonly PaletteCommand[]>(() => [
     ...NAV_ITEMS.map((item) => ({
@@ -68,38 +70,29 @@ export class CommandPalette {
   );
 
   constructor() {
-    // A fresh query every time the palette opens.
+    // A fresh query and a focused field every time the palette opens.
     effect(() => {
       if (this.open()) {
         untracked(() => {
           this.query.set('');
-          this.openings += 1;
-          this.listId.set(`vec-palette-list-${this.openings}`);
-          this.inputId.set(`vec-palette-query-${this.openings}`);
-          this.focusQueryOnOpen(this.inputId());
+          this.focusQueryOnOpen();
         });
       }
     });
   }
 
   /**
-   * Focus the query field once the dialog is rendered. Taiga's focus trap first focuses the dialog in a
-   * microtask; ours runs after it. Unlike `tuiAutoFocus`, which waits for the enter animation, this never
-   * pulls focus back from an option the user already reached with the arrow keys.
+   * Taiga's focus trap focuses the dialog itself in a microtask once it is created; this runs after
+   * it. Unlike `tuiAutoFocus`, which waits for the enter animation, it never pulls focus back from an
+   * option the user already reached with the arrow keys.
    */
-  private focusQueryOnOpen(id: string): void {
+  private focusQueryOnOpen(): void {
     afterNextRender(
       () =>
         queueMicrotask(() => {
-          const input = document.getElementById(id);
-          const dialog = input?.closest('tui-dialog');
-          const active = document.activeElement;
-          if (
-            input &&
-            (!active ||
-              !dialog?.querySelector('tui-data-list')?.contains(active))
-          ) {
-            input.focus();
+          const list = this.list()?.nativeElement as HTMLElement | undefined;
+          if (!list?.contains(list.ownerDocument.activeElement)) {
+            this.queryInput()?.nativeElement.focus();
           }
         }),
       { injector: this.injector },
@@ -110,20 +103,20 @@ export class CommandPalette {
     this.query.set((event.target as HTMLInputElement).value);
   }
 
-  protected runFirst(): void {
+  protected onEnter(event: Event): void {
+    // Enter that confirms an IME composition must not run a command.
+    if ((event as KeyboardEvent).isComposing) {
+      return;
+    }
     const [first] = this.matches();
     if (first) {
       this.run(first);
     }
   }
 
-  protected focusList(event: Event): void {
-    event.preventDefault();
-    // The dialog renders through Taiga's portal, outside this view: find this dialog's list.
-    (event.target as HTMLElement)
-      .closest('tui-dialog')
-      ?.querySelector<HTMLElement>('tui-data-list [tuiOption]')
-      ?.focus();
+  protected focusList(): void {
+    const list = this.list()?.nativeElement as HTMLElement | undefined;
+    list?.querySelector<HTMLElement>('[tuiOption]')?.focus();
   }
 
   protected run(command: PaletteCommand): void {

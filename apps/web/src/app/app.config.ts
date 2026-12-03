@@ -10,7 +10,8 @@ import { appRoutes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(appRoutes, withComponentInputBinding()),
+    // Route params and data bind to component inputs; query strings do not (they are attacker-controlled).
+    provideRouter(appRoutes, withComponentInputBinding({ queryParams: false })),
     provideTaiga(),
   ],
 };

@@ -1,25 +1,26 @@
 <tui-root>
-  <a class="skip-link" href="#main" (click)="focusMain(main, $event)">
+  <a class="skip-link" href="#main" (click.prevent)="main.focus()">
     Skip to content
   </a>
   <div class="layout">
     <header class="header">
       <a class="brand" routerLink="/">Vectora OS</a>
       <button
-        appearance="secondary"
+        appearance="secondary-grayscale"
         class="palette-button"
         iconStart="@tui.search"
         size="s"
         tuiButton
         type="button"
+        aria-label="Search or run a command"
         aria-keyshortcuts="Control+K Meta+K"
         (click)="openPalette()"
       >
-        Search or run a command
+        <span class="palette-label">Search or run a command</span>
         <kbd class="shortcut">Ctrl K</kbd>
       </button>
       <button
-        appearance="flat"
+        appearance="flat-grayscale"
         size="s"
         tuiIconButton
         type="button"

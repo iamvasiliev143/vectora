@@ -6,6 +6,9 @@
   grid-template-columns: 15rem 1fr;
   grid-template-rows: auto 1fr;
   min-block-size: 100vh;
+  // The shell paints its own background rather than relying on the browser's color-scheme canvas.
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
 }
 
 .header {
@@ -114,5 +117,15 @@
   .nav-list {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  // WCAG 1.4.10 Reflow: at 320 px the header must fit without horizontal scrolling.
+  .header {
+    gap: 0.5rem;
+  }
+
+  .palette-label,
+  .shortcut {
+    display: none;
   }
 }
