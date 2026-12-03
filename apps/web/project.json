@@ -24,6 +24,11 @@
             "glob": "**/*",
             "input": "node_modules/@taiga-ui/icons/src",
             "output": "assets/taiga-ui/icons"
+          },
+          {
+            "glob": "vectora-mark*.svg",
+            "input": "docs/assets",
+            "output": "assets/brand"
           }
         ],
         "styles": [
@@ -103,6 +108,16 @@
           "tsc -p tsconfig.e2e.json --noEmit"
         ],
         "parallel": false
+      }
+    },
+    "icons": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node tools/brand/generate-icons.mjs"
+      },
+      "metadata": {
+        "description": "Render favicon.svg, favicon.ico and the PNG app icons from docs/assets/vectora-mark*.svg (output is committed)"
       }
     }
   }

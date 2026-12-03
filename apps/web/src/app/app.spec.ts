@@ -33,6 +33,11 @@ describe('App shell', () => {
     expect(root.querySelector('a.skip-link')?.getAttribute('href')).toBe(
       '#main',
     );
+    const logo = root.querySelector<HTMLImageElement>('header a.brand img');
+    expect(logo?.getAttribute('alt')).toBe('Vectora OS');
+    expect(logo?.getAttribute('src')).toBe(
+      'assets/brand/vectora-mark-light.svg',
+    );
   });
 
   it('links every MVP module from the sidebar', async () => {

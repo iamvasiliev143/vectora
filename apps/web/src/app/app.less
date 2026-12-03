@@ -22,9 +22,17 @@
 }
 
 .brand {
-  font: var(--tui-typography-heading-h6);
-  color: var(--tui-text-primary);
-  text-decoration: none;
+  display: block;
+  border-radius: var(--tui-radius-m);
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.brand-logo {
+  display: block;
 }
 
 .palette-button {
