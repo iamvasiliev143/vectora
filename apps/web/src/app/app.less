@@ -137,3 +137,31 @@
     display: none;
   }
 }
+
+.user {
+  overflow: hidden;
+  max-inline-size: 16rem;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @media (max-width: 40rem) {
+    display: none;
+  }
+}
+
+/* Plain markup: a Taiga notification here would add its code to the always-loaded bundle. */
+.sign-out-error {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: 4rem;
+  inset-inline-end: 1rem;
+  max-inline-size: 24rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--tui-radius-m);
+  font: var(--tui-typography-body-m);
+  color: var(--tui-text-primary);
+  background: var(--tui-status-negative-pale);
+  box-shadow: var(--tui-shadow-medium);
+}

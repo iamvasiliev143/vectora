@@ -1,4 +1,7 @@
 <tui-root>
+  @if (bare()) {
+  <router-outlet />
+  } @else if (bare() === false) {
   <a class="skip-link" href="#main" (click.prevent)="main.focus()">
     Skip to content
   </a>
@@ -41,7 +44,31 @@
       >
         {{ darkMode() ? 'Switch to light theme' : 'Switch to dark theme' }}
       </button>
+      @if (user(); as signedIn) {
+      <span class="user"
+        ><span class="visually-hidden">Signed in as </span>{{ signedIn.email
+        }}</span
+      >
+      }
+      <button
+        appearance="flat-grayscale"
+        size="s"
+        tuiIconButton
+        type="button"
+        iconStart="@tui.log-out"
+        aria-label="Sign out"
+        [disabled]="signingOut()"
+        (click)="signOut()"
+      >
+        Sign out
+      </button>
     </header>
+    @if (signOutFailed()) {
+    <div class="sign-out-error" role="alert">
+      Sign-out failed: you are still signed in. Check the connection and try
+      again.
+    </div>
+    }
     <nav class="sidebar" aria-label="Main">
       <ul class="nav-list">
         @for (item of nav; track item.path) {
@@ -66,5 +93,5 @@
   </div>
   @defer (when paletteLoaded()) {
   <vec-command-palette [(open)]="paletteOpen" />
-  }
+  } }
 </tui-root>

@@ -1,0 +1,58 @@
+// Shared by the sign-in and setup screens: one centred card, no shell around it.
+:host {
+  display: flex;
+  min-block-size: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: var(--tui-background-base-alt);
+}
+
+.card {
+  inline-size: 100%;
+  max-inline-size: 24rem;
+  padding: 2rem;
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-base);
+  box-shadow: var(--tui-shadow-medium);
+}
+
+.logo {
+  display: block;
+  margin-block-end: 1.5rem;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font: var(--tui-typography-heading-h5);
+}
+
+.lead {
+  margin: 0 0 1.5rem;
+  font: var(--tui-typography-body-m);
+  color: var(--tui-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.field:not(:first-child) {
+  margin-block-start: 0.75rem;
+}
+
+.alert {
+  margin-block-end: 1rem;
+}
+
+.submit {
+  margin-block-start: 1.5rem;
+  inline-size: 100%;
+}
+
+code {
+  font-family: ui-monospace, monospace;
+}

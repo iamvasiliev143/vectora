@@ -9,11 +9,29 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  type ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter, map } from 'rxjs';
+import { AuthService } from './auth/auth.service';
+import { HARD_NAVIGATE } from './auth/hard-navigate';
 import { TUI_DARK_MODE, TuiButton, TuiIcon, TuiRoot } from '@taiga-ui/core';
 import { CommandPalette } from './command-palette/command-palette';
 import { isPaletteShortcut } from './command-palette/shortcut';
 import { NAV_ITEMS } from './navigation';
+
+/** `true` when the deepest active route asks for no shell (sign-in, setup). */
+function isBare(route: ActivatedRouteSnapshot): boolean {
+  let current: ActivatedRouteSnapshot | null = route;
+  while (current?.firstChild) current = current.firstChild;
+  return current?.data['bare'] === true;
+}
 
 /** Longest a closing dialog stays in the DOM (Taiga's leave animation) before we stop waiting. */
 const CLOSE_TIMEOUT_MS = 2000;
@@ -36,6 +54,23 @@ const CLOSE_TIMEOUT_MS = 2000;
 })
 export class App {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  protected readonly user = this.auth.user;
+  /**
+   * Shell or bare screen, decided after each navigation. `undefined` until the first one ends,
+   * so the shell never flashes before the guard sends a signed-out visitor to sign-in.
+   */
+  protected readonly bare = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => isBare(this.router.routerState.snapshot.root)),
+    ),
+  );
+  protected readonly signingOut = signal(false);
+  /** Sign-out failed on the server: the session may still be valid, so the user is told. */
+  protected readonly signOutFailed = signal(false);
+  private readonly hardNavigate = inject(HARD_NAVIGATE);
   protected readonly nav = NAV_ITEMS;
   /** Follows the OS until the user picks a theme; the choice is kept in localStorage (`tuiDark`). */
   protected readonly darkMode = inject(TUI_DARK_MODE);
@@ -76,8 +111,26 @@ export class App {
     this.paletteOpen.set(true);
   }
 
+  /**
+   * Ends the session on the server, then loads sign-in afresh so nothing of this session stays in
+   * memory. If the server did not confirm, the user stays here and is told to try again.
+   */
+  protected async signOut(): Promise<void> {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    this.signOutFailed.set(false);
+    try {
+      await this.auth.signOut();
+      this.hardNavigate('/sign-in');
+    } catch {
+      this.signOutFailed.set(true);
+    } finally {
+      this.signingOut.set(false);
+    }
+  }
+
   protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (!isPaletteShortcut(event)) {
+    if (this.bare() !== false || !isPaletteShortcut(event)) {
       return;
     }
     event.preventDefault();
