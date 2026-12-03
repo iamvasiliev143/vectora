@@ -36,6 +36,13 @@
       }
     },
     {
+      "plugin": "@nx/vitest",
+      "options": {
+        "testTargetName": "integration"
+      },
+      "include": ["apps/server/**", "packages/db/**", "packages/knowledge/**"]
+    },
+    {
       "plugin": "@nx/eslint/plugin",
       "options": {
         "targetName": "lint"
@@ -47,6 +54,12 @@
   "targetDefaults": {
     "test": {
       "dependsOn": ["^build"]
+    },
+    "integration": {
+      "dependsOn": ["build", "^build"],
+      "options": {
+        "args": ["--mode=integration"]
+      }
     },
     "@angular/build:application": {
       "cache": true,
