@@ -27,7 +27,9 @@ With several `ROLE=api` replicas, each prints its own code and accepts only its 
 
 - Every page of the app needs a session. Signed out, you land on `/sign-in`, and after signing in you return to the page you asked for (only paths inside the app are followed).
 - The header shows who is signed in and a **Sign out** button.
-- When any API call answers `401` (session expired or revoked), the app goes to sign-in and comes back afterwards.
+- **Sign out** ends the session on the server, then reloads the app into sign-in, so nothing of the session stays in the tab's memory. If the server does not confirm (offline, error), the app says so and you stay signed in: the session cookie may still be valid, so try again before leaving a shared computer.
+- When any API call answers `401` (session expired or revoked), the app reloads into sign-in and comes back to the same page afterwards.
+- If the server cannot be reached while the app starts, the sign-in screen says so instead of showing a blank page.
 - The app sends the CSRF header by itself (Angular `HttpClient` XSRF support with the names from `packages/contracts`).
 
 ## Passwords

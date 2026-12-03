@@ -20,7 +20,14 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AuthService } from './auth/auth.service';
-import { TUI_DARK_MODE, TuiButton, TuiIcon, TuiRoot } from '@taiga-ui/core';
+import { HARD_NAVIGATE } from './auth/hard-navigate';
+import {
+  TUI_DARK_MODE,
+  TuiButton,
+  TuiIcon,
+  TuiNotification,
+  TuiRoot,
+} from '@taiga-ui/core';
 import { CommandPalette } from './command-palette/command-palette';
 import { isPaletteShortcut } from './command-palette/shortcut';
 import { NAV_ITEMS } from './navigation';
@@ -43,6 +50,7 @@ const CLOSE_TIMEOUT_MS = 2000;
     RouterOutlet,
     TuiButton,
     TuiIcon,
+    TuiNotification,
     TuiRoot,
   ],
   selector: 'vec-root',
@@ -67,6 +75,9 @@ export class App {
     ),
   );
   protected readonly signingOut = signal(false);
+  /** Sign-out failed on the server: the session may still be valid, so the user is told. */
+  protected readonly signOutFailed = signal(false);
+  private readonly hardNavigate = inject(HARD_NAVIGATE);
   protected readonly nav = NAV_ITEMS;
   /** Follows the OS until the user picks a theme; the choice is kept in localStorage (`tuiDark`). */
   protected readonly darkMode = inject(TUI_DARK_MODE);
@@ -107,14 +118,21 @@ export class App {
     this.paletteOpen.set(true);
   }
 
+  /**
+   * Ends the session on the server, then loads sign-in afresh so nothing of this session stays in
+   * memory. If the server did not confirm, the user stays here and is told to try again.
+   */
   protected async signOut(): Promise<void> {
     if (this.signingOut()) return;
     this.signingOut.set(true);
+    this.signOutFailed.set(false);
     try {
       await this.auth.signOut();
+      this.hardNavigate('/sign-in');
+    } catch {
+      this.signOutFailed.set(true);
     } finally {
       this.signingOut.set(false);
-      await this.router.navigateByUrl('/sign-in');
     }
   }
 

@@ -68,12 +68,20 @@ export class AuthService {
     return this.establish(this.http.post(`${API}/setup`, request));
   }
 
+  /**
+   * Ends the session on the server. Fails closed: the app forgets the user only when the server
+   * confirms (2xx) or says the session is already gone (401). Any other failure is thrown, and the
+   * user stays signed in on screen, because the session cookie may still be valid.
+   */
   async signOut(): Promise<void> {
     try {
       await firstValueFrom(this.http.post(`${API}/logout`, {}));
-    } finally {
-      this.current.set(null);
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse && error.status === 401)) {
+        throw error;
+      }
     }
+    this.current.set(null);
   }
 
   /** Another request answered 401: the session ended on the server. */

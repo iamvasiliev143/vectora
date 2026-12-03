@@ -45,7 +45,10 @@
         {{ darkMode() ? 'Switch to light theme' : 'Switch to dark theme' }}
       </button>
       @if (user(); as signedIn) {
-      <span class="user" title="Signed in">{{ signedIn.email }}</span>
+      <span class="user"
+        ><span class="visually-hidden">Signed in as </span>{{ signedIn.email
+        }}</span
+      >
       }
       <button
         appearance="flat-grayscale"
@@ -60,6 +63,18 @@
         Sign out
       </button>
     </header>
+    @if (signOutFailed()) {
+    <div
+      appearance="negative"
+      class="sign-out-error"
+      role="alert"
+      size="m"
+      tuiNotification
+    >
+      Sign-out failed: you are still signed in. Check the connection and try
+      again.
+    </div>
+    }
     <nav class="sidebar" aria-label="Main">
       <ul class="nav-list">
         @for (item of nav; track item.path) {

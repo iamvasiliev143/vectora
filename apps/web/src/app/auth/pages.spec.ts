@@ -132,6 +132,60 @@ describe('SignInPage', () => {
   });
 });
 
+describe('SignInPage: accessibility and notices', () => {
+  it('marks invalid fields, links their messages and focuses the first one', async () => {
+    setup();
+    const fixture = TestBed.createComponent(SignInPage);
+    const root = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(root);
+    await fixture.whenStable();
+    const email = root.querySelector<HTMLInputElement>(
+      'input[formcontrolname="email"]',
+    );
+    expect(email?.getAttribute('aria-invalid')).not.toBe('true');
+    await submit(fixture, root);
+    expect(document.activeElement).toBe(email);
+    // Taiga marks the field after its validator runs (asynchronously).
+    await vi.waitFor(() =>
+      expect(email?.getAttribute('aria-invalid')).toBe('true'),
+    );
+    await fixture.whenStable();
+    // The field points at an element that holds its message.
+    const described = (email?.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ');
+    expect(described).toContain('Required');
+    root.remove();
+  });
+
+  it('explains an unreachable server and a setup someone else finished', async () => {
+    for (const [query, text] of [
+      [{ unavailable: '1' }, 'Cannot reach the server'],
+      [{ setup: 'taken' }, 'already set up'],
+    ] as const) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideTaiga(),
+          { provide: AuthService, useValue: {} },
+          { provide: Router, useValue: {} },
+          {
+            provide: ActivatedRoute,
+            useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+          },
+        ],
+      });
+      const fixture = TestBed.createComponent(SignInPage);
+      await fixture.whenStable();
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('[role="status"]')
+          ?.textContent,
+      ).toContain(text);
+    }
+  });
+});
+
 describe('SetupPage', () => {
   async function fill(root: HTMLElement, password = 'correct horse battery') {
     type(root, 'setupCode', 'AB12-CD34-EF56');
@@ -183,7 +237,7 @@ describe('SetupPage', () => {
     await fixture.whenStable();
     await fill(root);
     await submit(fixture, root);
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/sign-in');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/sign-in?setup=taken');
   });
 
   it('shows a wrong setup code as an alert', async () => {

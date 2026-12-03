@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -31,6 +32,8 @@ import {
 } from '@vectora-os/contracts';
 import { AuthService } from './auth.service';
 import { errorMessage } from './error-message';
+import { revealErrors } from './form-a11y';
+import { SETUP_TAKEN } from './sign-in.page';
 import { validationErrors } from './validation-errors';
 
 /**
@@ -76,7 +79,7 @@ import { validationErrors } from './validation-errors';
           Setup code
           <tui-textfield>
             <input
-              aria-describedby="setup-help"
+              aria-describedby="setup-code-error setup-help"
               autocapitalize="characters"
               autocomplete="one-time-code"
               formControlName="setupCode"
@@ -85,11 +88,12 @@ import { validationErrors } from './validation-errors';
             />
           </tui-textfield>
         </label>
-        <tui-error formControlName="setupCode" />
+        <tui-error formControlName="setupCode" id="setup-code-error" />
         <label class="field" tuiLabel>
           Admin email
           <tui-textfield>
             <input
+              aria-describedby="setup-email-error"
               autocomplete="username"
               formControlName="email"
               tuiInput
@@ -97,11 +101,12 @@ import { validationErrors } from './validation-errors';
             />
           </tui-textfield>
         </label>
-        <tui-error formControlName="email" />
+        <tui-error formControlName="email" id="setup-email-error" />
         <label class="field" tuiLabel>
           Password (at least {{ minLength }} characters)
           <tui-textfield>
             <input
+              aria-describedby="setup-password-error"
               autocomplete="new-password"
               formControlName="password"
               tuiInput
@@ -110,7 +115,7 @@ import { validationErrors } from './validation-errors';
             <tui-icon tuiPassword />
           </tui-textfield>
         </label>
-        <tui-error formControlName="password" />
+        <tui-error formControlName="password" id="setup-password-error" />
         <button
           class="submit"
           size="l"
@@ -130,6 +135,7 @@ export class SetupPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly darkMode = inject(TUI_DARK_MODE);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly minLength = PASSWORD_MIN_LENGTH;
   protected readonly logo = computed(() =>
@@ -162,7 +168,7 @@ export class SetupPage {
   protected async submit(): Promise<void> {
     if (this.submitting()) return;
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
+      revealErrors(this.form, this.host.nativeElement);
       return;
     }
     this.submitting.set(true);
@@ -172,8 +178,8 @@ export class SetupPage {
       await this.router.navigateByUrl('/');
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 409) {
-        // Someone else finished setup meanwhile: this account was not created.
-        await this.router.navigateByUrl('/sign-in');
+        // Someone else finished setup meanwhile: this account was not created. Say so on sign-in.
+        await this.router.navigateByUrl(`/sign-in?${SETUP_TAKEN}=taken`);
         return;
       }
       this.error.set(errorMessage(error, 'Setup failed. Try again.'));

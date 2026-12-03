@@ -3,19 +3,22 @@ import {
   HttpErrorResponse,
   type HttpInterceptorFn,
 } from '@angular/common/http';
+import { DOCUMENT } from '@angular/common';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { safeReturnUrl } from './auth.guards';
 import { AuthService } from './auth.service';
+import { HARD_NAVIGATE } from './hard-navigate';
 
 /**
  * A 401 from any API call other than `/api/auth/*` means the session ended (expired, revoked):
- * forget the user and go to sign-in, coming back to the same page afterwards.
+ * forget the user and load sign-in afresh (nothing of the old session stays in memory), coming back
+ * to the same page afterwards.
  */
 export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
-  const router = inject(Router);
+  const navigate = inject(HARD_NAVIGATE);
+  const location = inject(DOCUMENT).location;
   return next(req).pipe(
     catchError((error: unknown) => {
       if (
@@ -25,10 +28,11 @@ export const sessionInterceptor: HttpInterceptorFn = (req, next) => {
         !req.url.startsWith('/api/auth/')
       ) {
         auth.markSignedOut();
-        const back = safeReturnUrl(router.url);
-        void router.navigate(
-          ['/sign-in'],
-          back === '/' ? {} : { queryParams: { next: back } },
+        const back = safeReturnUrl(location.pathname + location.search);
+        navigate(
+          back === '/'
+            ? '/sign-in'
+            : `/sign-in?next=${encodeURIComponent(back)}`,
         );
       }
       return throwError(() => error);

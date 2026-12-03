@@ -2,6 +2,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -24,10 +25,14 @@ import {
   TuiTextfield,
 } from '@taiga-ui/core';
 import { TuiButtonLoading, TuiPassword } from '@taiga-ui/kit';
-import { safeReturnUrl } from './auth.guards';
+import { UNAVAILABLE, safeReturnUrl } from './auth.guards';
 import { AuthService } from './auth.service';
 import { errorMessage } from './error-message';
+import { revealErrors } from './form-a11y';
 import { validationErrors } from './validation-errors';
+
+/** Set by the setup screen when someone else finished setup first. */
+export const SETUP_TAKEN = 'setup';
 
 @Component({
   selector: 'vec-sign-in-page',
@@ -49,6 +54,17 @@ import { validationErrors } from './validation-errors';
       <img class="logo" alt="" width="59" height="32" [src]="logo()" />
       <h1 id="sign-in-title" class="title">Sign in to Vectora OS</h1>
       <p class="lead">Use the email and password of your account.</p>
+      @if (notice(); as text) {
+        <div
+          appearance="info"
+          class="alert"
+          role="status"
+          size="m"
+          tuiNotification
+        >
+          {{ text }}
+        </div>
+      }
       @if (error(); as message) {
         <div
           appearance="negative"
@@ -65,6 +81,7 @@ import { validationErrors } from './validation-errors';
           Email
           <tui-textfield>
             <input
+              aria-describedby="sign-in-email-error"
               autocomplete="username"
               formControlName="email"
               tuiInput
@@ -72,11 +89,12 @@ import { validationErrors } from './validation-errors';
             />
           </tui-textfield>
         </label>
-        <tui-error formControlName="email" />
+        <tui-error formControlName="email" id="sign-in-email-error" />
         <label class="field" tuiLabel>
           Password
           <tui-textfield>
             <input
+              aria-describedby="sign-in-password-error"
               autocomplete="current-password"
               formControlName="password"
               tuiInput
@@ -85,7 +103,7 @@ import { validationErrors } from './validation-errors';
             <tui-icon tuiPassword />
           </tui-textfield>
         </label>
-        <tui-error formControlName="password" />
+        <tui-error formControlName="password" id="sign-in-password-error" />
         <button
           class="submit"
           size="l"
@@ -106,6 +124,7 @@ export class SignInPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly darkMode = inject(TUI_DARK_MODE);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly logo = computed(() =>
     this.darkMode()
@@ -114,6 +133,15 @@ export class SignInPage {
   );
   protected readonly submitting = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  /** Why the visitor is here, from the query string: fixed texts only, never the value itself. */
+  protected readonly notice = signal<string | null>(
+    this.route.snapshot.queryParamMap.has(UNAVAILABLE)
+      ? 'Cannot reach the server. Check the connection, then sign in.'
+      : this.route.snapshot.queryParamMap.get(SETUP_TAKEN) === 'taken'
+        ? 'This instance is already set up. Sign in with an existing account.'
+        : null,
+  );
 
   protected readonly form = new FormGroup({
     email: new FormControl('', {
@@ -129,11 +157,12 @@ export class SignInPage {
   protected async submit(): Promise<void> {
     if (this.submitting()) return;
     if (this.form.invalid) {
-      this.form.markAllAsTouched();
+      revealErrors(this.form, this.host.nativeElement);
       return;
     }
     this.submitting.set(true);
     this.error.set(null);
+    this.notice.set(null);
     try {
       await this.auth.signIn(this.form.getRawValue());
       await this.router.navigateByUrl(

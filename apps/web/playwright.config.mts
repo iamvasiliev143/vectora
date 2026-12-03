@@ -5,11 +5,12 @@ import { join } from 'node:path';
 
 const preset = nxE2EPreset(import.meta.dirname, { testDir: './e2e' });
 
-/** Written by e2e/global-setup.ts (same path there). */
+/** The signed-in browser state; e2e/global-setup.ts writes it (path passed through the env). */
 const STORAGE_STATE = join(
   import.meta.dirname,
   'test-output/playwright/.auth/admin.json',
 );
+process.env['E2E_STORAGE_STATE'] = STORAGE_STATE;
 
 /**
  * E2E smoke against a running compose stack (VX-15, spec §9): the production image serves the web

@@ -7,6 +7,7 @@ import type { CurrentUser } from '@vectora-os/contracts';
 import { App } from './app';
 import { appRoutes } from './app.routes';
 import { AuthService } from './auth/auth.service';
+import { HARD_NAVIGATE } from './auth/hard-navigate';
 import { NAV_ITEMS } from './navigation';
 
 const ADMIN: CurrentUser = {
@@ -27,16 +28,19 @@ class FakeAuth {
 
 describe('App shell', () => {
   let auth: FakeAuth;
+  let hardNavigate: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     localStorage.clear();
     auth = new FakeAuth();
+    hardNavigate = vi.fn();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
         provideTaiga(),
         provideRouter(appRoutes),
         { provide: AuthService, useValue: auth },
+        { provide: HARD_NAVIGATE, useValue: hardNavigate },
       ],
     }).compileComponents();
   });
@@ -107,19 +111,36 @@ describe('App shell', () => {
     expect(document.querySelector('tui-dialog input[tuiInput]')).not.toBeNull();
   });
 
-  it('shows who is signed in and signs out to the sign-in screen', async () => {
+  it('shows who is signed in and reloads into sign-in after signing out', async () => {
     const { fixture, root } = await render();
     expect(root.querySelector('header .user')?.textContent?.trim()).toBe(
-      ADMIN.email,
+      `Signed in as ${ADMIN.email}`,
     );
     root
       .querySelector<HTMLButtonElement>('header button[aria-label="Sign out"]')
       ?.click();
+    await vi.waitFor(() =>
+      expect(hardNavigate).toHaveBeenCalledWith('/sign-in'),
+    );
     await fixture.whenStable();
     expect(auth.signOut).toHaveBeenCalledOnce();
-    expect(TestBed.inject(Router).url).toBe('/sign-in');
-    expect(root.querySelector('header')).toBeNull();
-    expect(root.querySelector('h1')?.textContent).toContain('Sign in');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('stays in the shell and says so when sign-out fails', async () => {
+    auth.signOut.mockRejectedValueOnce(new Error('offline'));
+    const { fixture, root } = await render();
+    root
+      .querySelector<HTMLButtonElement>('header button[aria-label="Sign out"]')
+      ?.click();
+    await vi.waitFor(() =>
+      expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+        'still signed in',
+      ),
+    );
+    await fixture.whenStable();
+    expect(hardNavigate).not.toHaveBeenCalled();
+    expect(root.querySelector('nav[aria-label="Main"]')).not.toBeNull();
   });
 
   it('sends a signed-out visitor to sign-in, keeping the page to return to', async () => {

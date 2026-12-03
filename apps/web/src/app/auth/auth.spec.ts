@@ -12,7 +12,23 @@ import { TestBed } from '@angular/core/testing';
 import { CSRF_COOKIE, CSRF_HEADER } from '@vectora-os/contracts';
 import { safeReturnUrl } from './auth.guards';
 import { AuthService } from './auth.service';
+import { currentUser } from './auth.service';
 import { errorMessage } from './error-message';
+import type { CurrentUser } from '@vectora-os/contracts';
+
+describe('currentUser', () => {
+  it('copies every field of the contract type', () => {
+    // A field added to CurrentUser (required or optional) fails this line until copied here too.
+    const fields: Record<keyof CurrentUser, true> = {
+      id: true,
+      email: true,
+      instanceAdmin: true,
+    };
+    expect(
+      Object.keys(currentUser({ user: { ...USER, extra: 1 } })).sort(),
+    ).toEqual(Object.keys(fields).sort());
+  });
+});
 
 const USER = {
   id: '7d3f8a52-1c3e-4b8f-9a4e-2f6d1c0b5e91',
@@ -77,12 +93,32 @@ describe('AuthService', () => {
     expect(auth.user()).toEqual(USER);
   });
 
-  it('signs out even when the server call fails', async () => {
-    const signOut = auth.signOut();
+  it('stays signed in when the server does not confirm sign-out', async () => {
+    const session = auth.session();
+    http.expectOne('/api/auth/me').flush({ user: USER });
+    await session;
+    for (const status of [500, 403, 0]) {
+      const signOut = auth.signOut();
+      http
+        .expectOne('/api/auth/logout')
+        .flush(null, { status, statusText: 'Failed' });
+      await expect(signOut).rejects.toBeInstanceOf(HttpErrorResponse);
+      expect(auth.user()).toEqual(USER);
+    }
+  });
+
+  it('treats 2xx and 401 from logout as signed out', async () => {
+    const ok = auth.signOut();
     http
       .expectOne('/api/auth/logout')
-      .flush(null, { status: 500, statusText: 'Server Error' });
-    await expect(signOut).rejects.toBeInstanceOf(HttpErrorResponse);
+      .flush(null, { status: 204, statusText: 'No Content' });
+    await ok;
+    expect(auth.user()).toBeNull();
+    const gone = auth.signOut();
+    http
+      .expectOne('/api/auth/logout')
+      .flush(null, { status: 401, statusText: 'Unauthorized' });
+    await gone;
     expect(auth.user()).toBeNull();
   });
 
@@ -107,6 +143,11 @@ describe('safeReturnUrl', () => {
       '//evil.test',
       '/\\evil.test',
       'javascript:alert(1)',
+      '/\t/evil.test',
+      '/\n/evil.test',
+      '/ /evil.test',
+      '/a\\b',
+      '/x\u0000',
       '/sign-in',
       '/setup?x=1',
     ]) {

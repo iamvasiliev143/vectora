@@ -9,17 +9,21 @@ import { dirname, join } from 'node:path';
  * the setup screen with the one-time code from the server log; otherwise sign in. The browser
  * state is saved for the specs that run signed in.
  *
- * The admin is synthetic test data for a throwaway stack (CI, a local compose stack).
+ * The admin is synthetic test data for a throwaway stack (CI, a local compose stack). Never point
+ * BASE_URL at a real instance: on an empty one this creates an admin with a password from the source.
  */
 export const ADMIN = {
   email: process.env['E2E_ADMIN_EMAIL'] || 'admin@example.test',
   password: process.env['E2E_ADMIN_PASSWORD'] || 'correct horse battery staple',
 };
 
-export const STORAGE_STATE = join(
-  __dirname,
-  '../test-output/playwright/.auth/admin.json',
-);
+/** Set by playwright.config.mts, the one place that names the file. */
+export function storageStatePath(): string {
+  const path = process.env['E2E_STORAGE_STATE'];
+  if (!path)
+    throw new Error('E2E_STORAGE_STATE is set by playwright.config.mts');
+  return path;
+}
 
 const COMPOSE_FILE = join(__dirname, '../../../deploy/docker-compose.yml');
 
@@ -32,8 +36,11 @@ function setupCode(): string {
     ['compose', '-f', COMPOSE_FILE, 'logs', '--no-color', 'vectora'],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
   );
-  const codes = logs.match(/[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}/g);
-  const code = codes?.at(-1);
+  // Only the setup line, and the newest one: a restart prints a new code.
+  const codes = [
+    ...logs.matchAll(/setup code: ([0-9A-Z]{4}(?:-[0-9A-Z]{4}){2})/g),
+  ];
+  const code = codes.at(-1)?.[1];
   if (!code) throw new Error('No setup code in `docker compose logs vectora`');
   return code;
 }
@@ -67,7 +74,8 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   }
   await expect(page).toHaveURL(/\/projects$/);
 
-  mkdirSync(dirname(STORAGE_STATE), { recursive: true });
-  await page.context().storageState({ path: STORAGE_STATE });
+  const storageState = storageStatePath();
+  mkdirSync(dirname(storageState), { recursive: true });
+  await page.context().storageState({ path: storageState });
   await browser.close();
 }
