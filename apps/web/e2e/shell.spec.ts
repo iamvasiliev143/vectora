@@ -25,6 +25,22 @@ test('the root lands on Projects inside the shell', async ({ page }) => {
   ).toBeVisible();
 });
 
+test('the header shows the Vectora logo, linking home', async ({ page }) => {
+  await page.getByRole('link', { name: 'Issues' }).click();
+  const home = page.getByRole('link', { name: 'Vectora OS' });
+  const logo = home.getByRole('img', { name: 'Vectora OS' });
+  await expect(logo).toBeVisible();
+  // Loaded, not a broken image (the build copies it from docs/assets).
+  expect(
+    await logo.evaluate(
+      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+    ),
+  ).toBe(true);
+
+  await home.click();
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
 test('the sidebar reaches every module and marks the current one', async ({
   page,
 }) => {
@@ -230,7 +246,6 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.mouse.move(700, 500);
     await settle(page);
-    await check('brand', page.getByRole('link', { name: 'Vectora OS' }));
     await check('palette button', paletteButton.locator('.palette-label'));
     await check('shortcut hint', paletteButton.locator('kbd'));
     await check('nav link', nav.getByRole('link', { name: 'Issues' }));

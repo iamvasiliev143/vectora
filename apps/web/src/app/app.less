@@ -22,9 +22,19 @@
 }
 
 .brand {
-  font: var(--tui-typography-heading-h6);
-  color: var(--tui-text-primary);
-  text-decoration: none;
+  display: block;
+  border-radius: var(--tui-radius-m);
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+// The mark is drawn on its own black tile; rounded corners make it read as an app icon in both themes.
+.brand-logo {
+  display: block;
+  border-radius: var(--tui-radius-m);
 }
 
 .palette-button {
