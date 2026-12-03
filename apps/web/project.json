@@ -109,6 +109,16 @@
         ],
         "parallel": false
       }
+    },
+    "icons": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node tools/brand/generate-icons.mjs"
+      },
+      "metadata": {
+        "description": "Render favicon.ico and the PNG app icons from docs/assets/vectora-mark.svg (output is committed)"
+      }
     }
   }
 }
