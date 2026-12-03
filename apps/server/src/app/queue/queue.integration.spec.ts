@@ -21,7 +21,7 @@ afterAll(() => bed.stop(), 60_000);
 
 async function jobState(queue: string, id: string | null): Promise<string> {
   const service = await sharedQueue();
-  const job = await service.pgBoss.getJobById(queue, id as string);
+  const [job] = await service.pgBoss.findJobs(queue, { id: id as string });
   return job?.state ?? 'missing';
 }
 
@@ -123,7 +123,7 @@ describe('retries', () => {
     const id = await queue.send(name, { n: 1 });
     await waitFor(async () => (await jobState(name, id)) === 'completed');
 
-    const job = await queue.pgBoss.getJobById(name, id as string);
+    const [job] = await queue.pgBoss.findJobs(name, { id: id as string });
     expect(attempts).toBe(3);
     expect(job?.retryCount).toBe(2);
   }, 30_000);
@@ -229,7 +229,7 @@ describe('concurrency', () => {
     await a.define(name);
     const seen = new Map<string, number>();
     const byWorker = { a: 0, b: 0 };
-    const handler = (who: 'a' | 'b') => async (jobs: Job<object>[]) => {
+    const handler = (who: 'a' | 'b') => async (jobs: Job[]) => {
       for (const job of jobs) seen.set(job.id, (seen.get(job.id) ?? 0) + 1);
       byWorker[who] += jobs.length;
       await sleep(5);

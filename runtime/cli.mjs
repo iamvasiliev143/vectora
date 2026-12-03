@@ -127,10 +127,14 @@ Red flags: ${r.redFlags.join(', ')}` : ''}`);
   },
 };
 
-try {
+function run() {
   const cmd = commands[pos[0]];
   if (!cmd) throw new Error(`Usage: ${org(`<${Object.keys(commands).join('|')}> …`)} (see runtime/README.md)`);
   cmd();
+}
+
+try {
+  run();
 } catch (e) {
   console.error(`org: ${e.message}`);
   process.exitCode = 1;

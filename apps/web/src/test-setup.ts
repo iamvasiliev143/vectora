@@ -7,7 +7,10 @@ if (!window.matchMedia) {
       matches: false,
       media: query,
       onchange: null,
+      // The stub must satisfy the whole MediaQueryList type, legacy listener methods included.
+      // noinspection JSDeprecatedSymbols
       addListener: () => undefined,
+      // noinspection JSDeprecatedSymbols
       removeListener: () => undefined,
       addEventListener: () => undefined,
       removeEventListener: () => undefined,
