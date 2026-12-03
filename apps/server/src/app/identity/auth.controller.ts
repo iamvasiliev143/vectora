@@ -29,6 +29,7 @@ import {
 } from '@vectora-os/contracts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { serializeCookie } from './cookies.js';
+import { HashQueueFullError } from './password.js';
 import { NoStoreInterceptor } from './no-store.interceptor.js';
 import {
   IDENTITY_CONFIG,
@@ -97,6 +98,12 @@ function tooManyAttempts(res: ServerResponse, seconds: number): never {
   );
 }
 
+/** A full argon2 queue becomes the same 429 as the attempt limit; anything else propagates. */
+function rethrowBusy(error: unknown, res: ServerResponse): never {
+  if (error instanceof HashQueueFullError) tooManyAttempts(res, 5);
+  throw error;
+}
+
 /**
  * Local accounts and browser sessions (VX-12, VX-ADR-32). Responses carry the user's email, so
  * none of them may be cached. Session operations take no idempotencyKey/expectedVersion: an
@@ -133,15 +140,21 @@ export class AuthController {
     if (wait > 0) tooManyAttempts(res, wait);
 
     const input = parse(SetupRequest, body);
-    if (await this.users.hasUsers()) {
-      throw new ConflictException('The instance is already set up');
-    }
+    // Checked and counted with no await in between, so parallel guesses all count.
     if (!this.setupCode.matches(input.setupCode)) {
       this.throttle.recordFailure(address, THROTTLE_RULES.setup);
+      if (await this.users.hasUsers()) {
+        throw new ConflictException('The instance is already set up');
+      }
       this.logger.warn('rejected: wrong setup code');
       throw new ForbiddenException('Invalid setup code');
     }
-    const user = await this.users.createFirstAdmin(input.email, input.password);
+    if (await this.users.hasUsers()) {
+      throw new ConflictException('The instance is already set up');
+    }
+    const user = await this.users
+      .createFirstAdmin(input.email, input.password)
+      .catch((error: unknown) => rethrowBusy(error, res));
     if (!user) throw new ConflictException('The instance is already set up');
     this.setupCode.consume();
     this.logger.log(`first instance admin created (user ${user.id})`);
@@ -169,15 +182,20 @@ export class AuthController {
       tooManyAttempts(res, wait);
     }
 
-    const user = await this.users.authenticate(input.email, input.password);
+    // Counted before the password check, so concurrent attempts cannot all pass the limit above;
+    // a success gives its slot back.
+    this.throttle.recordFailure(account, THROTTLE_RULES.account);
+    this.throttle.recordFailure(address, THROTTLE_RULES.address);
+    const user = await this.users
+      .authenticate(input.email, input.password)
+      .catch((error: unknown) => rethrowBusy(error, res));
     if (!user) {
-      this.throttle.recordFailure(account, THROTTLE_RULES.account);
-      this.throttle.recordFailure(address, THROTTLE_RULES.address);
       // Same answer for an unknown email and a wrong password; the email is not logged.
       this.logger.warn('rejected: invalid credentials');
       throw new UnauthorizedException('Invalid email or password');
     }
     this.throttle.reset(account);
+    this.throttle.forgiveOne(address);
     return this.signIn(user, req, res);
   }
 

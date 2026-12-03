@@ -488,6 +488,25 @@ describe('/api/auth', () => {
     expect((await attempt('target@example.test')).status).toBe(401);
   });
 
+  it('a burst of parallel attempts cannot get past the limit', async () => {
+    const replies = await Promise.all(
+      Array.from({ length: 25 }, () =>
+        call('POST', '/login', {
+          body: { email: 'burst@example.test', password: 'wrong password!' },
+        }),
+      ),
+    );
+    const statuses = replies.map((r) => r.status);
+    expect(statuses.filter((s) => s === 401).length).toBeLessThanOrEqual(
+      THROTTLE_RULES.account.maxFailures,
+    );
+    expect(statuses.filter((s) => s === 429).length).toBeGreaterThanOrEqual(
+      25 - THROTTLE_RULES.account.maxFailures,
+    );
+    expect(statuses.every((s) => s === 401 || s === 429)).toBe(true);
+    now = new Date(now.getTime() + THROTTLE_RULES.account.windowMs + 1000);
+  });
+
   it('upgrades a hash with old parameters at sign-in and bumps the version', async () => {
     const { argon2Sync } = await import('node:crypto');
     const salt = Buffer.from('0123456789abcdef');

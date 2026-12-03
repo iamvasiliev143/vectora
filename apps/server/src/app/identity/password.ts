@@ -22,12 +22,22 @@ const LIMITS = { memory: 1_048_576, passes: 16, parallelism: 16 } as const;
  * the rest wait. A flood of sign-ins then cannot starve the thread pool of DNS and file I/O.
  */
 export const MAX_CONCURRENT_HASHES = 2;
+/** Beyond this many waiting computations new ones are refused instead of queued. */
+export const MAX_QUEUED_HASHES = 32;
+
+/** The argon2 queue is full: the caller should answer "try again later". */
+export class HashQueueFullError extends Error {
+  constructor() {
+    super('Too many password checks in progress');
+  }
+}
 
 let running = 0;
 const waiting: (() => void)[] = [];
 
 async function withHashSlot<T>(work: () => Promise<T>): Promise<T> {
   if (running >= MAX_CONCURRENT_HASHES) {
+    if (waiting.length >= MAX_QUEUED_HASHES) throw new HashQueueFullError();
     await new Promise<void>((resolve) => waiting.push(resolve));
   } else {
     running += 1;
@@ -158,7 +168,12 @@ let dummy: Promise<string> | undefined;
 
 /** Builds the dummy hash ahead of time, so even the first unknown-email check costs one verify. */
 export function prepareDummyHash(): Promise<string> {
-  dummy ??= hashPassword(randomBytes(16).toString('hex'));
+  // A failure is not cached: a stuck rejection would make unknown emails answer 500 and
+  // known ones 401, which tells them apart.
+  dummy ??= hashPassword(randomBytes(16).toString('hex')).catch((error) => {
+    dummy = undefined;
+    throw error;
+  });
   return dummy;
 }
 

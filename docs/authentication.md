@@ -59,9 +59,11 @@ Sign-in and setup also check `Origin` and JSON. Agents use Bearer tokens on `/mc
 | Failed sign-ins per account (email, known or not) | 10 per 15 minutes |
 | Failed sign-ins per client address | 50 per 15 minutes |
 | Wrong setup codes per client address | 10 per 15 minutes |
-| argon2 computations at once | 2; the rest wait |
+| argon2 computations at once | 2; up to 32 more wait, beyond that `429` |
 
-A blocked request gets `429` with `Retry-After`, before any password work, and the same answer whether the account exists or not. A successful sign-in clears the account's count. Counts live in each process's memory: a restart forgets them, and replicas count separately. Behind a reverse proxy every client has the proxy's address, so the per-address limit applies to all of them together; the per-account limit still applies to each account.
+A blocked request gets `429` with `Retry-After`, before any password work, and the same answer whether the account exists or not. Every attempt is counted before its password is checked, so a burst of parallel requests cannot slip past the limit; a successful sign-in clears the account's count and gives back its own slot of the address count.
+
+The limits are per account on purpose: someone who knows an email can keep that account blocked for 15 minutes, and behind a shared address (a reverse proxy, Docker's userland proxy) 50 failures block everyone for the window. The real user then waits it out; an admin reset comes with the CLI. Counts live in each process's memory: a restart forgets them, and replicas count separately. Behind a reverse proxy every client has the proxy's address, so the per-address limit applies to all of them together; the per-account limit still applies to each account.
 
 ## Settings
 

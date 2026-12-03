@@ -44,6 +44,16 @@ describe('LoginThrottle', () => {
     expect(t.retryAfter('k', rule)).toBe(0);
   });
 
+  it('forgiveOne takes back only the latest attempt', () => {
+    const t = throttle();
+    for (let i = 0; i < 3; i += 1) t.recordFailure('k', rule);
+    t.forgiveOne('k');
+    expect(t.retryAfter('k', rule)).toBe(0);
+    t.recordFailure('k', rule);
+    expect(t.retryAfter('k', rule)).toBeGreaterThan(0);
+    t.forgiveOne('missing');
+  });
+
   it('keys accounts case-insensitively and addresses as given', () => {
     expect(accountKey('  Admin@Example.TEST ')).toBe(
       accountKey('admin@example.test'),

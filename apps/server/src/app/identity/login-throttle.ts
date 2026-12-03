@@ -50,9 +50,21 @@ export class LoginThrottle {
     }
   }
 
-  /** After a successful sign-in the account starts clean; the address keeps its count. */
+  /** After a successful sign-in the account starts clean. */
   reset(key: string): void {
     this.failures.delete(key);
+  }
+
+  /**
+   * Takes back the most recent attempt of `key`. Attempts are counted before the password is
+   * checked, so concurrent requests cannot all slip under the limit; a success then returns
+   * its own slot.
+   */
+  forgiveOne(key: string): void {
+    const list = this.failures.get(key);
+    if (!list) return;
+    list.pop();
+    if (list.length === 0) this.failures.delete(key);
   }
 
   private recent(key: string, rule: ThrottleRule): number[] {

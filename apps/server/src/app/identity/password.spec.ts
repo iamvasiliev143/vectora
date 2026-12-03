@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import {
   ARGON2_PARAMS,
+  HashQueueFullError,
+  MAX_CONCURRENT_HASHES,
+  MAX_QUEUED_HASHES,
   hashPassword,
   needsRehash,
   parseHash,
@@ -74,6 +77,21 @@ describe('password hashing', () => {
       expect(needsRehash(stored)).toBe(true);
     }
   });
+
+  it('refuses work beyond the queue instead of queueing without bound', async () => {
+    const total = MAX_CONCURRENT_HASHES + MAX_QUEUED_HASHES + 5;
+    const results = await Promise.allSettled(
+      Array.from({ length: total }, () => hashPassword('queue pressure test')),
+    );
+    const refused = results.filter(
+      (r) => r.status === 'rejected' && r.reason instanceof HashQueueFullError,
+    );
+    expect(refused).toHaveLength(5);
+    // the queue drains and accepts work again
+    await expect(hashPassword('after the burst')).resolves.toMatch(
+      /^\$argon2id/,
+    );
+  }, 60_000);
 
   it('the dummy check always fails', async () => {
     expect(await verifyAgainstDummy('anything at all')).toBe(false);
