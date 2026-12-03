@@ -4,7 +4,12 @@ import { McpAccessGuard } from './mcp-access.guard.js';
 import { MCP_CONFIG, type McpConfig, mcpConfigFromEnv } from './mcp.config.js';
 import { McpController } from './mcp.controller.js';
 import { McpServerFactory } from './mcp-server.factory.js';
-import { FixtureProjectsReader, PROJECTS_READER } from './projects.reader.js';
+import { ProjectsService } from '../projects/projects.service.js';
+import {
+  FixtureProjectsReader,
+  PROJECTS_READER,
+  type ProjectsReader,
+} from './projects.reader.js';
 import {
   API_TOKEN_STORE,
   type ApiTokenStore,
@@ -27,7 +32,14 @@ import { ApiTokenService } from './tokens/api-token.service.js';
       inject: [API_TOKEN_STORE],
       useFactory: (store: ApiTokenStore) => new ApiTokenService(store),
     },
-    { provide: PROJECTS_READER, useClass: FixtureProjectsReader },
+    {
+      provide: PROJECTS_READER,
+      inject: [{ token: ProjectsService, optional: true }],
+      useFactory: (projects?: ProjectsService): ProjectsReader =>
+        projects
+          ? { get: (projectId) => projects.findById(projectId) }
+          : new FixtureProjectsReader(),
+    },
     McpServerFactory,
     McpAccessGuard,
   ],

@@ -23,6 +23,10 @@ export const ApiError = z.object({
   statusCode: z.number().int(),
   error: z.string().optional(),
   message: z.string(),
+  /** Machine-readable reason of a refused mutation, e.g. `VERSION_CONFLICT` (contracts `projects.ts`). */
+  code: z.string().optional(),
+  /** With `VERSION_CONFLICT`: the version the record has now. */
+  currentVersion: z.number().int().optional(),
   issues: z
     .array(z.object({ path: z.string(), message: z.string() }))
     .optional(),

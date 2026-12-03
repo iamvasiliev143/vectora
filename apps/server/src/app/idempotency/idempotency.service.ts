@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import {
+  BadRequestException,
+  ConflictException,
+  HttpStatus,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
+import { type Database, idempotencyRecord } from '@vectora-os/db';
+import { and, eq, gt, lt, sql } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
+import { DATABASE } from '../database/database.module.js';
+
+/** A transaction of the application database. */
+export type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+export interface IdempotentResult<T> {
+  status: number;
+  body: T;
+}
+
+export interface IdempotencyScope {
+  /** `user:<id>` or `agent:<token id>`: the same key from two principals never collides. */
+  principal: string;
+  /** Stable operation name including the target, e.g. `projects.members.add:<projectId>`. */
+  operation: string;
+  /** The client's `Idempotency-Key` header (or MCP `idempotencyKey`), unchecked. */
+  key: string | undefined;
+  /** The request as the operation sees it; its hash tells a repeat from a different request. */
+  request: unknown;
+}
+
+/** Records live this long (VX-ADR-33); a repeat after that runs again. */
+export const IDEMPOTENCY_TTL_HOURS = 24;
+
+const KEY = /^[\x21-\x7E]{1,255}$/;
+
+/** JSON with sorted keys, so `{a, b}` and `{b, a}` hash the same. */
+export function canonicalJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0,
+          ),
+        )
+      : v,
+  );
+}
+
+function mutationError(status: HttpStatus, code: string, message: string) {
+  const body = { statusCode: status, code, message };
+  return status === HttpStatus.CONFLICT
+    ? new ConflictException(body)
+    : new BadRequestException(body);
+}
+
+/**
+ * Runs a mutation at most once per idempotency key (VX-ADR-33). The record and the mutation
+ * commit in one transaction under an advisory lock on the key, so even concurrent repeats create
+ * nothing twice. Only successful results are stored: after an error the same key may try again.
+ */
+@Injectable()
+export class IdempotencyService {
+  private lastPurge = 0;
+
+  constructor(@Inject(DATABASE) private readonly db: Database) {}
+
+  async run<T>(
+    scope: IdempotencyScope,
+    work: (tx: Tx) => Promise<IdempotentResult<T>>,
+  ): Promise<IdempotentResult<T> & { replayed: boolean }> {
+    const key = scope.key;
+    if (key === undefined || key === '') {
+      throw mutationError(
+        HttpStatus.BAD_REQUEST,
+        'IDEMPOTENCY_KEY_REQUIRED',
+        'The Idempotency-Key header is required',
+      );
+    }
+    if (!KEY.test(key)) {
+      throw mutationError(
+        HttpStatus.BAD_REQUEST,
+        'IDEMPOTENCY_KEY_REQUIRED',
+        'Idempotency-Key: 1–255 printable ASCII characters',
+      );
+    }
+    const requestHash = createHash('sha256')
+      .update(canonicalJson(scope.request ?? null))
+      .digest('hex');
+    await this.purgeExpired();
+
+    return this.db.transaction(async (tx) => {
+      const lockKey = `${scope.principal}\n${scope.operation}\n${key}`;
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`,
+      );
+      const where = and(
+        eq(idempotencyRecord.principal, scope.principal),
+        eq(idempotencyRecord.operation, scope.operation),
+        eq(idempotencyRecord.key, key),
+      );
+      const [stored] = await tx
+        .select()
+        .from(idempotencyRecord)
+        .where(and(where, gt(idempotencyRecord.expiresAt, sql`now()`)))
+        .limit(1);
+      if (stored) {
+        if (stored.requestHash !== requestHash) {
+          throw mutationError(
+            HttpStatus.CONFLICT,
+            'IDEMPOTENCY_CONFLICT',
+            'This Idempotency-Key was already used for a different request',
+          );
+        }
+        return {
+          status: stored.statusCode,
+          body: stored.response as T,
+          replayed: true,
+        };
+      }
+
+      const result = await work(tx);
+      // An expired record with the same key may still be there: replace it.
+      await tx.delete(idempotencyRecord).where(where);
+      await tx.insert(idempotencyRecord).values({
+        principal: scope.principal,
+        operation: scope.operation,
+        key,
+        requestHash,
+        statusCode: result.status,
+        response: (result.body ?? {}) as object,
+        expiresAt: sql`now() + make_interval(hours => ${IDEMPOTENCY_TTL_HOURS})`,
+      });
+      return { ...result, replayed: false };
+    });
+  }
+
+  /** At most once a minute per process: expired records go, using the expires_at index. */
+  private async purgeExpired(): Promise<void> {
+    const now = Date.now();
+    if (now - this.lastPurge < 60_000) return;
+    this.lastPurge = now;
+    await this.db
+      .delete(idempotencyRecord)
+      .where(lt(idempotencyRecord.expiresAt, sql`now()`));
+  }
+}
