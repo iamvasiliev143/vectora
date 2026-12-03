@@ -7,7 +7,7 @@ test('the root serves the Angular shell', async ({ page }) => {
   await expect(page).toHaveTitle('Vectora OS');
   await expect(page.locator('tui-root')).toBeAttached();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Deliberately wrong' }),
+    page.getByRole('heading', { level: 1, name: 'Vectora OS' }),
   ).toBeVisible();
 });
 
