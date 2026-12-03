@@ -5,13 +5,13 @@
   <div class="layout">
     <header class="header">
       <a class="brand" routerLink="/">
-        <!-- docs/assets/vectora-mark.svg, copied by the build (project.json assets) -->
+        <!-- docs/assets/vectora-mark*.svg, copied by the build (project.json assets) -->
         <img
           class="brand-logo"
-          src="assets/brand/vectora-mark.svg"
           alt="Vectora OS"
-          width="32"
+          width="59"
           height="32"
+          [src]="logo()"
         />
       </a>
       <button

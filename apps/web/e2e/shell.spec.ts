@@ -41,6 +41,27 @@ test('the header shows the Vectora logo, linking home', async ({ page }) => {
   await expect(page).toHaveURL(/\/projects$/);
 });
 
+test('the logo follows the theme', async ({ page }) => {
+  const logo = page
+    .getByRole('link', { name: 'Vectora OS' })
+    .getByRole('img', { name: 'Vectora OS' });
+  const loaded = () =>
+    logo.evaluate(
+      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+    );
+
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(logo).toHaveAttribute('src', 'assets/brand/vectora-mark.svg');
+  await expect.poll(loaded).toBe(true);
+
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(logo).toHaveAttribute(
+    'src',
+    'assets/brand/vectora-mark-light.svg',
+  );
+  await expect.poll(loaded).toBe(true);
+});
+
 test('the sidebar reaches every module and marks the current one', async ({
   page,
 }) => {

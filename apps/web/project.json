@@ -26,7 +26,7 @@
             "output": "assets/taiga-ui/icons"
           },
           {
-            "glob": "vectora-mark.svg",
+            "glob": "vectora-mark*.svg",
             "input": "docs/assets",
             "output": "assets/brand"
           }
@@ -117,7 +117,7 @@
         "command": "node tools/brand/generate-icons.mjs"
       },
       "metadata": {
-        "description": "Render favicon.ico and the PNG app icons from docs/assets/vectora-mark.svg (output is committed)"
+        "description": "Render favicon.svg, favicon.ico and the PNG app icons from docs/assets/vectora-mark*.svg (output is committed)"
       }
     }
   }

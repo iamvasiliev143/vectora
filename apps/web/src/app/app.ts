@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   signal,
@@ -38,6 +39,12 @@ export class App {
   protected readonly nav = NAV_ITEMS;
   /** Follows the OS until the user picks a theme; the choice is kept in localStorage (`tuiDark`). */
   protected readonly darkMode = inject(TUI_DARK_MODE);
+  /** The mark has a variant per theme: the light-background one has a deeper palette. */
+  protected readonly logo = computed(() =>
+    this.darkMode()
+      ? 'assets/brand/vectora-mark.svg'
+      : 'assets/brand/vectora-mark-light.svg',
+  );
 
   /** The palette's code loads on first use (`@defer`), not with the initial bundle. */
   protected readonly paletteLoaded = signal(false);
