@@ -1,22 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { TUI_DARK_MODE, provideTaiga } from '@taiga-ui/core';
+import type { CurrentUser } from '@vectora-os/contracts';
 import { App } from './app';
 import { appRoutes } from './app.routes';
+import { AuthService } from './auth/auth.service';
 import { NAV_ITEMS } from './navigation';
 
+const ADMIN: CurrentUser = {
+  id: '7d3f8a52-1c3e-4b8f-9a4e-2f6d1c0b5e91',
+  email: 'admin@example.test',
+  instanceAdmin: true,
+};
+
+/** Stands in for the server session: signed in as ADMIN unless a test signs out. */
+class FakeAuth {
+  readonly current = signal<CurrentUser | null>(ADMIN);
+  readonly user = this.current.asReadonly();
+  readonly signOut = vi.fn(async () => this.current.set(null));
+  session = async () => this.current();
+  setupRequired = async () => false;
+  markSignedOut = () => this.current.set(null);
+}
+
 describe('App shell', () => {
+  let auth: FakeAuth;
+
   beforeEach(async () => {
     localStorage.clear();
+    auth = new FakeAuth();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideTaiga(), provideRouter(appRoutes)],
+      providers: [
+        provideTaiga(),
+        provideRouter(appRoutes),
+        { provide: AuthService, useValue: auth },
+      ],
     }).compileComponents();
   });
 
-  async function render() {
+  async function render(url = '/projects') {
     const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl(url);
     await fixture.whenStable();
     return {
       fixture,
@@ -78,5 +105,38 @@ describe('App shell', () => {
     await fixture.whenStable();
     expect(document.querySelector('tui-dialog')).not.toBeNull();
     expect(document.querySelector('tui-dialog input[tuiInput]')).not.toBeNull();
+  });
+
+  it('shows who is signed in and signs out to the sign-in screen', async () => {
+    const { fixture, root } = await render();
+    expect(root.querySelector('header .user')?.textContent?.trim()).toBe(
+      ADMIN.email,
+    );
+    root
+      .querySelector<HTMLButtonElement>('header button[aria-label="Sign out"]')
+      ?.click();
+    await fixture.whenStable();
+    expect(auth.signOut).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Router).url).toBe('/sign-in');
+    expect(root.querySelector('header')).toBeNull();
+    expect(root.querySelector('h1')?.textContent).toContain('Sign in');
+  });
+
+  it('sends a signed-out visitor to sign-in, keeping the page to return to', async () => {
+    auth.current.set(null);
+    const { root } = await render('/issues');
+    expect(TestBed.inject(Router).url).toBe('/sign-in?next=%2Fissues');
+    expect(root.querySelector('nav[aria-label="Main"]')).toBeNull();
+  });
+
+  it('shows no shell and no palette on the bare screens', async () => {
+    auth.current.set(null);
+    const { fixture, root } = await render('/sign-in');
+    expect(root.querySelector('header')).toBeNull();
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', ctrlKey: true }),
+    );
+    await fixture.whenStable();
+    expect(document.querySelector('tui-dialog')).toBeNull();
   });
 });

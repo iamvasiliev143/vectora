@@ -14,7 +14,8 @@ const SECTIONS = [
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('tui-root')).toBeAttached();
+  // The shell renders once the session check (GET /api/auth/me) lets the route in.
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 });
 
 test('the root lands on Projects inside the shell', async ({ page }) => {

@@ -1,6 +1,6 @@
 # Accounts and sign-in
 
-> Status: VX-12. Local accounts and browser sessions; the sign-in screens in the web UI and OIDC are separate tasks.
+> Status: VX-12 (local accounts and browser sessions) and VX-90 (sign-in and setup screens). OIDC is a separate task.
 
 Vectora OS keeps its own accounts. Passwords never leave the instance, and no external identity provider is required. Decision: VX-ADR-32 "Local accounts" (2026-12-03) in the ADR Register.
 
@@ -13,7 +13,7 @@ docker compose logs vectora | grep "setup code"
 # … No admin yet. Open the web UI and enter this one-time setup code: 7K2M-QX9D-4HVA
 ```
 
-Enter the code together with the admin's email and password on the setup screen (or `POST /api/auth/setup`). The code:
+Open the instance in a browser: while it has no users, every page leads to the setup screen (`/setup`). Enter the code together with the admin's email and password there (or call `POST /api/auth/setup`). The code:
 
 - lives only in the server's memory, and a restart prints a new one;
 - stops working once the first admin exists; after that, setup answers `409`;
@@ -22,6 +22,13 @@ Enter the code together with the admin's email and password on the setup screen 
 Someone who reaches the instance before you cannot claim it without the code. Two setups at the same moment create one admin. Ten wrong codes from one address within 15 minutes block that address for the rest of the window.
 
 With several `ROLE=api` replicas, each prints its own code and accepts only its own: use the code from the replica your request reaches, or set the instance up while one replica runs.
+
+## In the web UI
+
+- Every page of the app needs a session. Signed out, you land on `/sign-in`, and after signing in you return to the page you asked for (only paths inside the app are followed).
+- The header shows who is signed in and a **Sign out** button.
+- When any API call answers `401` (session expired or revoked), the app goes to sign-in and comes back afterwards.
+- The app sends the CSRF header by itself (Angular `HttpClient` XSRF support with the names from `packages/contracts`).
 
 ## Passwords
 
