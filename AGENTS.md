@@ -51,7 +51,7 @@ Two islands, by design (spec §3.1):
 
 - Node and shared projects use TS project references (`tsconfig.base.json`, root `tsconfig.json`, inferred `typecheck` from `@nx/js/typescript`).
 - Angular projects (`apps/web`, `packages/ui`) extend `tsconfig.angular.json`, are excluded from the `@nx/js/typescript` plugin and from root references, and type-check with `ngc` (explicit `typecheck` target). Angular generators need `NX_IGNORE_UNSUPPORTED_TS_SETUP=true`.
-- The Playwright smoke in `apps/web/e2e` is Node-side code: `apps/web/tsconfig.e2e.json` extends `tsconfig.base.json` (no DOM types) and is type-checked by `web:typecheck`.
+- The Playwright smoke in `apps/web/e2e` is Node-side code: `apps/web/tsconfig.e2e.json` extends `tsconfig.base.json` with DOM types added for `page.evaluate`, and is type-checked by `web:typecheck`.
 - Angular 22 pins TypeScript `>=6.0 <6.1`; the whole workspace is on TS 6.0 until the backend move to TS 7 is done as its own task.
 
 ## ESM and package builds
