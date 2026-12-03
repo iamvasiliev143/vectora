@@ -43,8 +43,8 @@ jobs:
         run: pnpm nx run-many -t build
 
   # Testcontainers specs (*.integration.spec.ts), split from `test` so that `pnpm verify` needs no
-  # Docker (VX-54). Meant as a required check: the owner adds the job name `integration` to the
-  # main ruleset (.github/rulesets/main-pr-and-checks.json) after this job first lands on main.
+  # Docker (VX-54). Required check: listed in .github/rulesets/main-pr-and-checks.json; the owner
+  # applies the ruleset on GitHub after merge.
   integration:
     name: integration
     runs-on: ubuntu-latest

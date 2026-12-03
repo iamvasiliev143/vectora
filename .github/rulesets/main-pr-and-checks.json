@@ -28,6 +28,7 @@
         "required_status_checks": [
           { "context": "nx sync + build", "integration_id": 15368 },
           { "context": "secret-scan", "integration_id": 15368 },
+          { "context": "integration", "integration_id": 15368 },
           {
             "context": "Docker image + compose smoke",
             "integration_id": 15368
