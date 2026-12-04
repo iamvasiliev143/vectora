@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { expect, test, type Page } from '@playwright/test';
+import { measureContrast, settle } from './a11y';
+import { ADMIN } from './global-setup';
+
+/** A key no earlier run has taken: the stack keeps its data between runs. */
+function freshKey(): string {
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let key = 'E';
+  for (let i = 0; i < 7; i++) key += letters[Math.floor(Math.random() * 26)];
+  return key;
+}
+
+async function createProject(page: Page, key: string, name: string) {
+  await page.goto('/projects');
+  await page.getByRole('link', { name: 'New project' }).click();
+  await expect(page).toHaveURL(/\/projects\/new$/);
+  await expect(page).toHaveTitle('New project · Vectora OS');
+  await page.getByRole('textbox', { name: 'Key' }).fill(key.toLowerCase());
+  await page.getByRole('textbox', { name: 'Name' }).fill(name);
+  await page
+    .getByRole('textbox', { name: /^Description/ })
+    .fill('Created by the e2e smoke');
+  await page.getByRole('button', { name: 'Create project' }).click();
+}
+
+test('an admin creates a project, finds it in the list, opens and renames it', async ({
+  page,
+}) => {
+  const key = freshKey();
+  await createProject(page, key, 'Smoke project');
+
+  // The admin owns it, so the project page opens.
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: `${key} Smoke project` }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle(`${key} Smoke project · Vectora OS`);
+  const members = page.getByRole('region', { name: 'Members' });
+  await expect(members.getByText(ADMIN.email)).toBeVisible();
+  await expect(members.getByText('Owner')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Projects', exact: true }).click();
+  await page.getByRole('link', { name: 'Smoke project' }).first().waitFor();
+  const item = page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ hasText: key });
+  await expect(item).toContainText('Created by the e2e smoke');
+  await item.getByRole('link', { name: 'Smoke project' }).click();
+
+  await page.getByRole('button', { name: 'Edit' }).click();
+  const name = page.getByRole('textbox', { name: 'Name' });
+  await expect(name).toBeFocused();
+  await name.fill('Renamed smoke project');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('Changes saved.');
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: `${key} Renamed smoke project`,
+    }),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(
+    page.getByRole('heading', {
+      level: 1,
+      name: `${key} Renamed smoke project`,
+    }),
+  ).toBeVisible();
+});
+
+test('a taken key is refused with the server message', async ({ page }) => {
+  const key = freshKey();
+  await createProject(page, key, 'First');
+  await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+  await createProject(page, key, 'Second');
+  await expect(page.getByRole('alert')).toContainText(`Key ${key} is taken`);
+  await expect(page).toHaveURL(/\/projects\/new$/);
+});
+
+test('an empty create focuses the key and ties its message to it', async ({
+  page,
+}) => {
+  await page.goto('/projects/new');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  const key = page.getByRole('textbox', { name: 'Key' });
+  await expect(key).toBeFocused();
+  await expect(key).toHaveAttribute('aria-invalid', 'true');
+  await expect(key).toHaveAccessibleDescription(/Required/);
+});
+
+test('an unknown project says "not found" inside the shell', async ({
+  page,
+}) => {
+  await page.goto('/projects/00000000-0000-4000-8000-000000000000');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Project not found' }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle('Project not found · Vectora OS');
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+});
+
+test('the project screens reflow at 320 px without horizontal scrolling', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/projects', '/projects/new']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the project list meets WCAG AA (4.5:1) in the ${theme} theme`, async ({
+    page,
+  }) => {
+    const key = freshKey();
+    await createProject(page, key, 'Contrast check');
+    await expect(page).toHaveURL(/\/projects\/[0-9a-f-]{36}$/);
+    await page.evaluate((dark) => {
+      localStorage.setItem('tuiDark', String(dark));
+    }, theme === 'dark');
+    await page.goto('/projects');
+    const item = page
+      .getByRole('main')
+      .getByRole('listitem')
+      .filter({ hasText: key });
+    await expect(item).toBeVisible();
+    await page.mouse.move(700, 500);
+    await settle(page);
+    for (const [what, target] of [
+      ['key', item.locator('.key')],
+      ['name link', item.getByRole('link')],
+      ['description', item.locator('.description')],
+    ] as const) {
+      const ratio = await target.evaluate(measureContrast);
+      expect(ratio, what).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}

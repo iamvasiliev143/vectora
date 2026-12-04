@@ -2,6 +2,12 @@
 import { z } from 'zod';
 import { Email } from './auth.js';
 import { ProjectSummary } from './mcp/project-get.js';
+import {
+  PROJECT_DESCRIPTION_MAX_LENGTH,
+  PROJECT_KEY_MESSAGE,
+  PROJECT_KEY_PATTERN,
+  PROJECT_NAME_MAX_LENGTH,
+} from './project-constants.js';
 import { PROJECT_ROLES } from './project-roles.js';
 
 /**
@@ -10,27 +16,24 @@ import { PROJECT_ROLES } from './project-roles.js';
  * `expectedVersion`.
  */
 
-/** Header of every REST mutation of domain data (VX-ADR-33). */
-export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
-/** Set on a response that repeats the stored result of an earlier request with the same key. */
-export const IDEMPOTENT_REPLAYED_HEADER = 'idempotent-replayed';
-
 export const ProjectRole = z.enum(PROJECT_ROLES);
 export type ProjectRole = z.infer<typeof ProjectRole>;
 
-/**
- * Human key of a project, used in issue keys such as `VX-12`: 2–10 characters, a capital letter
- * first, then capitals and digits. Set at creation and never changed. `'*'` is not a key.
- */
+/** Human key of a project (`PROJECT_KEY_PATTERN`). */
 export const ProjectKey = z
   .string()
   .trim()
-  .regex(/^[A-Z][A-Z0-9]{1,9}$/, {
-    message: 'Key: 2–10 capital letters or digits, starting with a letter',
-  });
+  .regex(PROJECT_KEY_PATTERN, { message: PROJECT_KEY_MESSAGE });
 
-export const ProjectName = z.string().trim().min(1).max(200);
-export const ProjectDescription = z.string().trim().max(5000);
+export const ProjectName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(PROJECT_NAME_MAX_LENGTH);
+export const ProjectDescription = z
+  .string()
+  .trim()
+  .max(PROJECT_DESCRIPTION_MAX_LENGTH);
 export const ExpectedVersion = z.number().int().positive();
 
 export { ProjectSummary } from './mcp/project-get.js';

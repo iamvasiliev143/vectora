@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { inject } from '@angular/core';
+import { type CanActivateFn, Route, Router } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
+
+/** Creating projects is for instance admins (VX-ADR-31); others go back to the list. */
+export const instanceAdmin: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const user = await auth.session().catch(() => null);
+  return user?.instanceAdmin === true || router.parseUrl('/projects');
+};
+
+/** The Projects module's screens (VX-93), loaded with the section. */
+export const projectsRoutes: Route[] = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./project-list.page').then((m) => m.ProjectListPage),
+  },
+  {
+    path: 'new',
+    title: 'New project · Vectora OS',
+    canActivate: [instanceAdmin],
+    loadComponent: () =>
+      import('./project-new.page').then((m) => m.ProjectNewPage),
+  },
+  {
+    // The page sets the title to the project's key and name once it loads.
+    path: ':projectId',
+    title: 'Project · Vectora OS',
+    loadComponent: () => import('./project.page').then((m) => m.ProjectPage),
+  },
+];

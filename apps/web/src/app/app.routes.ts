@@ -6,6 +6,12 @@ import { NAV_ITEMS } from './navigation';
 const placeholder = () =>
   import('./pages/placeholder.page').then((m) => m.PlaceholderPage);
 
+/** Sections whose module has shipped its screens; the rest show the placeholder. */
+const MODULES: Readonly<Record<string, Route['loadChildren']>> = {
+  projects: () =>
+    import('./projects/projects.routes').then((m) => m.projectsRoutes),
+};
+
 /** Route data for screens shown without the shell (header, sidebar). */
 export const BARE = { bare: true } as const;
 
@@ -38,8 +44,9 @@ export const appRoutes: Route[] = [
       ...NAV_ITEMS.map((item): Route => ({
         path: item.path,
         title: `${item.label} · Vectora OS`,
-        data: { section: item.label },
-        loadComponent: placeholder,
+        ...(MODULES[item.path]
+          ? { loadChildren: MODULES[item.path] }
+          : { data: { section: item.label }, loadComponent: placeholder }),
       })),
       {
         path: '**',

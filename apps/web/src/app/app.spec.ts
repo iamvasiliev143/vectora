@@ -9,6 +9,7 @@ import { appRoutes } from './app.routes';
 import { AuthService } from './auth/auth.service';
 import { HARD_NAVIGATE } from './auth/hard-navigate';
 import { NAV_ITEMS } from './navigation';
+import { ProjectsApi } from './projects/projects.api';
 
 const ADMIN: CurrentUser = {
   id: '7d3f8a52-1c3e-4b8f-9a4e-2f6d1c0b5e91',
@@ -40,6 +41,8 @@ describe('App shell', () => {
         provideTaiga(),
         provideRouter(appRoutes),
         { provide: AuthService, useValue: auth },
+        // The shell's tests land on /projects; the page's own tests cover the API.
+        { provide: ProjectsApi, useValue: { list: async () => [] } },
         { provide: HARD_NAVIGATE, useValue: hardNavigate },
       ],
     }).compileComponents();

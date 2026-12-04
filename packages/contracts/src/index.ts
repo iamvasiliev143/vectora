@@ -3,5 +3,6 @@ export * from './lib/auth.js';
 export * from './lib/health.js';
 export * from './lib/mcp/project-get.js';
 export * from './lib/mcp/scopes.js';
+export * from './lib/project-constants.js';
 export * from './lib/project-roles.js';
 export * from './lib/projects.js';
