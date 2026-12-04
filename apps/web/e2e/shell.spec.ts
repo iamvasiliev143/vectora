@@ -149,7 +149,7 @@ test('the command palette works from the keyboard', async ({ page }) => {
 test('an unknown address shows the not-found page in the shell', async ({
   page,
 }) => {
-  await page.goto('/projects/1');
+  await page.goto('/issues/1');
   await expect(page).toHaveTitle('Not found · Vectora OS');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Page not found' }),
@@ -230,7 +230,7 @@ for (const theme of ['light', 'dark'] as const) {
     await check('nav link', nav.getByRole('link', { name: 'Issues' }));
     await check('active nav link', nav.getByRole('link', { name: 'Projects' }));
     await check('page heading', page.locator('main h1'));
-    await check('page text', page.locator('main p'));
+    await check('page text', page.locator('main p').first());
 
     await paletteButton.hover();
     await settle(page);

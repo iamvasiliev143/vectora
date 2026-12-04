@@ -1,0 +1,413 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  afterNextRender,
+  PendingTasks,
+  ElementRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { Title } from '@angular/platform-browser';
+import { RouterLink } from '@angular/router';
+import {
+  TuiButton,
+  TuiError,
+  TuiInput,
+  TuiLabel,
+  TuiLink,
+  TuiLoader,
+  TuiNotification,
+  TuiTextfield,
+} from '@taiga-ui/core';
+import { TuiButtonLoading, TuiTextarea } from '@taiga-ui/kit';
+import {
+  PROJECT_DESCRIPTION_MAX_LENGTH,
+  PROJECT_NAME_MAX_LENGTH,
+  type ProjectMember,
+  type ProjectSummary,
+  type UpdateProjectRequest,
+} from '@vectora-os/contracts';
+import { AuthService } from '../auth/auth.service';
+import { errorCode, errorMessage } from '../auth/error-message';
+import { revealErrors } from '../auth/form-a11y';
+import { IdempotentAttempt, ProjectsApi } from './projects.api';
+import { projectValidationErrors } from './validation-errors';
+
+type State = 'loading' | 'not-found' | 'error' | 'ready';
+
+const ROLE_LABEL: Record<ProjectMember['role'], string> = {
+  owner: 'Owner',
+  maintainer: 'Maintainer',
+  member: 'Member',
+  viewer: 'Viewer',
+};
+
+/** `/projects/:projectId`: a project, its members (read-only) and, for owners, its settings (VX-93). */
+@Component({
+  selector: 'vec-project-page',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TuiButton,
+    TuiButtonLoading,
+    TuiError,
+    TuiInput,
+    TuiLabel,
+    TuiLink,
+    TuiLoader,
+    TuiNotification,
+    TuiTextarea,
+    TuiTextfield,
+  ],
+  providers: [projectValidationErrors],
+  template: `
+    @switch (state()) {
+      @case ('loading') {
+        <tui-loader size="l" textContent="Loading the project" />
+      }
+      @case ('not-found') {
+        <h1 class="title">Project not found</h1>
+        <p class="text">
+          It does not exist or you have no role in it.
+          <a routerLink="/projects" tuiLink>Back to Projects</a>
+        </p>
+      }
+      @case ('error') {
+        <h1 class="title">Project</h1>
+        <div
+          appearance="negative"
+          class="alert"
+          role="alert"
+          size="m"
+          tuiNotification
+        >
+          {{ loadError() }}
+        </div>
+        <button
+          appearance="secondary"
+          size="m"
+          tuiButton
+          type="button"
+          (click)="load()"
+        >
+          Try again
+        </button>
+      }
+      @default {
+        @if (project(); as p) {
+          <div class="heading">
+            <h1 class="title">
+              <span class="key">{{ p.key }}</span> {{ p.name }}
+            </h1>
+            @if (canEdit() && !editing()) {
+              <button
+                appearance="secondary"
+                iconStart="@tui.pencil"
+                size="m"
+                tuiButton
+                type="button"
+                (click)="edit()"
+              >
+                Edit
+              </button>
+            }
+          </div>
+          @if (saved()) {
+            <div
+              appearance="positive"
+              class="alert"
+              role="status"
+              size="m"
+              tuiNotification
+            >
+              Changes saved.
+            </div>
+          }
+          @if (editing()) {
+            @if (conflict()) {
+              <div
+                appearance="warning"
+                class="alert"
+                role="alert"
+                size="m"
+                tuiNotification
+              >
+                Someone changed this project while you were editing. Reload it
+                to see the latest version, then make your change again.
+                <button
+                  appearance="secondary"
+                  size="s"
+                  tuiButton
+                  type="button"
+                  (click)="reload()"
+                >
+                  Reload
+                </button>
+              </div>
+            }
+            @if (saveError(); as message) {
+              <div
+                appearance="negative"
+                class="alert"
+                role="alert"
+                size="m"
+                tuiNotification
+              >
+                {{ message }}
+              </div>
+            }
+            <form
+              class="form"
+              novalidate
+              [formGroup]="form"
+              (ngSubmit)="save()"
+            >
+              <label class="field" tuiLabel>
+                Name
+                <tui-textfield>
+                  <input
+                    aria-describedby="project-name-error"
+                    autocomplete="off"
+                    formControlName="name"
+                    tuiInput
+                  />
+                </tui-textfield>
+              </label>
+              <tui-error formControlName="name" id="project-name-error" />
+              <label class="field" tuiLabel>
+                Description
+                <tui-textfield>
+                  <textarea
+                    aria-describedby="project-description-error"
+                    formControlName="description"
+                    tuiTextarea
+                  ></textarea>
+                </tui-textfield>
+              </label>
+              <tui-error
+                formControlName="description"
+                id="project-description-error"
+              />
+              <div class="actions">
+                <button
+                  size="m"
+                  tuiButton
+                  type="submit"
+                  [disabled]="conflict()"
+                  [loading]="saving()"
+                >
+                  Save
+                </button>
+                <button
+                  appearance="secondary"
+                  size="m"
+                  tuiButton
+                  type="button"
+                  (click)="cancel()"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          } @else if (p.description) {
+            <p class="description">{{ p.description }}</p>
+          } @else {
+            <p class="text">No description.</p>
+          }
+          <section class="section" aria-labelledby="members-title">
+            <h2 class="section-title" id="members-title">Members</h2>
+            <ul class="members">
+              @for (m of members(); track m.userId) {
+                <li class="member">
+                  <span>{{ m.email }}</span>
+                  <span class="role">{{ roleLabel[m.role] }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      }
+    }
+  `,
+  styleUrl: './projects.less',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProjectPage {
+  private readonly api = inject(ProjectsApi);
+  /** Loads count as pending work, so the app (and its tests) are stable only once data is in. */
+  private readonly pending = inject(PendingTasks);
+  private readonly auth = inject(AuthService);
+  private readonly title = inject(Title);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private readonly attempt = new IdempotentAttempt();
+
+  /** Bound from the route parameter (withComponentInputBinding). */
+  readonly projectId = input.required<string>();
+
+  protected readonly roleLabel = ROLE_LABEL;
+  protected readonly state = signal<State>('loading');
+  protected readonly loadError = signal('');
+  protected readonly project = signal<ProjectSummary | null>(null);
+  protected readonly members = signal<ProjectMember[]>([]);
+  protected readonly editing = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly saved = signal(false);
+  protected readonly conflict = signal(false);
+  protected readonly saveError = signal<string | null>(null);
+
+  /** Settings are the owner's (VX-ADR-31); the server checks it again. */
+  protected readonly canEdit = computed(() => {
+    const me = this.auth.user()?.id;
+    return this.members().some((m) => m.userId === me && m.role === 'owner');
+  });
+
+  protected readonly form = new FormGroup({
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        Validators.maxLength(PROJECT_NAME_MAX_LENGTH),
+      ],
+    }),
+    description: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(PROJECT_DESCRIPTION_MAX_LENGTH)],
+    }),
+  });
+
+  constructor() {
+    effect(() => {
+      this.projectId();
+      untracked(() => this.load());
+    });
+  }
+
+  protected load(): void {
+    this.pending.run(() => this.runLoad());
+  }
+
+  private async runLoad(): Promise<void> {
+    const id = this.projectId();
+    this.state.set('loading');
+    try {
+      const [project, members] = await Promise.all([
+        this.api.get(id),
+        this.api.members(id),
+      ]);
+      if (id !== this.projectId()) return;
+      this.show(project);
+      this.members.set(members);
+      this.state.set('ready');
+    } catch (error) {
+      if (id !== this.projectId()) return;
+      if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.title.setTitle('Project not found · Vectora OS');
+        this.state.set('not-found');
+        return;
+      }
+      this.loadError.set(errorMessage(error, 'Could not load the project.'));
+      this.state.set('error');
+    }
+  }
+
+  protected edit(): void {
+    const p = this.project();
+    if (!p) return;
+    this.form.reset({ name: p.name, description: p.description });
+    this.saved.set(false);
+    this.conflict.set(false);
+    this.saveError.set(null);
+    this.editing.set(true);
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector<HTMLInputElement>('input[formcontrolname="name"]')
+          ?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  protected cancel(): void {
+    this.editing.set(false);
+    this.conflict.set(false);
+  }
+
+  /** After a version conflict: the latest project, the form refilled from it. */
+  protected reload(): void {
+    this.pending.run(() => this.runReload());
+  }
+
+  private async runReload(): Promise<void> {
+    try {
+      this.show(await this.api.get(this.projectId()));
+      this.edit();
+    } catch (error) {
+      this.saveError.set(errorMessage(error, 'Could not reload the project.'));
+    }
+  }
+
+  protected save(): void {
+    this.pending.run(() => this.runSave());
+  }
+
+  private async runSave(): Promise<void> {
+    const p = this.project();
+    if (!p || this.saving() || this.conflict()) return;
+    const name = this.form.controls.name.value.trim();
+    const description = this.form.controls.description.value.trim();
+    this.form.setValue({ name, description });
+    if (this.form.invalid) {
+      revealErrors(this.form, this.host.nativeElement);
+      return;
+    }
+    if (name === p.name && description === p.description) {
+      this.editing.set(false);
+      return;
+    }
+    const request: UpdateProjectRequest = {
+      ...(name !== p.name && { name }),
+      ...(description !== p.description && { description }),
+      expectedVersion: p.version,
+    };
+    this.saving.set(true);
+    this.saveError.set(null);
+    try {
+      const updated = await this.api.update(
+        p.id,
+        request,
+        this.attempt.keyFor(request),
+      );
+      this.attempt.done();
+      this.show(updated);
+      this.editing.set(false);
+      this.saved.set(true);
+    } catch (error) {
+      if (errorCode(error) === 'VERSION_CONFLICT') {
+        this.conflict.set(true);
+      } else {
+        this.saveError.set(errorMessage(error, 'Could not save the changes.'));
+      }
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  private show(project: ProjectSummary): void {
+    this.project.set(project);
+    this.title.setTitle(`${project.key} ${project.name} · Vectora OS`);
+  }
+}
