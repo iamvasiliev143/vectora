@@ -22,12 +22,12 @@ Bring verified, cited external facts into decisions with honest confidence.
 
 ## Outputs
 
-- Research report (`templates/research-report.md`) with citations and confidence.
+- Research report (`vectora-kit/templates/research-report.md`) with citations and confidence.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "research method"` for prior decisions, patterns and anti-patterns.
-- [Research report template](../../../templates/research-report.md)
+- [Research report template](../../../vectora-kit/templates/research-report.md)
 - [Agent safety: external content](../../../policies/agent-safety.md)
 
 ## Steps
@@ -64,6 +64,6 @@ Apply the Research method skill (.agents/skills/research-method/SKILL.md).
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Answer the question from primary sources with citations, verify key claims, state confidence and list implications for this project.
-Return: Research report (templates/research-report.md) with citations and confidence..
+Return: Research report (vectora-kit/templates/research-report.md) with citations and confidence..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```

@@ -25,7 +25,7 @@ When working with ADRs and the glossary, the rules of this repository take prece
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "documentation"` for prior decisions, patterns and lessons.
-- [documentation standard](../../../standards/documentation.md) — one fact in one document, canonical sources, statuses, examples.
+- [documentation standard](../../../vectora-kit/standards/documentation.md) — one fact in one document, canonical sources, statuses, examples.
 - [docs/README.md](../../../docs/README.md) — table of contents and sections.
 - [docs/adr/README.md](../../../docs/adr/README.md) — ADR rules, index, template.
 - [docs/glossary.md](../../../docs/glossary.md) — terms and the "Deprecated synonyms" section.

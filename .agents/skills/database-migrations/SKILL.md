@@ -26,7 +26,7 @@ Change schemas without downtime and with a way back.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "database migrations"` for prior decisions, patterns and anti-patterns.
-- [Migration review checklist](../../../checklists/migration-review.md)
+- [Migration review checklist](../../../vectora-kit/checklists/migration-review.md)
 
 ## Steps
 

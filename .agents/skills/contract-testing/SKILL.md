@@ -26,7 +26,7 @@ Catch breaking integration changes before deployment without full end-to-end env
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "contract testing"` for prior decisions, patterns and anti-patterns.
-- [Testing standard](../../../standards/testing.md)
+- [Testing standard](../../../vectora-kit/standards/testing.md)
 
 ## Steps
 

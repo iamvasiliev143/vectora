@@ -62,7 +62,7 @@ Catch defects and rule violations before merge, with evidence the author can act
 
 ## Outputs
 
-- Review report (`templates/code-review-report.md`).
+- Review report (`vectora-kit/templates/code-review-report.md`).
 
 ## Tools
 
@@ -90,7 +90,7 @@ Input: PR for invitation acceptance. Output: Changes needed — Blocker `invite.
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `finding-precision` — findings accepted as valid
 - `finding-recall` — seeded defects found in evals
@@ -115,7 +115,7 @@ Mode: read-only — produce a report; do not change files.
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Review report (templates/code-review-report.md)..
+Produce: Review report (vectora-kit/templates/code-review-report.md)..
 Done when: Verdict with every finding located and justified; Each criterion marked met / not met / not verifiable.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

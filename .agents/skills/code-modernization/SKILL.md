@@ -26,7 +26,7 @@ Modernize legacy systems incrementally while they keep working.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "code modernization"` for prior decisions, patterns and anti-patterns.
-- [Migration plan template](../../../templates/migration-plan.md)
+- [Migration plan template](../../../vectora-kit/templates/migration-plan.md)
 
 ## Steps
 

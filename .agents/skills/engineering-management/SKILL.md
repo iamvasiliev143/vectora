@@ -26,7 +26,7 @@ Keep the engineering organization effective, healthy and improving with evidence
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "engineering management"` for prior decisions, patterns and anti-patterns.
-- [Metrics dictionary](../../../docs/organization/metrics.md)
+- [Metrics dictionary](../../../vectora-kit/docs/organization/metrics.md)
 
 ## Steps
 

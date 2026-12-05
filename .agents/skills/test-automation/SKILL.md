@@ -26,7 +26,7 @@ Build fast, deterministic tests that prove behaviour.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "test automation"` for prior decisions, patterns and anti-patterns.
-- [Testing standard](../../../standards/testing.md)
+- [Testing standard](../../../vectora-kit/standards/testing.md)
 
 ## Steps
 

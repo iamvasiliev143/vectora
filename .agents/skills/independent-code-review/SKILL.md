@@ -19,22 +19,22 @@ The skill is a general frame. Domain checklists are in the "Checks" sections of 
 
 ## Outputs
 
-- Review report (`templates/code-review-report.md`) with verdict.
+- Review report (`vectora-kit/templates/code-review-report.md`) with verdict.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "code review findings"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — [invariants](../../../AGENTS.md#invariants) (a violation is a blocker) and the agents' working rules.
-- [engineering standards](../../../standards/README.md) — rules for code, [documentation standard](../../../standards/documentation.md) and [agents and workflow](../../../docs/agents.md).
-- [Agents and workflow](../../../docs/agents.md#workflow) — where review sits in a task and whom to hand over to next.
+- [engineering standards](../../../vectora-kit/standards/README.md) — rules for code, [documentation standard](../../../vectora-kit/standards/documentation.md) and [agents and workflow](../../../vectora-kit/docs/agents.md).
+- [Agents and workflow](../../../vectora-kit/docs/agents.md#workflow) — where review sits in a task and whom to hand over to next.
 - [ADR index](../../../docs/adr/README.md); the ADRs the task links to.
-- Code architecture, if the project has it (for example `docs/architecture.md`).
+- Code architecture, if the project has it (for example `vectora-kit/docs/architecture.md`).
 - The task: owner, allowed files, input, acceptance criteria. Diff: the whole `git diff <base>...<head>`. If there are no commits yet — the working tree: `git status`, `git diff`, `git diff --cached` and untracked files (`git ls-files --others --exclude-standard`), each read in full.
-- Report template and severity scale — [../../../templates/code-review-report.md](../../../templates/code-review-report.md).
+- Report template and severity scale — [../../../vectora-kit/templates/code-review-report.md](../../../vectora-kit/templates/code-review-report.md).
 
 ## Steps
 
-1. **Fresh context.** Take only the task, acceptance criteria, the base and the reviewed commit (or a snapshot of the working tree). Do not read the author's conversation or conclusions. No task or acceptance criteria — stop and ask the owner ([agent task](../../../docs/agents.md#agent-task)).
+1. **Fresh context.** Take only the task, acceptance criteria, the base and the reviewed commit (or a snapshot of the working tree). Do not read the author's conversation or conclusions. No task or acceptance criteria — stop and ask the owner ([agent task](../../../vectora-kit/docs/agents.md#agent-task)).
    **Rule:** the reviewer is not the author of the change and does not approve its own PR.
    Done when the report records the base and head (or "working tree" and the snapshot time) and a link to the task.
 2. **Change map.** List the affected areas: code modules, data schema and migrations, public contracts (API, events), authorization and secrets, configuration and dependencies, CI, `docs/`, agents and skills. Compare with the list of allowed files.
@@ -44,7 +44,7 @@ The skill is a general frame. Domain checklists are in the "Checks" sections of 
 4. **"Standards" axis.** Go through the [invariants](../../../AGENTS.md#invariants), the engineering standards and the related ADRs. For every affected area read the relevant skill's `SKILL.md` and go through its "Checks" section. For `docs/` — the "Checks" of the `documentation` skill and the [ADR rules](../../../docs/adr/README.md): an accepted ADR changes only by status, a link line, or a fix of a typo or broken link. Documents beat general habits: if the code follows an ADR and common practice says otherwise, there is no finding.
    **Rule:** a violation of an invariant from `AGENTS.md` or a documented rule (ADR, standard) is a blocker. No failure scenario is needed for it; a link to the violated document line is enough.
    Done when every area has the checklist that was applied.
-5. **Tests.** New behaviour is covered by a test; the test fails without the change and passes with it. Concurrent access and data isolation are tested on real infrastructure, not mocks (`test-strategy`). Attach the output of `npm run check` and, for documentation, `npm run check:docs`, for agents and skills — `npm run agents:check` from the author or CI. Run them yourself only if [authority](../../../docs/agents.md#rules-and-authority) and the sandbox allow it.
+5. **Tests.** New behaviour is covered by a test; the test fails without the change and passes with it. Concurrent access and data isolation are tested on real infrastructure, not mocks (`test-strategy`). Attach the output of `npm run check` and, for documentation, `npm run check:docs`, for agents and skills — `npm run agents:check` from the author or CI. Run them yourself only if [authority](../../../vectora-kit/docs/agents.md#rules-and-authority) and the sandbox allow it.
    Done when the command output is attached or the report says "checks not provided", and uncovered behaviour is listed.
 6. **Severity.** Every finding: file:line, what is wrong, a failure scenario (input → wrong result), a link to a document, a level on the scale from references.
    **Rule:** without a failure scenario a finding is no higher than "suggestion", except for a violation of a documented rule (step 4).

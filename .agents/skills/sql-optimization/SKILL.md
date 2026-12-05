@@ -26,7 +26,7 @@ Make queries fast by evidence, not folklore.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "sql optimization"` for prior decisions, patterns and anti-patterns.
-- [Performance report template](../../../templates/performance-report.md)
+- [Performance report template](../../../vectora-kit/templates/performance-report.md)
 
 ## Steps
 

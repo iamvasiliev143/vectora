@@ -26,7 +26,7 @@ Keep fixed behaviour fixed and find what broke it fast.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "regression testing"` for prior decisions, patterns and anti-patterns.
-- [Testing standard](../../../standards/testing.md)
+- [Testing standard](../../../vectora-kit/standards/testing.md)
 
 ## Steps
 

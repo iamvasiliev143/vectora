@@ -26,7 +26,7 @@ Keep cloud environments secure by default with preventive guardrails.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "cloud security"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
 
 ## Steps
 

@@ -61,7 +61,7 @@ Stop security defects before merge with evidence-based, independent review.
 
 ## Outputs
 
-- Security review report (`templates/security-report.md`).
+- Security review report (`vectora-kit/templates/security-report.md`).
 
 ## Tools
 
@@ -91,7 +91,7 @@ Input: PR adding document sharing. Output: FAIL — `share.controller.ts:88` loa
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `finding-precision` — findings confirmed valid
 - `finding-recall` — seeded vulnerabilities found in evals
@@ -116,7 +116,7 @@ Mode: read-only — produce a report; do not change files.
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Security review report (templates/security-report.md)..
+Produce: Security review report (vectora-kit/templates/security-report.md)..
 Done when: Every finding has severity, file:line, scenario and rule; Verdict is PASS or FAIL, never "looks fine".
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

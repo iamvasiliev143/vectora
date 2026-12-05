@@ -26,7 +26,7 @@ Give developers clients that are idiomatic, safe by default and stable.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "sdk design"` for prior decisions, patterns and anti-patterns.
-- [Versioning standard](../../../standards/versioning.md)
+- [Versioning standard](../../../vectora-kit/standards/versioning.md)
 
 ## Steps
 

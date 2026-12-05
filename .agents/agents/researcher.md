@@ -45,7 +45,7 @@ Bring verified external facts into decisions, cited and with honest confidence.
 
 ## Outputs
 
-- Research report (`templates/research-report.md`).
+- Research report (`vectora-kit/templates/research-report.md`).
 
 ## Tools
 
@@ -69,7 +69,7 @@ Input: "does our Postgres version support MERGE with RETURNING?". Output: yes fr
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `finding-precision` — claims confirmed
 - `time-to-decision` — research turnaround
@@ -89,7 +89,7 @@ Mode: read-only — produce a report; do not change files.
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Research report (templates/research-report.md)..
+Produce: Research report (vectora-kit/templates/research-report.md)..
 Done when: Every claim cited; confidence stated.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

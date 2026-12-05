@@ -26,8 +26,8 @@ Write prompts that are precise, versioned and proven by evals.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "prompt engineering"` for prior decisions, patterns and anti-patterns.
-- [Prompt review checklist](../../../checklists/prompt-review.md)
-- [Prompts library](../../../prompts/README.md)
+- [Prompt review checklist](../../../vectora-kit/checklists/prompt-review.md)
+- [Prompts library](../../../vectora-kit/prompts/README.md)
 
 ## Steps
 

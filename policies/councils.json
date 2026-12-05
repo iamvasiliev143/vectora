@@ -1,5 +1,5 @@
 {
-  "$comment": "Council charters enforced by scripts/council.mjs. Human-readable explanation: docs/organization/councils.md. Changing a charter is an Engineering Council decision approved by a human.",
+  "$comment": "Council charters enforced by vectora-kit/scripts/council.mjs. Human-readable explanation: vectora-kit/docs/organization/councils.md. Changing a charter is an Engineering Council decision approved by a human.",
   "councils": {
     "architecture": {
       "members": ["software-architect", "security-architect", "sre", "decision-analyst", "domain-engineer"],

@@ -1,5 +1,5 @@
 {
-  "$comment": "Team assembly for a request (runtime/router.mjs, npm run org -- route). lexicon: word stems of other languages → English routing terms, matched by prefix after normalization (lower case, diacritics removed: й → и, ё → е); a stem ending in $ matches the whole word only. concerns: English terms or phrases in the expanded request that add specialists to the workflow's team. Changing these rules is an Engineering Council decision; the security concern also needs the Security Council. Rationale: docs/framework/adr/0009-minimal-agent-roster.md.",
+  "$comment": "Team assembly for a request (vectora-kit/runtime/router.mjs, npm run org -- route). lexicon: word stems of other languages → English routing terms, matched by prefix after normalization (lower case, diacritics removed: й → и, ё → е); a stem ending in $ matches the whole word only. concerns: English terms or phrases in the expanded request that add specialists to the workflow's team. Changing these rules is an Engineering Council decision; the security concern also needs the Security Council. Rationale: vectora-kit/docs/framework/adr/0009-minimal-agent-roster.md.",
   "lexicon": {
     "добав": "add",
     "созда": "create",

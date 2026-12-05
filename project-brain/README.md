@@ -33,8 +33,8 @@ Where every kind of knowledge lives. One fact, one place.
 | RFCs | [docs/rfc/](../docs/rfc/README.md) | `rfc` |
 | Design decisions below ADR level, council sessions | [design-notes/](design-notes/README.md) | `design-note` |
 | Glossary | [docs/glossary.md](../docs/glossary.md) | `glossary` |
-| Prompts | [prompts/](../prompts/README.md) and agent prompt templates | `prompt`, `agent` |
-| Conventions | [standards/](../standards/README.md) | `standard` |
+| Prompts | [vectora-kit/prompts/](../vectora-kit/prompts/README.md) and agent prompt templates | `prompt`, `agent` |
+| Conventions | [vectora-kit/standards/](../vectora-kit/standards/README.md) | `standard` |
 | Patterns | [patterns/](patterns/README.md) | `pattern` |
 | Anti-patterns | [anti-patterns/](anti-patterns/README.md) | `anti-pattern` |
 | Lessons learned | [lessons/](lessons/README.md) | `lesson` |
@@ -81,4 +81,4 @@ Each type has required sections (listed in `brain.config.json`); `npm run brain 
 
 ## Evolution
 
-The current index is lexical (BM25) and built per query — enough for thousands of entries with zero dependencies. The [roadmap](../docs/roadmap.md) describes the next steps: semantic search, an MCP server over the brain, organization-wide federation. Each requires an ADR.
+The current index is lexical (BM25) and built per query — enough for thousands of entries with zero dependencies. The [roadmap](../vectora-kit/docs/roadmap.md) describes the next steps: semantic search, an MCP server over the brain, organization-wide federation. Each requires an ADR.

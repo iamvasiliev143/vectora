@@ -69,7 +69,7 @@ Input: cannot trace orders through the queue. Output: context propagation throug
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `alert-actionability` — signals used by alerts
 - `mttd` — time to detect incidents
@@ -91,5 +91,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Instrumentation PRs.; Dashboard definitions.; Telemetry coverage report..
 Done when: Key flows are traceable end to end.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

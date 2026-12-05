@@ -72,7 +72,7 @@ Input: "add phone number to profile". Output: purpose question, masking in admin
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `compliance-control-coverage` — privacy controls with evidence
 - `secret-exposures` — personal data found in logs or telemetry
@@ -94,5 +94,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Personal data map and requirements.; Questions for counsel..
 Done when: Every personal data field has purpose, access, retention and deletion path.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

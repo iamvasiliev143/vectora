@@ -1,6 +1,6 @@
 # Security reports
 
-Security review and assessment summaries (`templates/security-report.md`). Never include secret values or exploit details beyond what a fix needs.
+Security review and assessment summaries (`vectora-kit/templates/security-report.md`). Never include secret values or exploit details beyond what a fix needs.
 
 Entry type: `security-report` (required sections are listed in [brain.config.json](../../brain.config.json)). Create with:
 

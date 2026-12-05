@@ -26,9 +26,9 @@ Restore service fast with clear roles and calm, factual communication.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "incident response"` for prior decisions, patterns and anti-patterns.
-- [Playbooks](../../../playbooks/README.md)
-- [Incident report template](../../../templates/incident-report.md)
-- [Production incident workflow](../../../workflows/production-incident.md)
+- [Playbooks](../../../vectora-kit/playbooks/README.md)
+- [Incident report template](../../../vectora-kit/templates/incident-report.md)
+- [Production incident workflow](../../../vectora-kit/workflows/production-incident.md)
 
 ## Steps
 

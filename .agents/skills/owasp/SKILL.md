@@ -26,8 +26,8 @@ Check applications systematically against OWASP's community standards.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "owasp"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
-- [Security report template](../../../templates/security-report.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
+- [Security report template](../../../vectora-kit/templates/security-report.md)
 
 ## Steps
 

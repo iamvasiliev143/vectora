@@ -75,7 +75,7 @@ Input: "draft notes offline". Output: local store with sync queue, last-writer-w
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — PRs accepted without blocking findings
 - `defect-escape-rate` — defects found after merge in owned changes
@@ -98,5 +98,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: PR with code, tests and device matrix results.; Handoff report..
 Done when: Offline, slow-network and permission-denied paths are tested.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

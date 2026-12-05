@@ -26,7 +26,7 @@ Decide access centrally, consistently and testably.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "authorization models"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
 
 ## Steps
 

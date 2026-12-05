@@ -1,5 +1,5 @@
 # Human owners of sensitive paths. A pull request touching any of them needs the owner's review
-# (AGENTS.md "How work is done"; integrations/github.md). Later rules override earlier ones.
+# (AGENTS.md "How work is done"; vectora-kit/integrations/github.md). Later rules override earlier ones.
 
 # Database schema and migrations
 /packages/db/                @iamvasiliev143
@@ -24,7 +24,9 @@ package.json                 @iamvasiliev143
 # AI Engineering OS: agents, policies, quality gates, MCP and agent runtime settings
 /.agents/                    @iamvasiliev143
 /policies/                   @iamvasiliev143
-/scripts/gates.mjs           @iamvasiliev143
+/vectora-kit/scripts/        @iamvasiliev143
+/vectora-kit/lock.json       @iamvasiliev143
+/vectora-kit.yml             @iamvasiliev143
 /.mcp.json                   @iamvasiliev143
 /.codex/                     @iamvasiliev143
 /.claude/settings.json       @iamvasiliev143

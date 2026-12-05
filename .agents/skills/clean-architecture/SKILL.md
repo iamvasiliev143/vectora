@@ -26,7 +26,7 @@ Make code depend inward on policy, not outward on details, so it stays changeabl
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "clean architecture"` for prior decisions, patterns and anti-patterns.
-- [Architecture standard](../../../standards/architecture.md)
+- [Architecture standard](../../../vectora-kit/standards/architecture.md)
 
 ## Steps
 

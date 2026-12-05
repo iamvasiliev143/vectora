@@ -26,7 +26,7 @@ Reduce the attack surface of infrastructure and keep it patched.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "infrastructure hardening"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
 
 ## Steps
 

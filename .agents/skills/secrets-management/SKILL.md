@@ -26,8 +26,8 @@ Keep secrets out of code, logs and humans' hands, and rotate them routinely.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "secrets management"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
-- [Leaked secrets playbook](../../../playbooks/leaked-secrets.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
+- [Leaked secrets playbook](../../../vectora-kit/playbooks/leaked-secrets.md)
 
 ## Steps
 

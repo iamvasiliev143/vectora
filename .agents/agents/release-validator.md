@@ -46,7 +46,7 @@ Give the Release Council an independent, evidence-based go/no-go assessment.
 
 ## Outputs
 
-- Validation report with checklist verdicts (`checklists/release-review.md`).
+- Validation report with checklist verdicts (`vectora-kit/checklists/release-review.md`).
 
 ## Tools
 
@@ -72,7 +72,7 @@ Input: v3.0.0 candidate. Output: 17/18 items verified; rollback of migration 004
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `change-failure-rate` — releases validated that later failed
 - `finding-precision` — blocking items confirmed
@@ -94,7 +94,7 @@ Mode: read-only — produce a report; do not change files.
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Validation report with checklist verdicts (checklists/release-review.md)..
+Produce: Validation report with checklist verdicts (vectora-kit/checklists/release-review.md)..
 Done when: Every checklist item has a verdict and evidence.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

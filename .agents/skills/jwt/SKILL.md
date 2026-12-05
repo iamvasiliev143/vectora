@@ -26,7 +26,7 @@ Issue and validate JWTs without the classic vulnerabilities.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "jwt"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
 
 ## Steps
 

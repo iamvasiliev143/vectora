@@ -19,17 +19,17 @@ This is a design-time skill. Checking a specific diff before merging is done by 
 
 ## Outputs
 
-- Threat model (`templates/threat-model.md`) with register and review items.
+- Threat model (`vectora-kit/templates/threat-model.md`) with register and review items.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "threat model"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — the "Invariants" and "Restrictions" sections.
 - [ADR register](../../../docs/adr/README.md) — decisions on authentication, access, tenant isolation, data storage, integrations and deployment.
-- The architecture document, if the project has one (for example `docs/architecture.md`) — components, data ownership, external systems.
+- The architecture document, if the project has one (for example `vectora-kit/docs/architecture.md`) — components, data ownership, external systems.
 - The current threat model, if the project has one (for example `docs/security/threat-model.md`); if not, create it from the template below.
 - [Glossary](../../../docs/glossary.md) — project terms.
-- Template: [../../../templates/threat-model.md](../../../templates/threat-model.md).
+- Template: [../../../vectora-kit/templates/threat-model.md](../../../vectora-kit/templates/threat-model.md).
 
 ## Steps
 

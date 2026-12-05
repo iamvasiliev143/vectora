@@ -26,7 +26,7 @@ Recover from major failures within agreed RPO and RTO, proven by drills.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "disaster recovery"` for prior decisions, patterns and anti-patterns.
-- [Disaster recovery playbook](../../../playbooks/disaster-recovery.md)
+- [Disaster recovery playbook](../../../vectora-kit/playbooks/disaster-recovery.md)
 
 ## Steps
 

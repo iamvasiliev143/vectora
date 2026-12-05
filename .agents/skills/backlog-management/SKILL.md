@@ -21,13 +21,13 @@ Keep a backlog of small, valuable, verifiable items that agents can pick up with
 
 ## Outputs
 
-- Epics and stories (`templates/epic.md`, `templates/user-story.md`) meeting Definition of Ready.
+- Epics and stories (`vectora-kit/templates/epic.md`, `vectora-kit/templates/user-story.md`) meeting Definition of Ready.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "backlog management"` for prior decisions, patterns and anti-patterns.
-- [Epic template](../../../templates/epic.md)
-- [User story template](../../../templates/user-story.md)
+- [Epic template](../../../vectora-kit/templates/epic.md)
+- [User story template](../../../vectora-kit/templates/user-story.md)
 
 ## Steps
 
@@ -63,6 +63,6 @@ Apply the Backlog management skill (.agents/skills/backlog-management/SKILL.md).
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Split the epic into INVEST stories with observable acceptance criteria and check each against Definition of Ready.
-Return: Epics and stories (templates/epic.md, templates/user-story.md) meeting Definition of Ready..
+Return: Epics and stories (vectora-kit/templates/epic.md, vectora-kit/templates/user-story.md) meeting Definition of Ready..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```

@@ -26,7 +26,7 @@ Define reliability from the user's view and steer work with error budgets.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "slo engineering"` for prior decisions, patterns and anti-patterns.
-- [Monitoring standard](../../../standards/monitoring.md)
+- [Monitoring standard](../../../vectora-kit/standards/monitoring.md)
 
 ## Steps
 

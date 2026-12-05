@@ -1,6 +1,6 @@
 # Approval matrix
 
-Who decides what. "Major" decisions go to a [council](../docs/organization/councils.md) for a recommendation; the human approver decides.
+Who decides what. "Major" decisions go to a [council](../vectora-kit/docs/organization/councils.md) for a recommendation; the human approver decides.
 
 ## Decision classes
 

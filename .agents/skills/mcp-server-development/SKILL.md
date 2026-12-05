@@ -26,8 +26,8 @@ Expose capabilities to agents through precise, safe MCP tools.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "mcp server development"` for prior decisions, patterns and anti-patterns.
-- [MCP review checklist](../../../checklists/mcp-review.md)
-- [MCP integration](../../../integrations/mcp.md)
+- [MCP review checklist](../../../vectora-kit/checklists/mcp-review.md)
+- [MCP integration](../../../vectora-kit/integrations/mcp.md)
 
 ## Steps
 

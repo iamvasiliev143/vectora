@@ -27,7 +27,7 @@ Align software structure with the business domain so that boundaries and rules a
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "domain-driven design"` for prior decisions, patterns and anti-patterns.
 - [Glossary](../../../docs/glossary.md)
-- [Architecture standard](../../../standards/architecture.md)
+- [Architecture standard](../../../vectora-kit/standards/architecture.md)
 
 ## Steps
 

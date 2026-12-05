@@ -26,8 +26,8 @@ Make an API usable from its documentation alone.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "api documentation"` for prior decisions, patterns and anti-patterns.
-- [Documentation standard](../../../standards/documentation.md)
-- [API design standard](../../../standards/api-design.md)
+- [Documentation standard](../../../vectora-kit/standards/documentation.md)
+- [API design standard](../../../vectora-kit/standards/api-design.md)
 
 ## Steps
 

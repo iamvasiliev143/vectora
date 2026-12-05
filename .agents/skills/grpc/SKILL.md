@@ -26,8 +26,8 @@ Build efficient, strongly typed service contracts that evolve safely.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "grpc"` for prior decisions, patterns and anti-patterns.
-- [API design standard](../../../standards/api-design.md)
-- [Versioning standard](../../../standards/versioning.md)
+- [API design standard](../../../vectora-kit/standards/api-design.md)
+- [Versioning standard](../../../vectora-kit/standards/versioning.md)
 
 ## Steps
 

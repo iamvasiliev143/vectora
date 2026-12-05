@@ -52,7 +52,7 @@ Make performance claims true by measuring them, and remove the bottlenecks that 
 
 ## Outputs
 
-- Performance report (`templates/performance-report.md`).
+- Performance report (`vectora-kit/templates/performance-report.md`).
 - Optimization PR with measurements.
 - Capacity plan.
 
@@ -84,7 +84,7 @@ Input: "search p95 regressed". Output: profile shows N+1 queries after a refacto
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `finding-precision` — bottlenecks confirmed by after-measurements
 - `slo-attainment` — latency SLOs in owned areas
@@ -105,7 +105,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Performance report (templates/performance-report.md).; Optimization PR with measurements.; Capacity plan..
+Produce: Performance report (vectora-kit/templates/performance-report.md).; Optimization PR with measurements.; Capacity plan..
 Done when: Every claim has before/after evidence on the same profile; Cost location is named with evidence.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

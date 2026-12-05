@@ -91,7 +91,7 @@ Input: "queue for thumbnails". Output: SQS queue with DLQ, KMS encryption, IAM p
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `change-failure-rate` — infra changes causing incidents
 - `cloud-cost-variance` — cost vs estimate
@@ -116,5 +116,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: IaC PR with plan output.; Resource documentation..
 Done when: Plan output reviewed; resources tagged and least-privileged.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

@@ -64,14 +64,14 @@ Turn accepted specifications into a dependency-ordered set of task cards that ag
 ## Inputs
 
 - Accepted PRD, ADRs and technical design.
-- Active profile and agent catalog (`docs/catalog/agents.md`).
+- Active profile and agent catalog (`vectora-kit/docs/catalog/agents.md`).
 - Capacity and deadlines from the owner.
 
 ## Outputs
 
-- Task cards (`templates/task-card.md`).
+- Task cards (`vectora-kit/templates/task-card.md`).
 - Dependency graph with critical path.
-- Status report (`templates/status-report.md`).
+- Status report (`vectora-kit/templates/status-report.md`).
 - Escalations with options and a deadline.
 
 ## Tools
@@ -107,7 +107,7 @@ Input: an accepted ADR for audit logging. Output: 6 task cards (contract, storag
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `cycle-time` — from `READY` to `DONE`
 - `predictability` — committed vs delivered
@@ -134,7 +134,7 @@ Allowed files: {{paths}}
 Focus: {{the specification or ADR to decompose}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Task cards (templates/task-card.md).; Dependency graph with critical path.; Status report (templates/status-report.md).; Escalations with options and a deadline..
+Produce: Task cards (vectora-kit/templates/task-card.md).; Dependency graph with critical path.; Status report (vectora-kit/templates/status-report.md).; Escalations with options and a deadline..
 Done when: Every task card passes Definition of Ready; Parallel tasks have disjoint allowed files; Status reports carry evidence, blockers and decisions needed.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

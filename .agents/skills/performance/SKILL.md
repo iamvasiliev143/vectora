@@ -20,7 +20,7 @@ Fixing the bottleneck found is done by the task assignee; this skill provides th
 
 ## Outputs
 
-- Performance report (`templates/performance-report.md`).
+- Performance report (`vectora-kit/templates/performance-report.md`).
 
 ## Read first
 
@@ -29,7 +29,7 @@ Fixing the bottleneck found is done by the task assignee; this skill provides th
 - A document with performance budgets or non-functional requirements, if the project has one (for example `docs/performance-budgets.md`); otherwise thresholds are a question for the owner.
 - [ADR register](../../../docs/adr/README.md) — the chosen storage, queues, caches and tools, including a load testing tool if one was chosen.
 - Client build budget configuration, if any (bundler budgets, `size-limit` and similar).
-- Report template: [../../../templates/performance-report.md](../../../templates/performance-report.md).
+- Report template: [../../../vectora-kit/templates/performance-report.md](../../../vectora-kit/templates/performance-report.md).
 
 Neighbouring skills — read their SKILL.md instead of repeating them: `test-strategy` (quality gates), `architecture-decisions` (changing the architecture after a measurement), `operations` (observability in production).
 
@@ -50,7 +50,7 @@ Neighbouring skills — read their SKILL.md instead of repeating them: `test-str
 6. **Load acceptance** (if required). Scenarios: sustained load, a sharp peak, a slow or failing external dependency, repeated requests and webhooks, concurrent changes to one resource, bulk export, storage failure and recovery. Load against a third-party test environment — only with its owner's permission; against production — never without the owner's decision, and never by an agent.
    **Rule:** if the project has not chosen a load testing tool, an ADR is needed. Until the ADR the tool is not added to dependencies; a one-off run names the tool in the report as "preliminary, requires an ADR".
    Done when every scenario has a result or the entry "not run" with a reason.
-7. **Report.** Write it per the [template](../../../templates/performance-report.md). The outcome is "conforms to the threshold of document X", "does not conform" or "threshold not approved".
+7. **Report.** Write it per the [template](../../../vectora-kit/templates/performance-report.md). The outcome is "conforms to the threshold of document X", "does not conform" or "threshold not approved".
    Done when the report is attached to the task and tied to the build version and the profile.
 
 ## Best practices

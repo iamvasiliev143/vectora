@@ -26,7 +26,7 @@ Choose and shape service boundaries that match team and domain structure without
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "microservices"` for prior decisions, patterns and anti-patterns.
-- [Architecture standard](../../../standards/architecture.md)
+- [Architecture standard](../../../vectora-kit/standards/architecture.md)
 
 ## Steps
 

@@ -26,8 +26,8 @@ Ground model answers in the right, permitted sources with citations.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "retrieval-augmented generation"` for prior decisions, patterns and anti-patterns.
-- [RAG review checklist](../../../checklists/rag-review.md)
-- [AI feature review checklist](../../../checklists/ai-feature-review.md)
+- [RAG review checklist](../../../vectora-kit/checklists/rag-review.md)
+- [AI feature review checklist](../../../vectora-kit/checklists/ai-feature-review.md)
 
 ## Steps
 

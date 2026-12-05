@@ -19,16 +19,16 @@ Agents have no access to production or production secrets. An agent works from e
 
 ## Outputs
 
-- Alerts, runbooks (`templates/runbook.md`), postmortems (`templates/postmortem.md`).
+- Alerts, runbooks (`vectora-kit/templates/runbook.md`), postmortems (`vectora-kit/templates/postmortem.md`).
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "operations runbook"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — the "Invariants" and "Restrictions" sections.
-- [docs/agents.md](../../../docs/agents.md#workflow) — the task workflow: fixes after an incident go the usual way.
+- [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#workflow) — the task workflow: fixes after an incident go the usual way.
 - [ADR register](../../../docs/adr/README.md) — decisions on observability, storage, backups and deployment.
 - Documents, if the project has them: SLOs and thresholds (for example `docs/operations/slo.md`), runbooks (for example `docs/runbooks/`), incident reviews (for example `docs/incidents/`), backup requirements with RPO and RTO. What is missing is created from the templates below or raised as a question for the owner.
-- Templates: [../../../templates/runbook.md](../../../templates/runbook.md), [../../../templates/postmortem.md](../../../templates/postmortem.md).
+- Templates: [../../../vectora-kit/templates/runbook.md](../../../vectora-kit/templates/runbook.md), [../../../vectora-kit/templates/postmortem.md](../../../vectora-kit/templates/postmortem.md).
 
 ## Steps
 
@@ -40,13 +40,13 @@ Agents have no access to production or production secrets. An agent works from e
    Done when dashboards and rules are in the repository and every rule links to a runbook.
 4. **Action on a signal.** The action is chosen from documented ones: version rollback, disabling a feature with a flag, load shedding, failover to a standby, pausing background processing. A new action with side effects — only by the owner's decision.
    Done when every action in a runbook links to the document where it is defined.
-5. **Runbook.** Fill in the [template](../../../templates/runbook.md): signal, check, actions, resumption, escalation. The runbook can be executed by the on-call engineer step by step without the change's author.
+5. **Runbook.** Fill in the [template](../../../vectora-kit/templates/runbook.md): signal, check, actions, resumption, escalation. The runbook can be executed by the on-call engineer step by step without the change's author.
    Done when every section of the template is filled in and every step is verifiable.
 6. **Backups and restore.** For every data store: what is backed up, how often, where the copy is stored, who has access, how it is restored. RPO and RTO values are given as a link to an approved document, never invented. Restore includes fencing the old writer, an isolated restore and reconciling data after the restore point with external systems, if any.
    Done when the restore runbook describes every step and missing RPO, RTO and procedures are recorded as questions to the owner.
 7. **Drills.** Restoring from a backup and the key runbooks are verified by drills in a non-production environment; the protocol records the actual RPO and RTO and the gaps found. Until a drill is done, the runbook's status is "draft".
    Done when the drill protocol is filled in, or the runbook is marked "draft" with a planned drill.
-8. **Incident review.** A review per the [template](../../../templates/postmortem.md): timeline, impact, root cause, what worked, actions with owners. Blameless. Fixes go through the usual task workflow from [docs/agents.md](../../../docs/agents.md#workflow).
+8. **Incident review.** A review per the [template](../../../vectora-kit/templates/postmortem.md): timeline, impact, root cause, what worked, actions with owners. Blameless. Fixes go through the usual task workflow from [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#workflow).
    Done when every action has an owner and a link to a task or an ADR.
 
 ## Best practices

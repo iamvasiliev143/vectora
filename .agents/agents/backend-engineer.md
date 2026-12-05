@@ -81,7 +81,7 @@ Input: "send a webhook when an invoice is paid". Output: outbox row written in t
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — PRs accepted without blocking findings
 - `defect-escape-rate` — defects found after merge in owned changes
@@ -105,5 +105,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: PR with server code, tests and migration if agreed.; Handoff report..
 Done when: Failure paths (timeouts, duplicates, partial failure) are tested; Transactions have clear boundaries.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

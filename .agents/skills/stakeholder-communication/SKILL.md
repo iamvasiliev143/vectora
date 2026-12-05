@@ -26,7 +26,7 @@ Give each audience what it needs to act, in the fewest words, with no surprises.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "stakeholder communication"` for prior decisions, patterns and anti-patterns.
-- [Status report template](../../../templates/status-report.md)
+- [Status report template](../../../vectora-kit/templates/status-report.md)
 
 ## Steps
 

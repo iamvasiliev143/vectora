@@ -26,7 +26,7 @@ Find the causes and missed defences behind a failure so it does not recur.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "root cause analysis"` for prior decisions, patterns and anti-patterns.
-- [Postmortem template](../../../templates/postmortem.md)
+- [Postmortem template](../../../vectora-kit/templates/postmortem.md)
 
 ## Steps
 

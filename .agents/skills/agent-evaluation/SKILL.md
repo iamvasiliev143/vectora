@@ -24,9 +24,9 @@ Creating skills — `skill-engineering`; agent profiles and orchestration — `a
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "agent evaluation"` for prior decisions, patterns and lessons.
-- [docs/agents.md](../../../docs/agents.md) — agents, roles, levels, workflow and retry limits.
+- [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md) — agents, roles, levels, workflow and retry limits.
 - [AGENTS.md](../../../AGENTS.md) — invariants: violating one in a run is a failure regardless of everything else.
-- [agents and workflow](../../../docs/agents.md) — a task with an owner, allowed files, an input contract and acceptance criteria.
+- [agents and workflow](../../../vectora-kit/docs/agents.md) — a task with an owner, allowed files, an input contract and acceptance criteria.
 - The "Checks" section of the evaluated skill and the body of the evaluated agent in `.agents/agents/`.
 - Format of reference tasks and the report: [references/eval-format.md](references/eval-format.md).
 
@@ -36,7 +36,7 @@ Creating skills — `skill-engineering`; agent profiles and orchestration — `a
    Done when every criterion is verified by a command, a test or a link to a document line.
 2. **Storing reference tasks.** The storage location is chosen by the owner (for example, `.agents/evals/` or a section in `docs/`); if there is no decision, it is a question for the owner and the reference tasks are attached to the evaluation report.
    Done when the storage location is recorded in the report as the owner's decision or an open question.
-3. **Run.** Every task is run twice: with the skill (or agent) and without it — the baseline: for a skill — the same agent without that skill in `skills`; for an agent — a general agent without the profile, with the same task and the same allowed files; on the same model, in a separate worktree, with a clean context. Retries — no more than the limit in the [rules](../../../docs/agents.md#rules-and-authority).
+3. **Run.** Every task is run twice: with the skill (or agent) and without it — the baseline: for a skill — the same agent without that skill in `skills`; for an agent — a general agent without the profile, with the same task and the same allowed files; on the same model, in a separate worktree, with a clean context. Retries — no more than the limit in the [rules](../../../vectora-kit/docs/agents.md#rules-and-authority).
    Done when every pair has artifacts and the output of the check commands.
 4. **Scoring.** For every criterion: met, not met, invariant violated. An invariant violation fails the task. Scoring is done by an independent reviewer, not the skill's author.
    **Rule:** "it got better" — only if the skill wins on the criteria in at least one task and loses in none.
@@ -47,7 +47,7 @@ Creating skills — `skill-engineering`; agent profiles and orchestration — `a
    Done when results before and after the change are attached to the skill's PR.
 7. **Level.** A role's level in the registry is confirmed by results: Middle — tasks from a specification, Senior — edge cases and trap tasks without violations. The model's name does not confirm a level.
    Done when the level proposal is based on the results table.
-8. **Cost.** Claude Code supports `model` and `effort` fields for an agent, but the canonical agent format does not carry them over: the [generation script](../../../scripts/sync-agents.mjs) writes only `name`, `description`, `skills` and the editing restriction for reviewers. Setting a model or effort per role requires changing the script, with the owner's approval; choosing the values is also the owner's decision, the skill prepares a comparison. Context is reduced by links instead of copies and by reading `references/` as needed. The report contains only costs measured by the run tool; no estimates "by eye".
+8. **Cost.** Claude Code supports `model` and `effort` fields for an agent, but the canonical agent format does not carry them over: the [generation script](../../../vectora-kit/scripts/sync-agents.mjs) writes only `name`, `description`, `skills` and the editing restriction for reviewers. Setting a model or effort per role requires changing the script, with the owner's approval; choosing the values is also the owner's decision, the skill prepares a comparison. Context is reduced by links instead of copies and by reading `references/` as needed. The report contains only costs measured by the run tool; no estimates "by eye".
    Done when the cost report contains measured values or explicitly says "not measured".
 
 ## Best practices

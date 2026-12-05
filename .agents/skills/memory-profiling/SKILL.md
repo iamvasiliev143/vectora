@@ -26,7 +26,7 @@ Find what holds memory and why, then bound it.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "memory profiling"` for prior decisions, patterns and anti-patterns.
-- [Memory leak playbook](../../../playbooks/memory-leak.md)
+- [Memory leak playbook](../../../vectora-kit/playbooks/memory-leak.md)
 
 ## Steps
 

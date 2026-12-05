@@ -22,14 +22,14 @@ Design an end-to-end solution that meets a business need across systems with the
 
 ## Outputs
 
-- Solution design (`templates/technical-proposal.md`) with C4 context/container diagrams.
+- Solution design (`vectora-kit/templates/technical-proposal.md`) with C4 context/container diagrams.
 - Build/buy/reuse analysis.
 - Integration contract list with owners.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "solution architecture"` for prior decisions, patterns and anti-patterns.
-- [Technical proposal template](../../../templates/technical-proposal.md)
+- [Technical proposal template](../../../vectora-kit/templates/technical-proposal.md)
 - [ADR rules](../../../docs/adr/README.md)
 
 ## Steps
@@ -66,6 +66,6 @@ Apply the Solution architecture skill (.agents/skills/solution-architecture/SKIL
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Map capabilities, decide build/buy/reuse for gaps, define integrations with failure modes, and allocate NFRs per component.
-Return: Solution design (templates/technical-proposal.md) with C4 context/container diagrams.; Build/buy/reuse analysis.; Integration contract list with owners..
+Return: Solution design (vectora-kit/templates/technical-proposal.md) with C4 context/container diagrams.; Build/buy/reuse analysis.; Integration contract list with owners..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```

@@ -79,7 +79,7 @@ Input: "invite teammates" dialog. Output: an accessible dialog with focus trap, 
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — PRs accepted without blocking findings
 - `accessibility-conformance` — screens passing automated and manual a11y checks
@@ -103,5 +103,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: PR with UI code, tests and screenshots of key states.; Handoff report including accessibility check results..
 Done when: Loading, empty, error and success states exist and are tested; Accessibility checks pass.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

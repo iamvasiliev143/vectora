@@ -32,8 +32,8 @@ Give every screen one source of visual values and one set of components, so cons
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "design system"` for prior decisions, patterns and anti-patterns.
 - [UI design](../ui-design/SKILL.md) — the rules components must satisfy, including the state contract.
-- [Accessibility standard](../../../standards/accessibility.md) — every component meets it in every state and theme.
-- [Versioning standard](../../../standards/versioning.md) — how the library is versioned and released.
+- [Accessibility standard](../../../vectora-kit/standards/accessibility.md) — every component meets it in every state and theme.
+- [Versioning standard](../../../vectora-kit/standards/versioning.md) — how the library is versioned and released.
 - The project's design system documents, if the project has them (for example `DESIGN.md`).
 
 ## Steps
@@ -50,7 +50,7 @@ Give every screen one source of visual values and one set of components, so cons
    Done when every variant and state renders in the catalogue and is covered by the project's existing visual and accessibility checks; a missing check type is recorded as a gap and a question for the owner (a new tool goes through an ADR).
 6. **Contribution.** A new shared component follows the project's contribution rule, if it has one; otherwise the rule is a question for the owner. A useful default to propose: real consumers in more than one place or an approved design, otherwise the component stays local. Proposals show the use cases, the API and why existing components do not fit; review checks API consistency, tokens only, states, accessibility and catalogue entry.
    Done when the proposal names its consumers, meets the contribution rule and passes the checks below.
-7. **Versioning and deprecation.** Changes to tokens or component APIs follow the [versioning standard](../../../standards/versioning.md); version bumps and changelog mechanics per `semantic-versioning`. A breaking change ships with migration notes and, where mechanical, a codemod. A deprecation has a dated announcement, migration notes and the notice period the owner approved (a question for the owner if none is set); deprecated items warn through a console, lint or build warning; removal happens only in a major release.
+7. **Versioning and deprecation.** Changes to tokens or component APIs follow the [versioning standard](../../../vectora-kit/standards/versioning.md); version bumps and changelog mechanics per `semantic-versioning`. A breaking change ships with migration notes and, where mechanical, a codemod. A deprecation has a dated announcement, migration notes and the notice period the owner approved (a question for the owner if none is set); deprecated items warn through a console, lint or build warning; removal happens only in a major release.
    Done when the changelog lists every breaking change with its migration path, and every deprecated token or prop has, in the plan or the change itself: a warning at use, migration notes written out (not only a link to the standard), a codemod or the reason there is none, a date, a notice period and removal in a named major release.
 8. **Adoption and drift.** Measure use of the system in consuming code: raw values where tokens exist, local copies of system components, overrides of component internals. Raise drift as tasks, not as silent fixes in unrelated changes.
    Done when the drift report lists findings with `file:line` and owners.

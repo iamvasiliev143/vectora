@@ -26,7 +26,7 @@ Use Google Cloud securely, reliably and cost-effectively through code.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "gcp"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
 
 ## Steps
 

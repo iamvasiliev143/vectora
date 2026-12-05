@@ -26,7 +26,7 @@ Keep AI features and agents safe when inputs are hostile.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "ai guardrails"` for prior decisions, patterns and anti-patterns.
-- [AI feature review checklist](../../../checklists/ai-feature-review.md)
+- [AI feature review checklist](../../../vectora-kit/checklists/ai-feature-review.md)
 - [Agent safety policy](../../../policies/agent-safety.md)
 
 ## Steps

@@ -26,7 +26,7 @@ Give an honest, scored view of repository health with the most valuable fixes.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "repository audit"` for prior decisions, patterns and anti-patterns.
-- [Repository audit rubric](../../../checklists/repository-audit.md)
+- [Repository audit rubric](../../../vectora-kit/checklists/repository-audit.md)
 
 ## Steps
 

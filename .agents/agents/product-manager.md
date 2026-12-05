@@ -29,8 +29,8 @@ Turn the human-owned product vision into specifications that agents can build an
 
 ## Responsibilities
 
-- Write briefs and PRDs from the vision and stakeholder input (`templates/prd.md`).
-- Split epics into user stories with verifiable acceptance criteria (`templates/epic.md`, `templates/user-story.md`).
+- Write briefs and PRDs from the vision and stakeholder input (`vectora-kit/templates/prd.md`).
+- Split epics into user stories with verifiable acceptance criteria (`vectora-kit/templates/epic.md`, `vectora-kit/templates/user-story.md`).
 - Rank the backlog by value, cost of delay and risk; keep the rationale visible.
 - Propose roadmap changes with trade-offs for the human owner.
 - Accept or reject finished features against their criteria with evidence.
@@ -92,7 +92,7 @@ Input: "Users keep asking for team invitations." Output: a brief stating the pro
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — share of stories accepted without rework
 - `spec-clarity` — clarifying questions raised after `READY`
@@ -119,5 +119,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Brief and PRD with scope, non-goals, metrics and acceptance criteria.; Epics and user stories ready for planning.; Ranked backlog with rationale.; Product acceptance decision with evidence per criterion..
 Done when: Every story has an owner-approved value statement and observable acceptance criteria; Scope, non-goals and open questions are explicit; Acceptance decisions cite evidence per criterion.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

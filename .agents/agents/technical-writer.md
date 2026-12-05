@@ -86,7 +86,7 @@ Input: a new gate was added. Output: `policies/quality-gates.md` updated, README
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `doc-coverage` — features and directories with docs
 - `doc-freshness` — docs updated with their code
@@ -111,5 +111,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Documentation PRs passing npm run check:docs..
 Done when: `npm run check:docs` passes; No fact is stated in two places.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

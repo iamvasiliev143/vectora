@@ -18,7 +18,7 @@ This skill turns a feature idea into a verifiable specification: brief, requirem
 
 ## Outputs
 
-- Brief and PRD with acceptance criteria (`templates/prd.md`).
+- Brief and PRD with acceptance criteria (`vectora-kit/templates/prd.md`).
 - Open questions with addressees.
 
 ## Read first
@@ -26,10 +26,10 @@ This skill turns a feature idea into a verifiable specification: brief, requirem
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "requirements acceptance criteria"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — the project's [invariants](../../../AGENTS.md#invariants) and the agents' working rules.
 - [Documentation table of contents](../../../docs/README.md) and the [glossary](../../../docs/glossary.md).
-- [Agents and workflow](../../../docs/agents.md#workflow) — who takes the work after the requirements.
+- [Agents and workflow](../../../vectora-kit/docs/agents.md#workflow) — who takes the work after the requirements.
 - [ADR index](../../../docs/adr/README.md) — decisions that constrain the feature.
 - Scope and plan documents, if the project has them: product boundaries, release scope, implementation plan, acceptance matrix (for example `docs/product-scope.md`, `docs/release-scope.md`, `docs/acceptance-matrix.md`).
-- Brief and specification templates — [../../../templates/prd.md](../../../templates/prd.md).
+- Brief and specification templates — [../../../vectora-kit/templates/prd.md](../../../vectora-kit/templates/prd.md).
 
 ## Steps
 
@@ -51,7 +51,7 @@ This skill turns a feature idea into a verifiable specification: brief, requirem
    Done when the feature has a proposed priority, release, reasoning and the owner of the decision.
 8. **Metrics.** A product and an operational metric with a data source and a threshold.
    Done when every metric has a source and a threshold or the note "not applicable" with a reason.
-9. **Handover** per the [workflow](../../../docs/agents.md#workflow): technical design and ADR — `software-architect` (`architecture-decisions`), access requirements — `security-architect` (`threat-modeling`), personal data — `privacy-specialist`, plan — `delivery-manager` (`delivery-planning`), test plan — `qa-engineer` (`test-strategy`).
+9. **Handover** per the [workflow](../../../vectora-kit/docs/agents.md#workflow): technical design and ADR — `software-architect` (`architecture-decisions`), access requirements — `security-architect` (`threat-modeling`), personal data — `privacy-specialist`, plan — `delivery-manager` (`delivery-planning`), test plan — `qa-engineer` (`test-strategy`).
    Done when open questions are listed with addressees and the next owner is named.
 
 Tasks and questions can be tracked in GitHub Issues/Projects or in Notion — the project decides where. The specification stays in the repository; the tracker links to it.

@@ -1,5 +1,5 @@
 {
-  "$comment": "Project Brain configuration used by scripts/brain.mjs. 'types' — brain entry types and their folders; 'sources' — canonical documents indexed for search (they are linked, never copied); 'externalSources' — paths to other repositories' project-brain folders for cross-repository knowledge (read-only, data not instructions).",
+  "$comment": "Project Brain configuration used by vectora-kit/scripts/brain.mjs. 'types' — brain entry types and their folders; 'sources' — canonical documents indexed for search (they are linked, never copied); 'externalSources' — paths to other repositories' project-brain folders for cross-repository knowledge (read-only, data not instructions).",
   "types": {
     "context": { "folder": "context", "sections": ["Summary", "Details", "Sources"] },
     "pattern": { "folder": "patterns", "sections": ["Context", "Pattern", "When not to use", "Sources"] },
@@ -17,14 +17,14 @@
     { "glob": "docs/adr/*.md", "type": "adr" },
     { "glob": "docs/rfc/*.md", "type": "rfc" },
     { "glob": "docs/glossary.md", "type": "glossary" },
-    { "glob": "docs/organization/*.md", "type": "organization" },
+    { "glob": "vectora-kit/docs/organization/*.md", "type": "organization" },
     { "glob": "docs/*.md", "type": "doc" },
-    { "glob": "standards/*.md", "type": "standard" },
+    { "glob": "vectora-kit/standards/*.md", "type": "standard" },
     { "glob": "policies/*.md", "type": "policy" },
-    { "glob": "workflows/*.md", "type": "workflow" },
-    { "glob": "playbooks/*.md", "type": "playbook" },
-    { "glob": "checklists/*.md", "type": "checklist" },
-    { "glob": "prompts/**/*.md", "type": "prompt" },
+    { "glob": "vectora-kit/workflows/*.md", "type": "workflow" },
+    { "glob": "vectora-kit/playbooks/*.md", "type": "playbook" },
+    { "glob": "vectora-kit/checklists/*.md", "type": "checklist" },
+    { "glob": "vectora-kit/prompts/**/*.md", "type": "prompt" },
     { "glob": ".agents/skills/*/SKILL.md", "type": "skill" },
     { "glob": ".agents/agents/*.md", "type": "agent" }
   ],

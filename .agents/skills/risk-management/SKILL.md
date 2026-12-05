@@ -21,12 +21,12 @@ See risks early, own them explicitly and act before they become issues.
 
 ## Outputs
 
-- RAID log (`templates/raid-log.md`) with owners and review dates.
+- RAID log (`vectora-kit/templates/raid-log.md`) with owners and review dates.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "risk management"` for prior decisions, patterns and anti-patterns.
-- [RAID log template](../../../templates/raid-log.md)
+- [RAID log template](../../../vectora-kit/templates/raid-log.md)
 
 ## Steps
 
@@ -60,6 +60,6 @@ Apply the Risk management skill (.agents/skills/risk-management/SKILL.md).
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Build a RAID log for the plan with scored risks, mitigations, contingencies, triggers, owners and review dates.
-Return: RAID log (templates/raid-log.md) with owners and review dates..
+Return: RAID log (vectora-kit/templates/raid-log.md) with owners and review dates..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```
