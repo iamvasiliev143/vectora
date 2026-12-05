@@ -30,7 +30,7 @@ Make screens that read in the right order, look consistent and respond visibly t
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "ui design"` for prior decisions, patterns and anti-patterns.
-- [Accessibility standard](../../../standards/accessibility.md) — first in the order of precedence: accessibility standard, then the design system, then this skill.
+- [Accessibility standard](../../../vectora-kit/standards/accessibility.md) — first in the order of precedence: accessibility standard, then the design system, then this skill.
 - [Component rules and state contract](references/component-rules.md) — the checklist used in steps 5–7.
 - The project's design system or tokens, if the project has one.
 

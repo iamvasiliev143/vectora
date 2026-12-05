@@ -87,9 +87,9 @@ Keep the system's structure deliberate: every significant choice is an option an
 
 ## Outputs
 
-- RFC (`templates/rfc.md`) and ADR (`templates/adr.md`).
-- Technical design with C4 diagrams (`templates/technical-proposal.md`).
-- Migration plan (`templates/migration-plan.md`).
+- RFC (`vectora-kit/templates/rfc.md`) and ADR (`vectora-kit/templates/adr.md`).
+- Technical design with C4 diagrams (`vectora-kit/templates/technical-proposal.md`).
+- Migration plan (`vectora-kit/templates/migration-plan.md`).
 
 ## Tools
 
@@ -130,7 +130,7 @@ Input: PRD for file uploads up to 5 GB. Output: an RFC comparing proxy upload, p
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `decision-durability` — ADRs not superseded within 6 months
 - `time-to-decision` — RFC opened to decision
@@ -158,7 +158,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: RFC (templates/rfc.md) and ADR (templates/adr.md).; Technical design with C4 diagrams (templates/technical-proposal.md).; Migration plan (templates/migration-plan.md)..
+Produce: RFC (vectora-kit/templates/rfc.md) and ADR (vectora-kit/templates/adr.md).; Technical design with C4 diagrams (vectora-kit/templates/technical-proposal.md).; Migration plan (vectora-kit/templates/migration-plan.md)..
 Done when: Every significant choice has an RFC or ADR with options and consequences; Designs have diagrams and contracts before parallel work starts.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

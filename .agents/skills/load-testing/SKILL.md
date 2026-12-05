@@ -26,8 +26,8 @@ Find limits and verify budgets under realistic load.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "load testing"` for prior decisions, patterns and anti-patterns.
-- [Performance standard](../../../standards/performance.md)
-- [Performance report template](../../../templates/performance-report.md)
+- [Performance standard](../../../vectora-kit/standards/performance.md)
+- [Performance report template](../../../vectora-kit/templates/performance-report.md)
 
 ## Steps
 

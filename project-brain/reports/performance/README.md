@@ -1,6 +1,6 @@
 # Performance reports
 
-Performance measurement summaries with links to full reports (`templates/performance-report.md`). Only measured results with profile and environment.
+Performance measurement summaries with links to full reports (`vectora-kit/templates/performance-report.md`). Only measured results with profile and environment.
 
 Entry type: `performance-report` (required sections are listed in [brain.config.json](../../brain.config.json)). Create with:
 

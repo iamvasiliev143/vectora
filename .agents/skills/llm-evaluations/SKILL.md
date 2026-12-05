@@ -26,8 +26,8 @@ Make AI quality measurable so changes are decided by evidence.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "llm evaluations"` for prior decisions, patterns and anti-patterns.
-- [AI feature review checklist](../../../checklists/ai-feature-review.md)
-- [Evals directory](../../../evals/README.md)
+- [AI feature review checklist](../../../vectora-kit/checklists/ai-feature-review.md)
+- [Evals directory](../../../vectora-kit/evals/README.md)
 
 ## Steps
 

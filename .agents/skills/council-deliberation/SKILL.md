@@ -25,15 +25,15 @@ Make major decisions from several independent expert views, with structured disa
 
 - Council brief.
 - One position file per member.
-- Tally and consensus record (`templates/council-record.md`).
+- Tally and consensus record (`vectora-kit/templates/council-record.md`).
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "council consensus"` for prior decisions, patterns and anti-patterns.
-- [Councils: charters, quorum, vetoes](../../../docs/organization/councils.md)
-- [Debate and consensus protocol](../../../docs/organization/debate-and-consensus.md)
-- [Council record template](../../../templates/council-record.md)
-- [Council prompts](../../../prompts/council/README.md)
+- [Councils: charters, quorum, vetoes](../../../vectora-kit/docs/organization/councils.md)
+- [Debate and consensus protocol](../../../vectora-kit/docs/organization/debate-and-consensus.md)
+- [Council record template](../../../vectora-kit/templates/council-record.md)
+- [Council prompts](../../../vectora-kit/prompts/council/README.md)
 
 ## Steps
 
@@ -75,6 +75,6 @@ Apply the Council deliberation skill (.agents/skills/council-deliberation/SKILL.
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Frame the decision as a neutral brief, run the three rounds with the council members, tally the positions and write the consensus record with dissent.
-Return: Council brief.; One position file per member.; Tally and consensus record (templates/council-record.md)..
+Return: Council brief.; One position file per member.; Tally and consensus record (vectora-kit/templates/council-record.md)..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```

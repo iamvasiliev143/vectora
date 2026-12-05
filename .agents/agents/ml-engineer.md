@@ -76,7 +76,7 @@ Input: "churn model degrades". Output: drift report showing a feature distributi
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — PRs accepted without blocking findings
 - `eval-coverage` — models with offline and online evaluation
@@ -99,5 +99,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: PR with pipeline code and experiment report.; Model card.; Handoff report..
 Done when: Experiments are reproducible from the repository; Models have cards and monitoring.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

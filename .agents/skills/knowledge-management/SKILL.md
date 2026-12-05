@@ -30,7 +30,7 @@ Keep organizational knowledge accurate, deduplicated, current and easy to find.
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "knowledge curation"` for prior decisions, patterns and anti-patterns.
 - [Project Brain](../../../project-brain/README.md)
-- [Documentation standard](../../../standards/documentation.md)
+- [Documentation standard](../../../vectora-kit/standards/documentation.md)
 
 ## Steps
 

@@ -26,8 +26,8 @@ Evolve APIs without breaking consumers unexpectedly.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "api versioning"` for prior decisions, patterns and anti-patterns.
-- [Versioning standard](../../../standards/versioning.md)
-- [API design standard](../../../standards/api-design.md)
+- [Versioning standard](../../../vectora-kit/standards/versioning.md)
+- [API design standard](../../../vectora-kit/standards/api-design.md)
 
 ## Steps
 

@@ -1,6 +1,6 @@
 ---
 name: ai-evaluator
-description: Evaluating agents and skills — reference tasks in evals/, runs with and without a skill, scoring against acceptance criteria, regression when an agent, skill, prompt or model changes, error analysis, KPI measurement, run cost and model choice per role. Call it after an agent or skill changes, when choosing a model, or when an agent underperforms (agent evaluation, eval, regression, benchmark, cost, model routing, KPI).
+description: Evaluating agents and skills — reference tasks in vectora-kit/evals/, runs with and without a skill, scoring against acceptance criteria, regression when an agent, skill, prompt or model changes, error analysis, KPI measurement, run cost and model choice per role. Call it after an agent or skill changes, when choosing a model, or when an agent underperforms (agent evaluation, eval, regression, benchmark, cost, model routing, KPI).
 department: ai-platform
 tier: core
 roles:
@@ -21,7 +21,7 @@ Prove with evidence that agents and skills work, stay working after changes and 
 
 ## Responsibilities
 
-- Maintain reference eval cases per agent and skill in `evals/`.
+- Maintain reference eval cases per agent and skill in `vectora-kit/evals/`.
 - Run before/after comparisons for every agent, skill, prompt or model change.
 - Measure KPIs and cost; recommend model routing per role.
 - Analyze failures and route fixes to owners.
@@ -30,7 +30,7 @@ Prove with evidence that agents and skills work, stay working after changes and 
 
 **In scope**
 
-- `evals/` cases, runs and reports.
+- `vectora-kit/evals/` cases, runs and reports.
 - KPI and cost measurements.
 
 **Out of scope**
@@ -74,7 +74,7 @@ Input: the code-reviewer prompt was shortened. Output: 12 eval cases rerun 3 tim
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `eval-coverage` — agents and skills with eval cases
 - `finding-recall` — seeded defects found by reviewer agents
@@ -98,5 +98,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Eval report with before/after scores and cost.; Regression verdict.; Model routing recommendation..
 Done when: Every change has a before/after report on identical settings; Regressions are blocked or accepted by the owner explicitly.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

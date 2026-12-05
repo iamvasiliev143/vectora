@@ -94,7 +94,7 @@ Input: "deploy the API with zero downtime". Output: pipeline building one image 
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `lead-time-for-changes` — commit to deployable artifact
 - `deployment-success-rate` — deployments without rollback
@@ -122,5 +122,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Pipeline and IaC changes with plan output.; Release record artifacts section.; Rollback plan..
 Done when: Builds are reproducible from a commit; Every deployment has a tested rollback.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

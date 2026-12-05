@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of quality gates. kind=command runs '<package manager> run <script>' (npm-style args allowed: 'brain -- check'; the package manager is detected, scripts/lib/package-manager.mjs); kind=manual is an evidence gate listed for the handoff or release record. command=null means not configured: reported as NOT CONFIGURED, fails only with --strict. Explained in policies/quality-gates.md. frameworkOnly gates run only in the framework source repository. vectora-kit.yml quality.strict: true makes --strict the default.",
+  "$comment": "Single source of quality gates. kind=command runs '<package manager> run <script>' (npm-style args allowed: 'brain -- check'; the package manager is detected, vectora-kit/scripts/lib/package-manager.mjs); kind=manual is an evidence gate listed for the handoff or release record. command=null means not configured: reported as NOT CONFIGURED, fails only with --strict. Explained in policies/quality-gates.md. frameworkOnly gates run only in the framework source repository. vectora-kit.yml quality.strict: true makes --strict the default.",
   "gates": [
     {
       "id": "docs-links",
@@ -143,7 +143,7 @@
       "category": "review",
       "stage": "pre-merge",
       "kind": "manual",
-      "evidence": "code-reviewer report with verdict Ready to merge (templates/code-review-report.md)",
+      "evidence": "code-reviewer report with verdict Ready to merge (vectora-kit/templates/code-review-report.md)",
       "required": true
     },
     {
@@ -152,7 +152,7 @@
       "category": "security",
       "stage": "pre-merge",
       "kind": "manual",
-      "evidence": "security-reviewer PASS when access, secrets, trust boundaries or invariants change (templates/security-report.md)",
+      "evidence": "security-reviewer PASS when access, secrets, trust boundaries or invariants change (vectora-kit/templates/security-report.md)",
       "required": true
     },
     {
@@ -161,7 +161,7 @@
       "category": "performance",
       "stage": "pre-release",
       "kind": "manual",
-      "evidence": "performance report within approved budgets for hot-path changes (templates/performance-report.md)",
+      "evidence": "performance report within approved budgets for hot-path changes (vectora-kit/templates/performance-report.md)",
       "required": false
     },
     {
@@ -170,7 +170,7 @@
       "category": "observability",
       "stage": "pre-release",
       "kind": "manual",
-      "evidence": "logs, metrics, traces and alerts for new behaviour per standards/observability.md",
+      "evidence": "logs, metrics, traces and alerts for new behaviour per vectora-kit/standards/observability.md",
       "required": true
     },
     {
@@ -179,7 +179,7 @@
       "category": "readiness",
       "stage": "pre-release",
       "kind": "manual",
-      "evidence": "checklists/production-readiness.md for new services or major features",
+      "evidence": "vectora-kit/checklists/production-readiness.md for new services or major features",
       "required": false
     },
     {
@@ -188,7 +188,7 @@
       "category": "release",
       "stage": "pre-release",
       "kind": "manual",
-      "evidence": "checklists/release-review.md completed by release-validator",
+      "evidence": "vectora-kit/checklists/release-review.md completed by release-validator",
       "required": true
     }
   ]

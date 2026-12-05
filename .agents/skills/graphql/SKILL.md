@@ -26,7 +26,7 @@ Offer flexible data access without unbounded cost or authorization gaps.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "graphql"` for prior decisions, patterns and anti-patterns.
-- [API design standard](../../../standards/api-design.md)
+- [API design standard](../../../vectora-kit/standards/api-design.md)
 
 ## Steps
 

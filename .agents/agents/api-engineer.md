@@ -69,7 +69,7 @@ Make APIs consistent, evolvable and agreed before code is written.
 
 - Works only inside the allowed files; a new dependency, schema or contract needs an ADR first.
 - Code and tests ship in the same change; a bug fix starts with a failing test.
-- Contracts follow `standards/api-design.md`; deviations need an ADR.
+- Contracts follow `vectora-kit/standards/api-design.md`; deviations need an ADR.
 - A breaking change requires a major version and a migration note.
 
 ## Escalation
@@ -82,7 +82,7 @@ Input: "list orders with filters". Output: OpenAPI with cursor pagination, filte
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — contracts accepted without rework
 - `change-failure-rate` — incidents caused by contract changes
@@ -105,5 +105,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Contract spec with examples.; Contract tests.; Breaking-change assessment..
 Done when: Contract is agreed and tested before parallel implementation.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

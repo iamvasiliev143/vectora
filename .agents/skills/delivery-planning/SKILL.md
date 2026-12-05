@@ -24,18 +24,18 @@ This skill turns an accepted specification or ADR into a graph of tasks that age
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "planning dependencies"` for prior decisions, patterns and lessons.
-- [Agents and workflow](../../../docs/agents.md): [agents table](../../../docs/catalog/agents.md), [agent task](../../../docs/agents.md#agent-task), [task states](../../../docs/agents.md#task-states), [rules and authority](../../../docs/agents.md#rules-and-authority).
+- [Agents and workflow](../../../vectora-kit/docs/agents.md): [agents table](../../../vectora-kit/docs/catalog/agents.md), [agent task](../../../vectora-kit/docs/agents.md#agent-task), [task states](../../../vectora-kit/docs/agents.md#task-states), [rules and authority](../../../vectora-kit/docs/agents.md#rules-and-authority).
 - [AGENTS.md](../../../AGENTS.md) — [invariants](../../../AGENTS.md#invariants) and working rules.
-- [engineering standards](../../../standards/README.md) — rules for code, documentation and [agents and workflow](../../../docs/agents.md).
+- [engineering standards](../../../vectora-kit/standards/README.md) — rules for code, documentation and [agents and workflow](../../../vectora-kit/docs/agents.md).
 - Implementation plan, acceptance matrix and release procedure, if the project has them (for example `docs/implementation-plan.md`, `docs/acceptance-matrix.md`).
-- Templates for the card, graph, status report and release — [../../../templates/task-card.md](../../../templates/task-card.md).
+- Templates for the card, graph, status report and release — [../../../templates/task-card.md](../../../vectora-kit/templates/task-card.md).
 
 ## Steps
 
 1. **Input.** Take an accepted specification, ADR or defect. If there is no input or it contradicts the documents, the task stays in analysis and the owner gets a question.
    Done when the work has a link to an accepted input and its owner.
 2. **Vertical breakdown.** Cut the work into tasks with a verifiable result from the interface to the test: "sign-up by email with confirmation", not "users table". The first task is an end-to-end thin thread; the others build on it.
-   **Rule:** one task — one owner agent from the [agents table](../../../docs/catalog/agents.md) and one file zone. A task that needs two agents is split.
+   **Rule:** one task — one owner agent from the [agents table](../../../vectora-kit/docs/catalog/agents.md) and one file zone. A task that needs two agents is split.
    Done when every task can be handed off and verified separately.
 3. **Task card (Definition of Ready).** Owner, allowed files, input (specification, ADR, contract version), "Done when" criteria, required checks and independent reviewers. Changes affecting [invariants](../../../AGENTS.md#invariants), authorization, secrets, personal data and external integrations always get an independent reviewer (`code-reviewer`, `security-reviewer`, for personal data — `privacy-specialist`).
    Done when the card is filled in per the template and the task moves to ready.
@@ -43,7 +43,7 @@ This skill turns an accepted specification or ADR into a graph of tasks that age
 4. **Dependency graph.** Blocking and unblocked tasks, including external ones: access, an agreement, a customer decision. An external dependency has an addressee and a deadline, not just a "waiting" mark.
    **Rule:** two tasks do not change the same files at the same time; the contract between parts of the system is agreed before parallel work.
    Done when the graph has no cycles, the critical path is named and external dependencies are marked.
-5. **Execution.** Track the [task states](../../../docs/agents.md#task-states). Blocking — with a reason and an addressee; a change request returns the task to the assignee; completion — only with evidence of checks.
+5. **Execution.** Track the [task states](../../../vectora-kit/docs/agents.md#task-states). Blocking — with a reason and an addressee; a change request returns the task to the assignee; completion — only with evidence of checks.
    Done when every task in progress has a state, an owner and the date of the last change.
 6. **Status report.** Done with evidence, in progress, blockers with addressees, release risks, decisions needed from humans.
    Done when every field of the status report template is filled in and every blocker has an addressee.

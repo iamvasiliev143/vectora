@@ -29,7 +29,7 @@ Catch unintended changes in how the UI looks — the defects unit, E2E and acces
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "visual regression"` for prior decisions, patterns and anti-patterns.
-- [Testing standard](../../../standards/testing.md)
+- [Testing standard](../../../vectora-kit/standards/testing.md)
 - [Design system](../design-system/SKILL.md) — the catalogue whose states are the first snapshot targets.
 - [UI design](../ui-design/SKILL.md) — the state contract the snapshots cover.
 
@@ -45,7 +45,7 @@ Catch unintended changes in how the UI looks — the defects unit, E2E and acces
    Done when the thresholds and masks are written down with a reason for each.
 5. **Review baselines.** A baseline changes only in the PR that intends the visual change, and a human approves the diff images; mass-updating baselines to make CI green is forbidden; the only bulk update is the environment change from step 3. Unreviewed diffs block the merge like any failing check.
    Done when every baseline change in the PR is linked to an intended change and approved.
-6. **Triage.** For each failing snapshot: intended (update baseline in this PR), regression (fix code, add a note to the task), or flaky (find the source of non-determinism from step 2 and fix it; quarantine follows the [testing standard](../../../standards/testing.md): temporary, with a ticket and an owner).
+6. **Triage.** For each failing snapshot: intended (update baseline in this PR), regression (fix code, add a note to the task), or flaky (find the source of non-determinism from step 2 and fix it; quarantine follows the [testing standard](../../../vectora-kit/standards/testing.md): temporary, with a ticket and an owner).
    Done when every failure has a category and, for flaky ones, a cause and an owner.
 
 ## Best practices

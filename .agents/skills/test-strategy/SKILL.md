@@ -19,13 +19,13 @@ Specific test tools are chosen by the project and recorded in an ADR or the stac
 
 ## Outputs
 
-- Test plan (`templates/test-plan.md`), tests, test report.
+- Test plan (`vectora-kit/templates/test-plan.md`), tests, test report.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "test strategy"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — [invariants](../../../AGENTS.md#invariants): every affected invariant must have a test.
-- [engineering standards](../../../standards/README.md) — check commands and code rules.
+- [engineering standards](../../../vectora-kit/standards/README.md) — check commands and code rules.
 - [ADR index](../../../docs/adr/README.md) — decisions on test tools and mandatory tests.
 - Test plan, acceptance matrix and stack description, if the project has them (for example `docs/test-plan.md`, `docs/acceptance-matrix.md`, `docs/tech-stack.md`).
 - Scenario catalog and report template — [references/test-catalog.md](references/test-catalog.md).

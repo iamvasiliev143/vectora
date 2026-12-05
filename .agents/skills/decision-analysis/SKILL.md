@@ -23,14 +23,14 @@ Compare alternatives fairly and transparently so the decision owner sees trade-o
 
 ## Outputs
 
-- Decision record (`templates/decision-record.md`).
+- Decision record (`vectora-kit/templates/decision-record.md`).
 - Scored matrix with weights.
 - Recommendation, confidence score and reversal conditions.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "decision analysis"` for prior decisions, patterns and anti-patterns.
-- [Decision record template](../../../templates/decision-record.md)
+- [Decision record template](../../../vectora-kit/templates/decision-record.md)
 - [ADR rules](../../../docs/adr/README.md)
 
 ## Steps
@@ -71,6 +71,6 @@ Apply the Decision analysis skill (.agents/skills/decision-analysis/SKILL.md).
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Produce a decision record: drivers with weights, 3–5 options including "keep current", the full matrix, weighted scores with sensitivity, a recommendation with confidence and reversal conditions.
-Return: Decision record (templates/decision-record.md).; Scored matrix with weights.; Recommendation, confidence score and reversal conditions..
+Return: Decision record (vectora-kit/templates/decision-record.md).; Scored matrix with weights.; Recommendation, confidence score and reversal conditions..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```

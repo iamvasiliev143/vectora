@@ -77,7 +77,7 @@ Turn ready task cards into small, tested, reviewable changes that meet every acc
 ## Outputs
 
 - A PR with code and tests.
-- Handoff report with gate evidence (`templates/handoff-report.md`).
+- Handoff report with gate evidence (`vectora-kit/templates/handoff-report.md`).
 
 ## Tools
 
@@ -111,7 +111,7 @@ Input: task "rate-limit password reset to 5/hour per account". Output: a failing
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — PRs accepted without blocking findings
 - `defect-escape-rate` — defects found after merge in owned changes
@@ -139,7 +139,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: A PR with code and tests.; Handoff report with gate evidence (templates/handoff-report.md)..
+Produce: A PR with code and tests.; Handoff report with gate evidence (vectora-kit/templates/handoff-report.md)..
 Done when: Every acceptance criterion maps to a passing test or described check; Quality gates pass and evidence is in the handoff report; Diff contains only what the task requires.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

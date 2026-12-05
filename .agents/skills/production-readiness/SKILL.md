@@ -26,7 +26,7 @@ Ensure what reaches production can be operated, observed and recovered.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "production readiness"` for prior decisions, patterns and anti-patterns.
-- [Production readiness checklist](../../../checklists/production-readiness.md)
+- [Production readiness checklist](../../../vectora-kit/checklists/production-readiness.md)
 
 ## Steps
 

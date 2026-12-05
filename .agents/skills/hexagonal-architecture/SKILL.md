@@ -26,8 +26,8 @@ Keep business logic independent of delivery mechanisms and infrastructure.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "hexagonal architecture"` for prior decisions, patterns and anti-patterns.
-- [Architecture standard](../../../standards/architecture.md)
-- [Folder structure standard](../../../standards/folder-structure.md)
+- [Architecture standard](../../../vectora-kit/standards/architecture.md)
+- [Folder structure standard](../../../vectora-kit/standards/folder-structure.md)
 
 ## Steps
 

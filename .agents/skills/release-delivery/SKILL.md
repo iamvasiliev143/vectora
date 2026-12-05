@@ -17,26 +17,26 @@ This skill covers the technical side of a release: from a single commit to artif
 
 ## Outputs
 
-- Release record (`templates/release-record.md`), artifacts, rollback order.
+- Release record (`vectora-kit/templates/release-record.md`), artifacts, rollback order.
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "release delivery"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — the "Invariants" and "Restrictions" sections.
-- [engineering standards](../../../standards/README.md) — branches, review, merge requirements.
-- [docs/agents.md](../../../docs/agents.md#rules-and-authority) — what agents are forbidden to do (publishing, production, secrets).
+- [engineering standards](../../../vectora-kit/standards/README.md) — branches, review, merge requirements.
+- [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#rules-and-authority) — what agents are forbidden to do (publishing, production, secrets).
 - [ADR register](../../../docs/adr/README.md) — decisions on build, storage and migrations, deployment, CI, contract versioning.
 - [package.json](../../../package.json) — build and check scripts; `npm run check` — the full project check.
 - A deployment and environments document, if the project has one (for example `docs/deployment.md`).
 - [Glossary](../../../docs/glossary.md) — the terms "release", "version rollback" and others, if defined.
-- Template: [../../../templates/release-record.md](../../../templates/release-record.md).
+- Template: [../../../templates/release-record.md](../../../vectora-kit/templates/release-record.md).
 
 ## Steps
 
 1. **Build from a single commit.** Dependencies are installed from the lockfile, `npm run check` passes, all release artifacts (images, packages, static files) are built from one commit.
    Done when the release has one commit SHA, the output of `npm run check` is attached, and every artifact has its version and digest or hash recorded.
 2. **Migrations.** Every migration is compatible with both the old and the new application versions (expand the schema → deploy the code → contract the schema in a separate release); privileged migrations run under a separate role if the project requires it. An incompatible migration after deployment is fixed forward by an approved fix or a restore procedure.
-   Done when every migration in the [checklist](../../../templates/release-record.md) is recorded as "compatible with the previous version: yes" with a test, or "no" with an approved plan.
+   Done when every migration in the [checklist](../../../vectora-kit/templates/release-record.md) is recorded as "compatible with the previous version: yes" with a test, or "no" with an approved plan.
 3. **Configuration reference.** Every new or changed parameter is described: purpose, default value, whether it is required, allowed values, whether it is a secret and how it is rotated. A process does not start with incomplete configuration (validation at startup). Example values — only in `.env.example`, with no real secrets.
    Done when every parameter of the configuration schema is in the reference, and vice versa.
 4. **Contracts.** Public APIs, events and file formats are described in a machine-readable form (if the project does this), the changelog is updated. An incompatible change — only as a new contract version or per an approved consumer migration plan.
@@ -44,7 +44,7 @@ This skill covers the technical side of a release: from a single commit to artif
 5. **Infrastructure as code.** Infrastructure changes go through the tool chosen in an ADR; the change plan is attached. Manual environment changes are not allowed without a record.
    Done when the plan is attached to the change and lists the replaced and deleted resources, or "none" is recorded.
 6. **Release notes.** Changes, migrations, configuration and contract changes, known limitations, installation order (for example: migrations, then services, then clients), post-installation checks.
-   Done when every "Release notes" section in the [checklist](../../../templates/release-record.md) is filled in.
+   Done when every "Release notes" section in the [checklist](../../../vectora-kit/templates/release-record.md) is filled in.
 7. **Version rollback.** Returning to the previous compatible version of the application or configuration; what a rollback does not undo (accepted data, sent notifications, external side effects). The rollback runbook can be executed by the on-call engineer step by step without the change's author.
    Done when the "Version rollback" section of the release notes contains the steps for this release and the condition under which a rollback is not allowed (for example, an incompatible migration).
 8. **Supply chain.** Check what the project defines: pinning of dependency and CI action versions, SBOM, artifact signing, secret and vulnerability scanning. What is not in an ADR is recorded in the report as a risk and an open decision; tools are not introduced without an ADR.

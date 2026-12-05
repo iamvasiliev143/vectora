@@ -26,7 +26,7 @@ Structure frontends for performance, maintainability and safety.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "web frontend architecture"` for prior decisions, patterns and anti-patterns.
-- [Performance standard](../../../standards/performance.md)
+- [Performance standard](../../../vectora-kit/standards/performance.md)
 
 ## Steps
 

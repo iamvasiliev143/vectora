@@ -21,13 +21,13 @@ Move from old to new in reversible steps with verification at each one.
 
 ## Outputs
 
-- Migration plan (`templates/migration-plan.md`).
+- Migration plan (`vectora-kit/templates/migration-plan.md`).
 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "migration planning"` for prior decisions, patterns and anti-patterns.
-- [Migration plan template](../../../templates/migration-plan.md)
-- [Migration review checklist](../../../checklists/migration-review.md)
+- [Migration plan template](../../../vectora-kit/templates/migration-plan.md)
+- [Migration review checklist](../../../vectora-kit/checklists/migration-review.md)
 
 ## Steps
 
@@ -61,6 +61,6 @@ Apply the Migration planning skill (.agents/skills/migration-planning/SKILL.md).
 Context: {{task card or question; links to PRD, ADRs, code paths}}
 Constraints: {{approved thresholds, deadlines, allowed files}}
 Write a migration plan with steps, rollback per step, reconciliation, success criteria and rehearsals.
-Return: Migration plan (templates/migration-plan.md)..
+Return: Migration plan (vectora-kit/templates/migration-plan.md)..
 Cite evidence (file:line, command output, source) for every claim; list open questions separately.
 ```

@@ -1,5 +1,5 @@
 # Human owners of sensitive paths. A pull request touching any of them needs the owner's review
-# (AGENTS.md "How work is done"; integrations/github.md). Later rules override earlier ones.
+# (AGENTS.md "How work is done"; vectora-kit/integrations/github.md). Later rules override earlier ones.
 
 # Database schema and migrations
 /packages/db/                @iamvasiliev143

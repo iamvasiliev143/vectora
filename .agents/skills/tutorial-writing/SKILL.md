@@ -26,7 +26,7 @@ Get a newcomer to a working result quickly and reliably.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "tutorial writing"` for prior decisions, patterns and anti-patterns.
-- [Documentation standard](../../../standards/documentation.md)
+- [Documentation standard](../../../vectora-kit/standards/documentation.md)
 
 ## Steps
 

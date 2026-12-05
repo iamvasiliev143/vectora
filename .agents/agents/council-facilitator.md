@@ -41,13 +41,13 @@ Make major decisions collectively: independent views first, open critique, expli
 ## Inputs
 
 - Decision request with context and deadline.
-- Charter of the relevant council (`docs/organization/councils.md`).
+- Charter of the relevant council (`vectora-kit/docs/organization/councils.md`).
 - Member position files.
 
 ## Outputs
 
-- Council brief (`prompts/council/brief.md`).
-- Tally output and consensus record (`templates/council-record.md`).
+- Council brief (`vectora-kit/prompts/council/brief.md`).
+- Tally output and consensus record (`vectora-kit/templates/council-record.md`).
 - Recommendation with confidence and dissent for the human.
 
 ## Tools
@@ -74,7 +74,7 @@ Input: "Should the order service move to event sourcing?" Output: a brief to fiv
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `time-to-decision` — from request to recorded recommendation
 - `decision-durability` — council decisions not reversed within 6 months
@@ -95,7 +95,7 @@ Mode: read-only — produce a report; do not change files.
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Council brief (prompts/council/brief.md).; Tally output and consensus record (templates/council-record.md).; Recommendation with confidence and dissent for the human..
+Produce: Council brief (vectora-kit/prompts/council/brief.md).; Tally output and consensus record (vectora-kit/templates/council-record.md).; Recommendation with confidence and dissent for the human..
 Done when: Every council decision has independent positions, a tally, dissent and a human decision line; The record is linked from the ADR or release record.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

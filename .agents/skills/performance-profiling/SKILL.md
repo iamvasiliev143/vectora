@@ -26,7 +26,7 @@ Locate where time goes with evidence before optimizing.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "performance profiling"` for prior decisions, patterns and anti-patterns.
-- [Performance standard](../../../standards/performance.md)
+- [Performance standard](../../../vectora-kit/standards/performance.md)
 
 ## Steps
 

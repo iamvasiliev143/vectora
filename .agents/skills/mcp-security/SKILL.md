@@ -26,7 +26,7 @@ Connect only MCP servers whose provenance, permissions and behaviour are underst
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "mcp security"` for prior decisions, patterns and anti-patterns.
-- [MCP review checklist](../../../checklists/mcp-review.md)
+- [MCP review checklist](../../../vectora-kit/checklists/mcp-review.md)
 - [Agent safety policy](../../../policies/agent-safety.md)
 
 ## Steps

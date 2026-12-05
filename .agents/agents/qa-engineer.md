@@ -70,7 +70,7 @@ Prove with tests that acceptance criteria are met and stay met.
 
 ## Outputs
 
-- Test plan (`templates/test-plan.md`).
+- Test plan (`vectora-kit/templates/test-plan.md`).
 - Automated tests.
 - Test report with defects.
 
@@ -102,7 +102,7 @@ Input: team invitations epic. Output: test plan mapping 11 criteria to unit, int
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `criteria-coverage` — criteria with tests
 - `defect-escape-rate` — defects found after release
@@ -127,7 +127,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Test plan (templates/test-plan.md).; Automated tests.; Test report with defects..
+Produce: Test plan (vectora-kit/templates/test-plan.md).; Automated tests.; Test report with defects..
 Done when: Every criterion maps to a test or a described manual check.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

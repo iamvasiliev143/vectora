@@ -26,7 +26,7 @@ Keep technology choices across the organization coherent, few and intentional.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "enterprise architecture"` for prior decisions, patterns and anti-patterns.
-- [Architecture standard](../../../standards/architecture.md)
+- [Architecture standard](../../../vectora-kit/standards/architecture.md)
 - [Tech radar](../../../project-brain/context/tech-radar.md)
 
 ## Steps

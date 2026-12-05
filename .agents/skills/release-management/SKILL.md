@@ -26,10 +26,10 @@ Ship releases predictably with verified readiness and recorded history.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "release management"` for prior decisions, patterns and anti-patterns.
-- [Release record template](../../../templates/release-record.md)
-- [Release notes template](../../../templates/release-notes.md)
-- [Release review checklist](../../../checklists/release-review.md)
-- [Release workflow](../../../workflows/release.md)
+- [Release record template](../../../vectora-kit/templates/release-record.md)
+- [Release notes template](../../../vectora-kit/templates/release-notes.md)
+- [Release review checklist](../../../vectora-kit/checklists/release-review.md)
+- [Release workflow](../../../vectora-kit/workflows/release.md)
 
 ## Steps
 

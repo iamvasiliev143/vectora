@@ -26,10 +26,10 @@ Answer "what is happening and why" from correlated telemetry without new code.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "observability"` for prior decisions, patterns and anti-patterns.
-- [Observability standard](../../../standards/observability.md)
-- [Logging standard](../../../standards/logging.md)
-- [Tracing standard](../../../standards/tracing.md)
-- [Monitoring standard](../../../standards/monitoring.md)
+- [Observability standard](../../../vectora-kit/standards/observability.md)
+- [Logging standard](../../../vectora-kit/standards/logging.md)
+- [Tracing standard](../../../vectora-kit/standards/tracing.md)
+- [Monitoring standard](../../../vectora-kit/standards/monitoring.md)
 
 ## Steps
 

@@ -26,7 +26,7 @@ Expose changes to small traffic slices and promote only on evidence.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "canary releases"` for prior decisions, patterns and anti-patterns.
-- [Observability standard](../../../standards/observability.md)
+- [Observability standard](../../../vectora-kit/standards/observability.md)
 
 ## Steps
 

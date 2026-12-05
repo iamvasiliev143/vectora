@@ -1,5 +1,5 @@
 {
-  "$comment": "Changed-file rules that pick independent reviewers (runtime/reviewer.mjs, npm run org -- review). Patterns are case-insensitive regular expressions over repository paths. code-reviewer reviews every change. Changing these rules is an Engineering Council decision; security rules also need the Security Council.",
+  "$comment": "Changed-file rules that pick independent reviewers (vectora-kit/runtime/reviewer.mjs, npm run org -- review). Patterns are case-insensitive regular expressions over repository paths. code-reviewer reviews every change. Changing these rules is an Engineering Council decision; security rules also need the Security Council.",
   "always": ["code-reviewer"],
   "rules": [
     { "pattern": "(auth|session|token|permission|access|rbac|acl|crypto|secret)", "reviewers": ["security-reviewer"], "reason": "access, sessions, secrets" },

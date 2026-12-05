@@ -18,7 +18,7 @@ This skill takes a decision from the question to an ADR and checks whether code 
 
 ## Outputs
 
-- RFC (`templates/rfc.md`) and ADR (`templates/adr.md`) as `proposed`.
+- RFC (`vectora-kit/templates/rfc.md`) and ADR (`vectora-kit/templates/adr.md`) as `proposed`.
 - Review against ADRs.
 
 ## Read first
@@ -26,9 +26,9 @@ This skill takes a decision from the question to an ADR and checks whether code 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "architecture decision"` for prior decisions, patterns and lessons.
 - [ADR rules and template](../../../docs/adr/README.md) — statuses, links between ADRs, numbering.
 - [AGENTS.md](../../../AGENTS.md) — the project's [invariants](../../../AGENTS.md#invariants): a decision must preserve them.
-- [Documentation table of contents](../../../docs/README.md) — architecture and technology stack, if the project has them (for example `docs/architecture.md`, `docs/tech-stack.md`).
+- [Documentation table of contents](../../../docs/README.md) — architecture and technology stack, if the project has them (for example `vectora-kit/docs/architecture.md`, `docs/tech-stack.md`).
 - Accepted ADRs affected by the question.
-- RFC and review report templates — [../../../templates/rfc.md](../../../templates/rfc.md).
+- RFC and review report templates — [../../../templates/rfc.md](../../../vectora-kit/templates/rfc.md).
 
 ## Steps
 

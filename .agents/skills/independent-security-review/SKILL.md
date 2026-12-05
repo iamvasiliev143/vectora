@@ -9,7 +9,7 @@ metadata:
 
 ## Purpose
 
-This skill is a reviewer, not an author: it reads the diff and the code, runs tests and checks, writes a report and **does not change files**. Run it in a separate session or subagent, not in the one where the code was written, and not on behalf of the change's author (the independent review rule from [engineering standards](../../../standards/README.md) and [docs/agents.md](../../../docs/agents.md#rules-and-authority)). Required before merging changes to authentication, authorization, sessions, external integrations, secrets, dependencies and personal data. It complements the built-in `/security-review` with a checklist based on this repository's ADRs.
+This skill is a reviewer, not an author: it reads the diff and the code, runs tests and checks, writes a report and **does not change files**. Run it in a separate session or subagent, not in the one where the code was written, and not on behalf of the change's author (the independent review rule from [engineering standards](../../../vectora-kit/standards/README.md) and [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#rules-and-authority)). Required before merging changes to authentication, authorization, sessions, external integrations, secrets, dependencies and personal data. It complements the built-in `/security-review` with a checklist based on this repository's ADRs.
 
 A result is phrased as "conforms to ADR NNNN" or "requires the owner's confirmation"; the words "compliant" and "certified" are not used. No active attacks on environments, scanning of third-party systems or exploitation attempts.
 
@@ -19,7 +19,7 @@ A result is phrased as "conforms to ADR NNNN" or "requires the owner's confirmat
 
 ## Outputs
 
-- PASS/FAIL security report (`templates/security-report.md`).
+- PASS/FAIL security report (`vectora-kit/templates/security-report.md`).
 
 ## Read first
 
@@ -118,4 +118,4 @@ Cite evidence for every claim; list open questions separately.
 - Personal data in substance (minimization, retention, data subject requests) — `privacy`.
 - General code review — `independent-code-review`.
 - Legal assessment — a lawyer; penetration testing — only an authorized specialist with separate permission, not an agent.
-- Approving the change — the responsible person per [engineering standards](../../../standards/README.md); the skill's report is an input for them.
+- Approving the change — the responsible person per [engineering standards](../../../vectora-kit/standards/README.md); the skill's report is an input for them.

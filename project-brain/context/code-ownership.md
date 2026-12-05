@@ -23,7 +23,7 @@ Who owns which code and which agent zone covers it. Human owners approve changes
 | `packages/contracts/` (REST/MCP) | product owner | `api-engineer` | `code-reviewer` |
 | `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` | product owner | any (via ADR) | `code-reviewer`, `security-reviewer` |
 | `docs/adr/` | product owner | `software-architect` | `code-reviewer` |
-| `.github/`, `.agents/`, `policies/`, `scripts/gates.mjs`, `.mcp.json`, `.codex/`, `.claude/settings.json`, `AGENTS.md` | product owner | `devops-engineer`, `context-engineer` | `code-reviewer`, `security-reviewer` |
+| `.github/`, `.agents/`, `policies/`, `vectora-kit/scripts/gates.mjs`, `.mcp.json`, `.codex/`, `.claude/settings.json`, `AGENTS.md` | product owner | `devops-engineer`, `context-engineer` | `code-reviewer`, `security-reviewer` |
 
 The human owners are mirrored in [`.github/CODEOWNERS`](../../.github/CODEOWNERS).
 
@@ -36,4 +36,4 @@ A renamed CI job must be renamed in the ruleset as well, or every PR is blocked 
 
 ## Sources
 
-- [Agent catalog](../../docs/catalog/agents.md)
+- [Agent catalog](../../vectora-kit/docs/catalog/agents.md)

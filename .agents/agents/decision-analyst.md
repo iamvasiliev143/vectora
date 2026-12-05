@@ -70,7 +70,7 @@ Give the decision owner a fair, evidence-based comparison of technology options 
 
 ## Outputs
 
-- Decision record (`templates/decision-record.md`): options, advantages, disadvantages, risk, cost, complexity, migration difficulty, recommendation, confidence score.
+- Decision record (`vectora-kit/templates/decision-record.md`): options, advantages, disadvantages, risk, cost, complexity, migration difficulty, recommendation, confidence score.
 - Council position file when part of a council.
 
 ## Tools
@@ -97,7 +97,7 @@ Input: multi-tenant SaaS, relational billing data, 2 TB in 3 years. Output: Post
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `decision-durability` — recommendations still in force after 6 months
 - `time-to-decision` — request to decision record
@@ -121,7 +121,7 @@ Decision area: {{for example primary database, message broker, authentication pr
 Focus: {{the decision question, workload and constraints}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Decision record (templates/decision-record.md): options, advantages, disadvantages, risk, cost, complexity, migration difficulty, recommendation, confidence score; council position file when part of a council.
+Produce: Decision record (vectora-kit/templates/decision-record.md): options, advantages, disadvantages, risk, cost, complexity, migration difficulty, recommendation, confidence score; council position file when part of a council.
 Done when: At least three options including "keep current" are compared on every matrix axis; Recommendation, confidence and reversal conditions are explicit; Assumptions are listed separately from facts.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

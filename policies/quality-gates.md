@@ -1,6 +1,6 @@
 # Quality gates
 
-Every change passes the same gates locally and in CI. The single source is [quality-gates.json](quality-gates.json); `npm run gates -- --stage <stage>` runs it ([script](../scripts/gates.mjs)) and `npm run check` is the `pre-merge` stage. Command gates run through the project's package manager (npm, pnpm, Yarn or Bun).
+Every change passes the same gates locally and in CI. The single source is [quality-gates.json](quality-gates.json); `npm run gates -- --stage <stage>` runs it ([script](../vectora-kit/scripts/gates.mjs)) and `npm run check` is the `pre-merge` stage. Command gates run through the project's package manager (npm, pnpm, Yarn or Bun).
 
 ## Stages
 
@@ -32,12 +32,12 @@ Every change passes the same gates locally and in CI. The single source is [qual
 | Independent security review | security | pre-merge | manual | `security-reviewer` PASS when access, secrets, trust boundaries or invariants change |
 | Performance validation | performance | pre-release | manual | `performance-report` within approved budgets for hot-path changes |
 | Observability validation | observability | pre-release | manual | New behaviour has logs, metrics, traces and alerts per standards |
-| Production readiness | readiness | pre-release | manual | `checklists/production-readiness.md` for new services |
-| Release review | release | pre-release | manual | `checklists/release-review.md` by `release-validator` |
+| Production readiness | readiness | pre-release | manual | `vectora-kit/checklists/production-readiness.md` for new services |
+| Release review | release | pre-release | manual | `vectora-kit/checklists/release-review.md` by `release-validator` |
 
 ## Rules
 
-- A **required** gate that fails blocks the stage. A gate marked "not configured" is reported, not silently passed; the project configures it during setup ([installation](../docs/installation.md)).
+- A **required** gate that fails blocks the stage. A gate marked "not configured" is reported, not silently passed; the project configures it during setup ([installation](../vectora-kit/docs/installation.md)).
 - **Manual gates** are evidence gates: the runner lists them with the expected evidence; the handoff report or release record carries it.
 - Gates are never disabled or weakened to make a change pass. A waiver is a Release Council decision approved by a human and recorded.
 - Adding or changing a gate: Engineering Council, then update `quality-gates.json`, this page and CI.

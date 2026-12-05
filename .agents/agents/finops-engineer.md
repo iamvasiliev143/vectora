@@ -70,7 +70,7 @@ Input: spend +38% month over month. Output: anomaly traced to NAT gateway egress
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `realized-savings` — savings confirmed on bills
 - `cloud-cost-variance` — actual vs budget
@@ -92,5 +92,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Cost report with savings opportunities and risks.; Rightsizing PRs..
 Done when: Every saving has evidence and a risk statement.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

@@ -26,9 +26,9 @@ Communicate compatibility through version numbers and generate release notes fro
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "semantic versioning and releases"` for prior decisions, patterns and anti-patterns.
-- [Versioning standard](../../../standards/versioning.md)
-- [Semantic release standard](../../../standards/semantic-release.md)
-- [Commit standard](../../../standards/commits.md)
+- [Versioning standard](../../../vectora-kit/standards/versioning.md)
+- [Semantic release standard](../../../vectora-kit/standards/semantic-release.md)
+- [Commit standard](../../../vectora-kit/standards/commits.md)
 
 ## Steps
 

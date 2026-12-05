@@ -26,7 +26,7 @@ Verify critical user journeys in a real browser reliably.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "end-to-end testing"` for prior decisions, patterns and anti-patterns.
-- [Testing standard](../../../standards/testing.md)
+- [Testing standard](../../../vectora-kit/standards/testing.md)
 
 ## Steps
 

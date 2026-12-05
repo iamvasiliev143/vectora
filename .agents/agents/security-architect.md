@@ -47,7 +47,7 @@ Design security in: every feature crossing a trust boundary has a threat model, 
 
 ## Outputs
 
-- Threat model (`templates/threat-model.md`).
+- Threat model (`vectora-kit/templates/threat-model.md`).
 - Security requirements with tests.
 - Residual risk records.
 
@@ -74,7 +74,7 @@ Input: "partners can call our API". Output: threat model with 3 trust boundaries
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `threat-coverage` — features with current threat models
 - `critical-vulns-open` — design-level criticals open
@@ -94,7 +94,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Threat model (templates/threat-model.md).; Security requirements with tests.; Residual risk records..
+Produce: Threat model (vectora-kit/templates/threat-model.md).; Security requirements with tests.; Residual risk records..
 Done when: Every threat has a mitigation with evidence or a human risk decision.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

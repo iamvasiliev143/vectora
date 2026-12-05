@@ -49,8 +49,8 @@ Ship releases predictably: right scope, verified readiness, clear communication 
 
 ## Outputs
 
-- Release record (`templates/release-record.md`).
-- Release notes (`templates/release-notes.md`).
+- Release record (`vectora-kit/templates/release-record.md`).
+- Release notes (`vectora-kit/templates/release-notes.md`).
 - Go/no-go package with gate evidence and rollback plan.
 
 ## Tools
@@ -77,7 +77,7 @@ Input: 14 merged PRs for v2.3.0. Output: a release record listing a breaking API
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `deployment-success-rate` — releases without rollback
 - `predictability` — releases on planned date
@@ -86,7 +86,7 @@ Definitions and targets — [metrics dictionary](../../docs/organization/metrics
 ## Success criteria
 
 - Every release has a record, notes and gate evidence
-- Version numbers follow `standards/versioning.md`
+- Version numbers follow `vectora-kit/standards/versioning.md`
 - Release history is in Project Brain
 
 ## Prompt template
@@ -100,7 +100,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Release record (templates/release-record.md).; Release notes (templates/release-notes.md).; Go/no-go package with gate evidence and rollback plan..
-Done when: Every release has a record, notes and gate evidence; Version numbers follow `standards/versioning.md`; Release history is in Project Brain.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Produce: Release record (vectora-kit/templates/release-record.md).; Release notes (vectora-kit/templates/release-notes.md).; Go/no-go package with gate evidence and rollback plan..
+Done when: Every release has a record, notes and gate evidence; Version numbers follow `vectora-kit/standards/versioning.md`; Release history is in Project Brain.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

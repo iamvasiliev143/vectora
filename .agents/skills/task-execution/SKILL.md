@@ -25,10 +25,10 @@ This skill guides the assignee through the workflow steps so that the result can
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "task execution"` for prior decisions, patterns and lessons.
 - [AGENTS.md](../../../AGENTS.md) — invariants, restrictions, skills table.
-- [docs/agents.md](../../../docs/agents.md#agent-task) — agent task steps, states, rules and authority.
-- [engineering standards](../../../standards/README.md) — rules for code and documentation.
+- [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#agent-task) — agent task steps, states, rules and authority.
+- [engineering standards](../../../vectora-kit/standards/README.md) — rules for code and documentation.
 - Project stack skills from the table in `AGENTS.md` — for the affected area.
-- Handoff report format: [../../../templates/handoff-report.md](../../../templates/handoff-report.md).
+- Handoff report format: [../../../templates/handoff-report.md](../../../vectora-kit/templates/handoff-report.md).
 
 ## Steps
 

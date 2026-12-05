@@ -73,7 +73,7 @@ Input: the project adopts NestJS. Output: the `nestjs` skill adapted to the proj
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `eval-coverage` — skills with eval evidence
 - `knowledge-reuse` — skills used by more than one agent
@@ -97,5 +97,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: SKILL.md to the standard with references.; Intake record for external skills.; Consolidation proposals..
 Done when: Skill passes `npm run agents:check` with all required sections; With-skill eval beats without-skill on the reference task.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

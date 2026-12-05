@@ -101,7 +101,7 @@ Input: "summarize support tickets". Output: a summarization endpoint with JSON s
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `first-pass-acceptance` — PRs accepted without blocking findings
 - `eval-coverage` — AI features with eval suites
@@ -126,5 +126,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: PR with feature code, prompts and eval suite.; Eval report (quality, latency, cost).; Handoff report..
 Done when: Eval suite exists and passes the agreed threshold; Guardrails and fallbacks are tested.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

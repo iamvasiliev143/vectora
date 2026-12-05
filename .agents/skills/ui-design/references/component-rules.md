@@ -1,6 +1,6 @@
 # UI design — component rules and state contract
 
-Reference for the [`ui-design`](../SKILL.md) skill. The design system supplies the values; these rules say how to combine them. Order of precedence: the [accessibility standard](../../../../standards/accessibility.md), then the design system, then these rules. A design-system value that fails the accessibility standard is a finding for the owner, not a reason to keep it.
+Reference for the [`ui-design`](../SKILL.md) skill. The design system supplies the values; these rules say how to combine them. Order of precedence: the [accessibility standard](../../../../vectora-kit/standards/accessibility.md), then the design system, then these rules. A design-system value that fails the accessibility standard is a finding for the owner, not a reason to keep it.
 
 ## State contract
 

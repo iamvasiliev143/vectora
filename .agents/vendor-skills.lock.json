@@ -1,5 +1,5 @@
 {
-  "$comment": "Third-party skills shipped with Vectora Kit, taken in as is (docs/framework/adr/0014-vendor-skills-and-stack-mcp-servers.md, intake report: docs/framework/vendor-skills.md). Each is linked only when the project stack (vectora-kit.yml) names one of its \"stack\" entries. A project pin in skills-lock.json wins over an entry here. Do not edit by hand: re-run the intake.",
+  "$comment": "Third-party skills shipped with Vectora Kit, taken in as is (vectora-kit/docs/framework/adr/0014-vendor-skills-and-stack-mcp-servers.md, intake report: vectora-kit/docs/framework/vendor-skills.md). Each is linked only when the project stack (vectora-kit.yml) names one of its \"stack\" entries. A project pin in skills-lock.json wins over an entry here. Do not edit by hand: re-run the intake.",
   "version": 1,
   "skills": {
     "angular-developer": {

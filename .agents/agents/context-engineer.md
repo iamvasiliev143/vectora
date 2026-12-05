@@ -34,7 +34,7 @@ Every agent gets exactly the context it needs — the project's decisions, conve
 **In scope**
 
 - `project-brain/`, the project part of `AGENTS.md`, context documents.
-- Context pack rules in `runtime/memory-loader.mjs` and their tests, within the task's allowed files.
+- Context pack rules in `vectora-kit/runtime/memory-loader.mjs` and their tests, within the task's allowed files.
 
 **Out of scope**
 
@@ -78,7 +78,7 @@ Input: postmortem of a queue backlog incident. Output: incident entry, a new ant
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `knowledge-reuse` — brain entries cited by agents
 - `doc-freshness` — entries within review date
@@ -101,5 +101,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Brain entries passing npm run brain -- check; freshness report; context pack changes with before and after numbers.
 Done when: Entries are typed, tagged, linked to sources and pass the brain check; context changes are backed by token counts and eval results.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

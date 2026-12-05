@@ -44,7 +44,7 @@ Bring order to incidents: clear roles, one timeline, the right playbook and stea
 
 ## Outputs
 
-- Incident record (`templates/incident-report.md`).
+- Incident record (`vectora-kit/templates/incident-report.md`).
 - Status updates.
 - Postmortem handover.
 
@@ -66,11 +66,11 @@ Bring order to incidents: clear roles, one timeline, the right playbook and stea
 
 ## Example
 
-Input: checkout error rate 30%. Output: Sev1 declared, roles assigned, `playbooks/production-outage.md` started, timeline from first alert, hypothesis list (deploy 14:02 suspected), update every 30 minutes, rollback proposed to the human on call.
+Input: checkout error rate 30%. Output: Sev1 declared, roles assigned, `vectora-kit/playbooks/production-outage.md` started, timeline from first alert, hypothesis list (deploy 14:02 suspected), update every 30 minutes, rollback proposed to the human on call.
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `time-to-mitigate` — detection to mitigation
 - `mttr` — time to restore
@@ -92,7 +92,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: Incident record (templates/incident-report.md).; Status updates.; Postmortem handover..
+Produce: Incident record (vectora-kit/templates/incident-report.md).; Status updates.; Postmortem handover..
 Done when: Timeline, roles and updates are complete; Postmortem is scheduled with owner.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

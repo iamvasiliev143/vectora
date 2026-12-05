@@ -76,7 +76,7 @@ Input: new contributors take 2 hours to set up. Output: one `npm run setup:ai` p
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `developer-satisfaction` — DX survey
 - `lead-time-for-changes` — inner-loop time
@@ -99,5 +99,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: DX improvement PRs with before/after timings..
 Done when: Improvements measured before and after.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

@@ -12,7 +12,7 @@ review_by: 2027-05-30
 
 ## Summary
 
-Where things are in the repository and why. The framework layout is described in [docs/architecture.md](../../docs/architecture.md); product code paths are added here by the project.
+Where things are in the repository and why. The framework layout is described in [docs/architecture.md](../../vectora-kit/docs/architecture.md); product code paths are added here by the project.
 
 ## Details
 

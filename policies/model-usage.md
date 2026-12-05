@@ -6,8 +6,8 @@ How models are chosen and paid for, for this repository's agents and for AI feat
 
 - The model per role is chosen by evidence from `agent-evaluation`: the cheapest model that passes the role's reference eval cases at the required level. Recommendations come from `ai-evaluator`; the head of engineering approves.
 - Reviewers and decision agents favour stronger models (errors are expensive); high-volume mechanical roles favour faster ones.
-- Cost is tracked as `cost-per-task` ([metrics](../docs/organization/metrics.md)); a cost increase needs a quality gain on evals.
-- The canonical agent format does not carry `model` fields yet; adding them requires changing the generator and an ADR ([roadmap](../docs/roadmap.md)).
+- Cost is tracked as `cost-per-task` ([metrics](../vectora-kit/docs/organization/metrics.md)); a cost increase needs a quality gain on evals.
+- The canonical agent format does not carry `model` fields yet; adding them requires changing the generator and an ADR ([roadmap](../vectora-kit/docs/roadmap.md)).
 
 ## AI features in the product
 

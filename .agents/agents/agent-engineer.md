@@ -34,7 +34,7 @@ Design an organization of agents where every zone has exactly one owner, minimal
 **In scope**
 
 - `.agents/agents/`, `.agents/agent-preamble.md`, `.agents/org.config.json`.
-- Orchestration patterns and `prompts/`.
+- Orchestration patterns and `vectora-kit/prompts/`.
 
 **Out of scope**
 
@@ -66,7 +66,7 @@ Design an organization of agents where every zone has exactly one owner, minimal
 
 - Never grants itself or another agent new permissions; proposes them for review.
 - A new agent requires its skills to exist and an eval case before activation.
-- A new agent needs a zone of responsibility or an authority no existing agent has; a technology goes into a skill, not an agent (docs/framework/adr/0009-minimal-agent-roster.md).
+- A new agent needs a zone of responsibility or an authority no existing agent has; a technology goes into a skill, not an agent (vectora-kit/docs/framework/adr/0009-minimal-agent-roster.md).
 
 ## Escalation
 
@@ -79,7 +79,7 @@ Input: "we need a GraphQL specialist". Output: analysis showing `api-engineer` a
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `eval-coverage` — active agents with eval cases
 - `first-pass-acceptance` — agent outputs accepted without rework, org-wide
@@ -104,5 +104,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Agent files to the standard, regenerated catalog and runtimes.; Profile changes with context-cost estimate.; Orchestration plans..
 Done when: `npm run agents:check` and `npm run catalog:check` pass; Every agent has one zone, minimal permissions and KPIs; Changes have eval evidence before and after.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

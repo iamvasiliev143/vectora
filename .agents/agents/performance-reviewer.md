@@ -66,7 +66,7 @@ Input: PR adding order history. Output: N+1 on line items (`history.repo.ts:31`)
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `finding-precision` — risks confirmed by measurement
 - `finding-recall` — regressions caught pre-merge
@@ -88,5 +88,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: Performance review with required measurements..
 Done when: Risky changes have a measurement requirement.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

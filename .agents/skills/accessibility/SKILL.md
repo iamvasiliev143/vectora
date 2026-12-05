@@ -26,7 +26,7 @@ Make the product usable by everyone and verifiable against WCAG.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "accessibility"` for prior decisions, patterns and anti-patterns.
-- [Accessibility standard](../../../standards/accessibility.md) — the target level and required checks.
+- [Accessibility standard](../../../vectora-kit/standards/accessibility.md) — the target level and required checks.
 
 ## Steps
 

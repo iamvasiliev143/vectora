@@ -103,7 +103,7 @@ Input: "rotate signing keys without downtime". Output: JWKS with key IDs, dual-k
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `vuln-remediation-time` — time to fix security findings
 - `first-pass-acceptance` — security PRs passing review
@@ -129,5 +129,5 @@ Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
 Produce: PRs with controls and negative tests..
 Done when: Controls have positive and negative tests.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

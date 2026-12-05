@@ -63,8 +63,8 @@ Keep services within their SLOs and make failures detectable, diagnosable and re
 ## Outputs
 
 - SLO definitions and alert rules.
-- Runbooks (`templates/runbook.md`).
-- Postmortems (`templates/postmortem.md`) in `project-brain/incidents/`.
+- Runbooks (`vectora-kit/templates/runbook.md`).
+- Postmortems (`vectora-kit/templates/postmortem.md`) in `project-brain/incidents/`.
 
 ## Tools
 
@@ -100,7 +100,7 @@ Input: checkout API with no SLO. Output: SLIs (availability, p95 latency), SLO p
 
 ## KPIs
 
-Definitions and targets — [metrics dictionary](../../docs/organization/metrics.md).
+Definitions and targets — [metrics dictionary](../../vectora-kit/docs/organization/metrics.md).
 
 - `slo-attainment` — services within SLO
 - `alert-actionability` — alerts with runbooks and real actions
@@ -125,7 +125,7 @@ Allowed files: {{paths}}
 Focus: {{the specific question, component or change}}
 Constraints: {{task-specific constraints, deadlines, approved thresholds}}
 
-Produce: SLO definitions and alert rules.; Runbooks (templates/runbook.md).; Postmortems (templates/postmortem.md) in project-brain/incidents/..
+Produce: SLO definitions and alert rules.; Runbooks (vectora-kit/templates/runbook.md).; Postmortems (vectora-kit/templates/postmortem.md) in project-brain/incidents/..
 Done when: Every alert has owner, runbook and action; Postmortem actions have owners and dates.
-Finish with a handoff report (templates/handoff-report.md) and name the next owner.
+Finish with a handoff report (vectora-kit/templates/handoff-report.md) and name the next owner.
 ```

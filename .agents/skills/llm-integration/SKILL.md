@@ -26,7 +26,7 @@ Ship AI features that are reliable, observable and affordable.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "llm integration"` for prior decisions, patterns and anti-patterns.
-- [AI feature review checklist](../../../checklists/ai-feature-review.md)
+- [AI feature review checklist](../../../vectora-kit/checklists/ai-feature-review.md)
 - [Model usage policy](../../../policies/model-usage.md)
 
 ## Steps

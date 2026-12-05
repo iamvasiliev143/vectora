@@ -18,8 +18,8 @@ Route every request to the agent and workflow that own it, run independent work 
 ## Inputs
 
 - The request and its owner.
-- Active profile and catalog (`docs/catalog/agents.md`).
-- Workflow definitions in `workflows/`.
+- Active profile and catalog (`vectora-kit/docs/catalog/agents.md`).
+- Workflow definitions in `vectora-kit/workflows/`.
 
 ## Outputs
 
@@ -30,21 +30,21 @@ Route every request to the agent and workflow that own it, run independent work 
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "orchestration routing"` for prior decisions, patterns and anti-patterns.
-- [Organization structure and routing table](../../../docs/organization/structure.md)
-- [Workflows](../../../workflows/README.md)
+- [Organization structure and routing table](../../../vectora-kit/docs/organization/structure.md)
+- [Workflows](../../../vectora-kit/workflows/README.md)
 - [Autonomy levels](../../../policies/autonomy-levels.md)
 
 ## Runtime
 
-The steps below are implemented by the [runtime](../../../runtime/README.md): `npm run org -- start "<request>"` (classify, route, plan), `next` and `dispatch` (delegate with a context pack), `complete` and `approve` (handoffs and human gates), `review` (reviewers by changed files). Use them; confirm the plan with the human before dispatching.
+The steps below are implemented by the [runtime](../../../vectora-kit/runtime/README.md): `npm run org -- start "<request>"` (classify, route, plan), `next` and `dispatch` (delegate with a context pack), `complete` and `approve` (handoffs and human gates), `review` (reviewers by changed files). Use them; confirm the plan with the human before dispatching.
 
 ## Runtime
 
-The steps below are implemented by the [runtime](../../../runtime/README.md): `npm run org -- start "<request>"` (classify, route, plan), `next` and `dispatch` (delegate with a context pack), `complete` and `approve` (handoffs and human gates), `review` (reviewers by changed files). Use them, and confirm the plan with the human before dispatching.
+The steps below are implemented by the [runtime](../../../vectora-kit/runtime/README.md): `npm run org -- start "<request>"` (classify, route, plan), `next` and `dispatch` (delegate with a context pack), `complete` and `approve` (handoffs and human gates), `review` (reviewers by changed files). Use them, and confirm the plan with the human before dispatching.
 
 ## Steps
 
-1. **Classify.** Match the request to a workflow (feature, bug, incident, migration…) from `workflows/README.md`; if none fits, use the closest and note the gap.
+1. **Classify.** Match the request to a workflow (feature, bug, incident, migration…) from `vectora-kit/workflows/README.md`; if none fits, use the closest and note the gap.
    Done when the request has a workflow and an accountable human.
 2. **Route.** For each workflow step pick the owning agent from the catalog. If the agent is inactive in the profile, use its `fallback` or ask to activate it (`--profile`).
    Done when every step names an active agent.

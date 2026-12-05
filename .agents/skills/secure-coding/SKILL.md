@@ -26,7 +26,7 @@ Write code that treats every external input as hostile.
 ## Read first
 
 - [Project Brain](../../../project-brain/README.md) — `npm run brain -- query "secure coding"` for prior decisions, patterns and anti-patterns.
-- [Security standard](../../../standards/security.md)
+- [Security standard](../../../vectora-kit/standards/security.md)
 
 ## Steps
 
