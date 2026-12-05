@@ -457,17 +457,17 @@ describe('/api/auth', () => {
       expect(reply.status).toBe(401);
       return performance.now() - started;
     };
-    const median = (xs: number[]) => xs.sort((a, b) => a - b)[1] as number;
-    const wrong = median([
-      await time('admin@example.test'),
-      await time('admin@example.test'),
-      await time('admin@example.test'),
-    ]);
-    const unknown = median([
-      await time('nobody-a@example.test'),
-      await time('nobody-b@example.test'),
-      await time('nobody-c@example.test'),
-    ]);
+    const median = (xs: number[]) =>
+      xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)] as number;
+    // Interleaved, so a load spike on a shared CI runner hits both series alike.
+    const wrongTimes: number[] = [];
+    const unknownTimes: number[] = [];
+    for (let i = 0; i < 5; i += 1) {
+      wrongTimes.push(await time('admin@example.test'));
+      unknownTimes.push(await time(`nobody-${i}@example.test`));
+    }
+    const wrong = median(wrongTimes);
+    const unknown = median(unknownTimes);
     // Without the dummy verify an unknown email answers in a few ms, against tens for argon2.
     expect(unknown).toBeGreaterThan(wrong * 0.5);
   });
