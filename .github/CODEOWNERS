@@ -24,7 +24,9 @@ package.json                 @iamvasiliev143
 # AI Engineering OS: agents, policies, quality gates, MCP and agent runtime settings
 /.agents/                    @iamvasiliev143
 /policies/                   @iamvasiliev143
-/scripts/gates.mjs           @iamvasiliev143
+/vectora-kit/scripts/        @iamvasiliev143
+/vectora-kit/lock.json       @iamvasiliev143
+/vectora-kit.yml             @iamvasiliev143
 /.mcp.json                   @iamvasiliev143
 /.codex/                     @iamvasiliev143
 /.claude/settings.json       @iamvasiliev143
