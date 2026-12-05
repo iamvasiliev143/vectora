@@ -1,8 +1,6 @@
 # Vectora OS Individual Contributor License Agreement
 
-> **Draft — needs legal review.** Based on the Apache Software Foundation Individual Contributor License Agreement v2.2. It must be reviewed by a lawyer, and the legal name of the licensor filled in below, before the repository becomes public or the first commercial agreement is signed (VX-ADR-2).
-
-Thank you for your interest in Vectora OS. To make clear the license under which Contributions are made, the maintainers of Vectora OS ("**We**" or "**Us**"; legal entity: _to be filled in after legal review_) ask every contributor to accept this agreement before a Contribution is merged. It protects You as a contributor and Us and the users of Vectora OS. It does not change Your rights to use Your own Contributions for any other purpose.
+Thank you for your interest in Vectora OS. To make clear the license under which Contributions are made, the maintainers of Vectora OS ("**We**" or "**Us**") ask every contributor to accept this agreement before a Contribution is merged. It protects You as a contributor and Us and the users of Vectora OS. It does not change Your rights to use Your own Contributions for any other purpose.
 
 Vectora OS is distributed under the GNU Affero General Public License v3.0, with some packages (for example `packages/contracts`) under the Apache License 2.0. We also offer Vectora OS under other terms, including commercial licenses and hosted services. This agreement gives Us the rights needed to do so with Your Contributions as well.
 
