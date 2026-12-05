@@ -30,7 +30,7 @@ The skill is a general frame. Domain checklists are in the "Checks" sections of 
 - [ADR index](../../../docs/adr/README.md); the ADRs the task links to.
 - Code architecture, if the project has it (for example `vectora-kit/docs/architecture.md`).
 - The task: owner, allowed files, input, acceptance criteria. Diff: the whole `git diff <base>...<head>`. If there are no commits yet — the working tree: `git status`, `git diff`, `git diff --cached` and untracked files (`git ls-files --others --exclude-standard`), each read in full.
-- Report template and severity scale — [../../../templates/code-review-report.md](../../../vectora-kit/templates/code-review-report.md).
+- Report template and severity scale — [../../../vectora-kit/templates/code-review-report.md](../../../vectora-kit/templates/code-review-report.md).
 
 ## Steps
 

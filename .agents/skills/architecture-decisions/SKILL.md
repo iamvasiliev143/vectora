@@ -28,7 +28,7 @@ This skill takes a decision from the question to an ADR and checks whether code 
 - [AGENTS.md](../../../AGENTS.md) — the project's [invariants](../../../AGENTS.md#invariants): a decision must preserve them.
 - [Documentation table of contents](../../../docs/README.md) — architecture and technology stack, if the project has them (for example `vectora-kit/docs/architecture.md`, `docs/tech-stack.md`).
 - Accepted ADRs affected by the question.
-- RFC and review report templates — [../../../templates/rfc.md](../../../vectora-kit/templates/rfc.md).
+- RFC and review report templates — [../../../vectora-kit/templates/rfc.md](../../../vectora-kit/templates/rfc.md).
 
 ## Steps
 

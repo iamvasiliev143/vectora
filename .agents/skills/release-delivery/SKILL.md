@@ -29,7 +29,7 @@ This skill covers the technical side of a release: from a single commit to artif
 - [package.json](../../../package.json) — build and check scripts; `npm run check` — the full project check.
 - A deployment and environments document, if the project has one (for example `docs/deployment.md`).
 - [Glossary](../../../docs/glossary.md) — the terms "release", "version rollback" and others, if defined.
-- Template: [../../../templates/release-record.md](../../../vectora-kit/templates/release-record.md).
+- Template: [../../../vectora-kit/templates/release-record.md](../../../vectora-kit/templates/release-record.md).
 
 ## Steps
 

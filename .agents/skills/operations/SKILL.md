@@ -28,7 +28,7 @@ Agents have no access to production or production secrets. An agent works from e
 - [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#workflow) — the task workflow: fixes after an incident go the usual way.
 - [ADR register](../../../docs/adr/README.md) — decisions on observability, storage, backups and deployment.
 - Documents, if the project has them: SLOs and thresholds (for example `docs/operations/slo.md`), runbooks (for example `docs/runbooks/`), incident reviews (for example `docs/incidents/`), backup requirements with RPO and RTO. What is missing is created from the templates below or raised as a question for the owner.
-- Templates: [../../../templates/runbook.md](../../../vectora-kit/templates/runbook.md), [../../../templates/postmortem.md](../../../vectora-kit/templates/postmortem.md).
+- Templates: [../../../vectora-kit/templates/runbook.md](../../../vectora-kit/templates/runbook.md), [../../../vectora-kit/templates/postmortem.md](../../../vectora-kit/templates/postmortem.md).
 
 ## Steps
 

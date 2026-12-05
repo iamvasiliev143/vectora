@@ -28,7 +28,7 @@ This skill turns an accepted specification or ADR into a graph of tasks that age
 - [AGENTS.md](../../../AGENTS.md) — [invariants](../../../AGENTS.md#invariants) and working rules.
 - [engineering standards](../../../vectora-kit/standards/README.md) — rules for code, documentation and [agents and workflow](../../../vectora-kit/docs/agents.md).
 - Implementation plan, acceptance matrix and release procedure, if the project has them (for example `docs/implementation-plan.md`, `docs/acceptance-matrix.md`).
-- Templates for the card, graph, status report and release — [../../../templates/task-card.md](../../../vectora-kit/templates/task-card.md).
+- Templates for the card, graph, status report and release — [../../../vectora-kit/templates/task-card.md](../../../vectora-kit/templates/task-card.md).
 
 ## Steps
 

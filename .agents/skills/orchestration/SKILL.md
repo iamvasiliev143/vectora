@@ -36,10 +36,6 @@ Route every request to the agent and workflow that own it, run independent work 
 
 ## Runtime
 
-The steps below are implemented by the [runtime](../../../vectora-kit/runtime/README.md): `npm run org -- start "<request>"` (classify, route, plan), `next` and `dispatch` (delegate with a context pack), `complete` and `approve` (handoffs and human gates), `review` (reviewers by changed files). Use them; confirm the plan with the human before dispatching.
-
-## Runtime
-
 The steps below are implemented by the [runtime](../../../vectora-kit/runtime/README.md): `npm run org -- start "<request>"` (classify, route, plan), `next` and `dispatch` (delegate with a context pack), `complete` and `approve` (handoffs and human gates), `review` (reviewers by changed files). Use them, and confirm the plan with the human before dispatching.
 
 ## Steps

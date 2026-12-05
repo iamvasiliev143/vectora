@@ -29,7 +29,7 @@ Fixing the bottleneck found is done by the task assignee; this skill provides th
 - A document with performance budgets or non-functional requirements, if the project has one (for example `docs/performance-budgets.md`); otherwise thresholds are a question for the owner.
 - [ADR register](../../../docs/adr/README.md) — the chosen storage, queues, caches and tools, including a load testing tool if one was chosen.
 - Client build budget configuration, if any (bundler budgets, `size-limit` and similar).
-- Report template: [../../../templates/performance-report.md](../../../vectora-kit/templates/performance-report.md).
+- Report template: [../../../vectora-kit/templates/performance-report.md](../../../vectora-kit/templates/performance-report.md).
 
 Neighbouring skills — read their SKILL.md instead of repeating them: `test-strategy` (quality gates), `architecture-decisions` (changing the architecture after a measurement), `operations` (observability in production).
 

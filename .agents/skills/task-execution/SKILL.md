@@ -28,7 +28,7 @@ This skill guides the assignee through the workflow steps so that the result can
 - [vectora-kit/docs/agents.md](../../../vectora-kit/docs/agents.md#agent-task) — agent task steps, states, rules and authority.
 - [engineering standards](../../../vectora-kit/standards/README.md) — rules for code and documentation.
 - Project stack skills from the table in `AGENTS.md` — for the affected area.
-- Handoff report format: [../../../templates/handoff-report.md](../../../vectora-kit/templates/handoff-report.md).
+- Handoff report format: [../../../vectora-kit/templates/handoff-report.md](../../../vectora-kit/templates/handoff-report.md).
 
 ## Steps
 

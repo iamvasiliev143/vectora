@@ -29,7 +29,7 @@ This is a design-time skill. Checking a specific diff before merging is done by 
 - The architecture document, if the project has one (for example `vectora-kit/docs/architecture.md`) — components, data ownership, external systems.
 - The current threat model, if the project has one (for example `docs/security/threat-model.md`); if not, create it from the template below.
 - [Glossary](../../../docs/glossary.md) — project terms.
-- Template: [../../../templates/threat-model.md](../../../vectora-kit/templates/threat-model.md).
+- Template: [../../../vectora-kit/templates/threat-model.md](../../../vectora-kit/templates/threat-model.md).
 
 ## Steps
 

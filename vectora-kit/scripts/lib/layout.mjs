@@ -36,7 +36,8 @@ export const kitPath = (root, p) => (isInstalled(root) ? installedPath(p) : p);
 const HEAD = `(?:${KIT_FOLDERS.join('|')}|docs/(?:${KIT_DOCS.map((d) => d.replace('.', '\\.')).join('|')}))`;
 // A root-relative path to a moved folder: not preceded by a path or word character, so `.agents/skills/x/scripts/` stays.
 const TOKEN = new RegExp(`(?<![\\w./@~-])(${HEAD})((?:/[\\w.*<>{}\\-]*)*)`, 'g');
-const LINK = /(\]\()([^)\s]+)(\))/g;
+// [text](target); the text is kept, unless it repeats the target, then it follows the target.
+const LINK = /\[([^\]\n]*)\]\(([^)\s]+)\)/g;
 const TEXT = /\.(md|json|ya?ml|toml)$/;
 // Decision records keep their wording; only their links are adjusted.
 const RECORDS = /^docs\/framework\/(adr|rfc)\//;
@@ -54,7 +55,7 @@ export function toInstalled(path, data, { isSourcePath, skip = () => false } = {
 
 function rewriteLinks(path, text) {
   const from = posix.dirname(installedPath(path));
-  return text.replace(LINK, (m, a, target, c) => {
+  return text.replace(LINK, (m, label, target) => {
     if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) return m;
     const [file, ...anchor] = target.split('#');
     if (!file) return m;
@@ -62,7 +63,9 @@ function rewriteLinks(path, text) {
     if (abs.startsWith('..')) return m;
     let rel = posix.relative(from, installedPath(abs)) || '.';
     if (file.endsWith('/') && !rel.endsWith('/')) rel += '/';
-    return `${a}${[rel, ...anchor].join('#')}${c}`;
+    const next = [rel, ...anchor].join('#');
+    const shown = label === target ? next : label === file ? rel : label;
+    return `[${shown}](${next})`;
   });
 }
 
