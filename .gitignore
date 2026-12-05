@@ -53,7 +53,7 @@ vitest.config.*.timestamp*
 
 __screenshots__/
 
-# aios:start — managed by Vectora Kit; edit outside this block
+# vectora-kit:start — managed by Vectora Kit; edit outside this block
 # Secrets
 .env
 .env.*
@@ -65,11 +65,11 @@ __screenshots__/
 .claude/agents/
 .codex/agents/
 .opencode/agent/
-.cursor/rules/aios.mdc
-.windsurf/rules/aios.md
+.cursor/rules/vectora-kit.mdc
+.windsurf/rules/vectora-kit.md
 # Runtime run state (npm run org)
 .runs/
-# aios:end
+# vectora-kit:end
 test-results/
 
 # Local data of a dev VECTORA instance (API tokens etc.)

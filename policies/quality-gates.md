@@ -24,6 +24,7 @@ Every change passes the same gates locally and in CI. The single source is [qual
 | Formatting | formatting | pre-merge | command | not configured — the project adds its formatter |
 | Type check | lint | pre-merge | command | not configured |
 | Project tests | tests | pre-merge | command | not configured |
+| Screenshot tests | tests | pre-merge | command | not configured, optional — a project with screenshot tests adds their command; see `visual-regression-testing` |
 | Architecture rules (dependency direction) | architecture | pre-merge | command | not configured — see `clean-architecture` |
 | Secret scanning | security | pre-merge | command | not configured — see `secrets-management` |
 | Dependency audit | security | pre-merge | command | not configured |

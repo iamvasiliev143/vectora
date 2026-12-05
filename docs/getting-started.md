@@ -32,7 +32,7 @@ The `core` profile loads 20 generalist agents. For a web product:
 npm run setup:ai -- --profile web-product
 ```
 
-Profiles are files in `.agents/profiles/` ([list](installation.md#profiles)); the project picks one in `.aios.yml` (`agents.profile`). `full` loads all 37 agents.
+Profiles are files in `.agents/profiles/` ([list](installation.md#profiles)); the project picks one in `vectora-kit.yml` (`agents.profile`). `full` loads all 37 agents.
 
 ## 4. Give the organization a first task
 

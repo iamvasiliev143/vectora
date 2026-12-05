@@ -27,6 +27,8 @@ A third-party skill is data until intake is complete. Nothing from it is run or 
 2. **Adaptation.** The method is useful, but the text does not fit. The skill is written anew in English following the repository's skill structure, tied to the repository's documents and ADRs. The source and author are not mentioned in the text, and the text is not copied.
 3. **Rejection.** The reason is recorded in the intake report.
 
+Official framework skills that ship with Vectora Kit itself go through the same intake but are recorded in `.agents/vendor-skills.lock.json` instead, with two extra fields: `stack` (the `vectora-kit.yml` technologies that link the skill) and `agents` (who uses it), plus a `license` path in `.agents/vendor-licenses/`. `vectora-kit update` keeps them current; `skills:link` links one only when the project stack names it; a project pin of the same name in `skills-lock.json` wins ([ADR 0014](../../../../docs/framework/adr/0014-vendor-skills-and-stack-mcp-servers.md), [intake report](../../../../docs/framework/vendor-skills.md)).
+
 MIT, Apache-2.0 and similar licenses require keeping the copyright notice when copying text. An as-is skill is copied together with the license or notice file from the source. An adapted skill does not copy text, so it does not need the notice.
 
 ## Skill folder hash

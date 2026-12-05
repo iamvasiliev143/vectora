@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of quality gates. kind=command runs '<package manager> run <script>' (npm-style args allowed: 'brain -- check'; the package manager is detected, scripts/lib/package-manager.mjs); kind=manual is an evidence gate listed for the handoff or release record. command=null means not configured: reported as NOT CONFIGURED, fails only with --strict. Explained in policies/quality-gates.md. frameworkOnly gates run only in the framework source repository. .aios.yml quality.strict: true makes --strict the default.",
+  "$comment": "Single source of quality gates. kind=command runs '<package manager> run <script>' (npm-style args allowed: 'brain -- check'; the package manager is detected, scripts/lib/package-manager.mjs); kind=manual is an evidence gate listed for the handoff or release record. command=null means not configured: reported as NOT CONFIGURED, fails only with --strict. Explained in policies/quality-gates.md. frameworkOnly gates run only in the framework source repository. vectora-kit.yml quality.strict: true makes --strict the default.",
   "gates": [
     {
       "id": "docs-links",
@@ -105,6 +105,15 @@
       "id": "architecture-rules",
       "name": "Architecture rules",
       "category": "architecture",
+      "stage": "pre-merge",
+      "kind": "command",
+      "command": null,
+      "required": false
+    },
+    {
+      "id": "visual-regression",
+      "name": "Screenshot tests",
+      "category": "tests",
       "stage": "pre-merge",
       "kind": "command",
       "command": null,

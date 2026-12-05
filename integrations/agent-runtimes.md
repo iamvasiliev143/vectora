@@ -1,6 +1,6 @@
 # Agent runtimes
 
-The canonical sources are runtime-neutral; `npm run setup:ai` generates files for the runtimes listed in `.aios.yml` (`runtimes`). Adapters: [scripts/lib/runtimes.mjs](../scripts/lib/runtimes.mjs); all runtimes and what each gets — [installation](../docs/installation.md#runtimes); support status — [compatibility](../docs/compatibility.md).
+The canonical sources are runtime-neutral; `npm run setup:ai` generates files for the runtimes listed in `vectora-kit.yml` (`runtimes`). Adapters: [scripts/lib/runtimes.mjs](../scripts/lib/runtimes.mjs); all runtimes and what each gets — [installation](../docs/installation.md#runtimes); support status — [compatibility](../docs/compatibility.md).
 
 Claude Code and Codex in detail:
 

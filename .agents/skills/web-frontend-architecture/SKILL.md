@@ -1,6 +1,6 @@
 ---
 name: web-frontend-architecture
-description: Frontend architecture — rendering modes (CSR, SSR, SSG, streaming, islands), routing and code splitting, state categories (server, URL, local, global), design systems, performance budgets (Core Web Vitals), micro-frontends trade-offs, security (XSS, CSP). Use to structure frontends or choose rendering approaches (frontend architecture, SSR, code splitting, Core Web Vitals, design system).
+description: Frontend architecture — rendering modes (CSR, SSR, SSG, streaming, islands), routing and code splitting, state categories (server, URL, local, global), performance budgets (Core Web Vitals), micro-frontends trade-offs, security (XSS, CSP). Use to structure frontends or choose rendering approaches (frontend architecture, SSR, code splitting, Core Web Vitals).
 metadata:
   category: languages-frameworks
 ---
@@ -13,7 +13,7 @@ Structure frontends for performance, maintainability and safety.
 
 **Use when:** new frontends or major frontend restructuring.
 
-**Not for:** single components.
+**Not for:** single components; tokens and the component library (`design-system`).
 
 ## Inputs
 

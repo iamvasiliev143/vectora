@@ -41,7 +41,7 @@ flowchart TB
 | Methods | How is each kind of work done, step by step? | [skills](catalog/skills.md), [workflows](../workflows/README.md), [playbooks](../playbooks/README.md), [templates](../templates/README.md), [checklists](../checklists/README.md), [standards](../standards/README.md), [prompts](../prompts/README.md) |
 | Memory | What did we decide and learn? | [project-brain/](../project-brain/README.md), [ADRs](adr/README.md), [RFCs](rfc/README.md), [glossary](glossary.md) |
 | Runtime | How does a task move: routing, planning, context, run state, review, evaluation? | [runtime/](../runtime/README.md) |
-| Distribution | How does the framework get into a project and stay updated without overwriting it? | [installation](installation.md), `.aios.yml`, `.aios/lock.json` |
+| Distribution | How does the framework get into a project and stay updated without overwriting it? | [installation](installation.md), `vectora-kit.yml`, `vectora-kit/lock.json` |
 | Tooling | How is consistency enforced automatically? | [scripts/](../scripts/README.md), [evals/](../evals/README.md) |
 
 ## Data flow: from canonical files to running agents
@@ -68,7 +68,7 @@ flowchart LR
 | Path | Purpose | README |
 | --- | --- | --- |
 | `AGENTS.md`, `CLAUDE.md` | Entry point for every agent: project part plus the Vectora Kit block | — |
-| `.aios.yml`, `.aios/lock.json` | Project configuration; installed framework version and file hashes | [installation](installation.md) |
+| `vectora-kit.yml`, `vectora-kit/lock.json` | Project configuration; installed framework version and file hashes | [installation](installation.md) |
 | `.agents/agents/` | Canonical agents (schema: [templates/agent.md](../templates/agent.md)) | [catalog](catalog/agents.md) |
 | `.agents/skills/` | Canonical skills (schema: [templates/skill.md](../templates/skill.md)) | [catalog](catalog/skills.md) |
 | `.agents/agent-preamble.md`, `.agents/org.config.json` | Shared agent rules; departments, categories, profiles | — |

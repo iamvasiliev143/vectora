@@ -1,0 +1,107 @@
+{
+  "$comment": "Third-party skills shipped with Vectora Kit, taken in as is (docs/framework/adr/0014-vendor-skills-and-stack-mcp-servers.md, intake report: docs/framework/vendor-skills.md). Each is linked only when the project stack (vectora-kit.yml) names one of its \"stack\" entries. A project pin in skills-lock.json wins over an entry here. Do not edit by hand: re-run the intake.",
+  "version": 1,
+  "skills": {
+    "angular-developer": {
+      "source": "angular/skills",
+      "sourceType": "github",
+      "skillPath": "angular-developer/SKILL.md",
+      "commit": "a82dec786bb965230c2a2a9ba911d74424a62952",
+      "computedHash": "900bf1e588493bff4fd75d385820906c48a5f18ef0b7e11e0b53d23f3ccc0a86",
+      "license": ".agents/vendor-licenses/angular.txt",
+      "licenseSource": "angular/angular@d4133cac9fcb455a13f1be3facb94e20670c8b0d:LICENSE (angular/skills is built from skills/dev-skills of that commit, per its BUILD_INFO)",
+      "stack": [
+        "angular"
+      ],
+      "agents": [
+        "frontend-engineer"
+      ]
+    },
+    "nestjs-feature": {
+      "source": "nestjs/agent-skills",
+      "sourceType": "github",
+      "skillPath": "plugins/nestjs/skills/nestjs-feature/SKILL.md",
+      "commit": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+      "computedHash": "8831f1049023a69412b23ed5680525f56855ceb911085d9790042e2dbd8e7e78",
+      "license": ".agents/vendor-licenses/nestjs.txt",
+      "stack": [
+        "nestjs"
+      ],
+      "agents": [
+        "backend-engineer",
+        "api-engineer"
+      ]
+    },
+    "nestjs-testing": {
+      "source": "nestjs/agent-skills",
+      "sourceType": "github",
+      "skillPath": "plugins/nestjs/skills/nestjs-testing/SKILL.md",
+      "commit": "530e2fcc8fc9b02124e3d2445eca8cdb0195cd3f",
+      "computedHash": "8fe4c16f00372cb49e98296db2eb029b473065a83492062e781004f9eccc17d5",
+      "license": ".agents/vendor-licenses/nestjs.txt",
+      "stack": [
+        "nestjs"
+      ],
+      "agents": [
+        "backend-engineer",
+        "api-engineer"
+      ]
+    },
+    "next-cache-components-optimizer": {
+      "source": "vercel/next.js",
+      "sourceType": "github",
+      "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
+      "commit": "0b5feeea1b98667a3c8872d5c4a1aceebc317c7f",
+      "computedHash": "fb37bb1709345039ee9e172ad97df5e80d49c6066f57ba00fb80e660fac3a85f",
+      "license": ".agents/vendor-licenses/nextjs.txt",
+      "stack": [
+        "nextjs"
+      ],
+      "agents": [
+        "frontend-engineer"
+      ]
+    },
+    "next-partial-prefetching-optimizer": {
+      "source": "vercel/next.js",
+      "sourceType": "github",
+      "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
+      "commit": "0b5feeea1b98667a3c8872d5c4a1aceebc317c7f",
+      "computedHash": "c4d4d98b669a36694762293387d9a14a4242daa025453a21d766311e5eda759e",
+      "license": ".agents/vendor-licenses/nextjs.txt",
+      "stack": [
+        "nextjs"
+      ],
+      "agents": [
+        "frontend-engineer"
+      ]
+    },
+    "next-performance": {
+      "source": "vercel/next.js",
+      "sourceType": "github",
+      "skillPath": "skills/next-performance/SKILL.md",
+      "commit": "0b5feeea1b98667a3c8872d5c4a1aceebc317c7f",
+      "computedHash": "2fb210201ecac38fa78da58ddeab7df296212f9522426ab4f69a010521c33123",
+      "license": ".agents/vendor-licenses/nextjs.txt",
+      "stack": [
+        "nextjs"
+      ],
+      "agents": [
+        "frontend-engineer"
+      ]
+    },
+    "svelte-core-bestpractices": {
+      "source": "sveltejs/ai-tools",
+      "sourceType": "github",
+      "skillPath": "tools/skills/svelte-core-bestpractices/SKILL.md",
+      "commit": "5c3ad9bac30f332e3e539d0a36a2c7822c44def2",
+      "computedHash": "32070b91f54f92dba3f6e1739d82bf944c14e7a4a75cfe609a59bf1117c34338",
+      "license": ".agents/vendor-licenses/svelte.txt",
+      "stack": [
+        "svelte"
+      ],
+      "agents": [
+        "frontend-engineer"
+      ]
+    }
+  }
+}

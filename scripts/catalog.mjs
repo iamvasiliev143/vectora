@@ -92,13 +92,30 @@ function skillsCatalog() {
       out.push(`| ${skillLink(s.id)} | ${cell(short)} | ${(usedBy.get(s.id) ?? []).map((x) => `\`${x}\``).join(', ')} |`);
     }
   }
-  if (external.length) {
-    out.push('', '## Third-party skills', '', 'Taken in as is and pinned in `skills-lock.json`; always linked.', '', '| Skill | What it covers | Source |', '| --- | --- | --- |');
-    for (const s of external) {
-      const d = String(s.meta.description ?? '').replace(/\s+/g, ' ').trim();
-      const short = d.length > 180 ? `${d.slice(0, 177).replace(/\s+\S*$/, '')}…` : d;
-      out.push(`| ${skillLink(s.id)} | ${cell(short)} | ${cell(s.external.source ?? '')} |`);
+  const vendor = external.filter((s) => s.external.vendor);
+  const pinned = external.filter((s) => !s.external.vendor);
+  const describe = (s) => {
+    const d = String(s.meta.description ?? '').replace(/\s+/g, ' ').trim();
+    return cell(d.length > 180 ? `${d.slice(0, 177).replace(/\s+\S*$/, '')}…` : d);
+  };
+  if (vendor.length) {
+    out.push(
+      '',
+      '## Official framework skills',
+      '',
+      `Skills: ${vendor.length}. Taken in as is from the framework vendors and shipped in \`.agents/vendor-skills.lock.json\` ([ADR 0014](../framework/adr/0014-vendor-skills-and-stack-mcp-servers.md), [intake report](../framework/vendor-skills.md)). A skill is linked only when the project's \`vectora-kit.yml\` stack names one of its technologies.`,
+      '',
+      '| Skill | What it covers | Stack | Used by | Source |',
+      '| --- | --- | --- | --- | --- |',
+    );
+    const order = (s) => `${s.external.stack?.[0] ?? ''} ${s.id}`;
+    for (const s of [...vendor].sort((a, b) => order(a).localeCompare(order(b)))) {
+      out.push(`| ${skillLink(s.id)} | ${describe(s)} | ${list(s.external.stack).map((t) => `\`${t}\``).join(', ')} | ${list(s.external.agents).map((x) => `\`${x}\``).join(', ')} | ${cell(s.external.source ?? '')} |`);
     }
+  }
+  if (pinned.length) {
+    out.push('', '## Third-party skills', '', 'Taken in as is and pinned in `skills-lock.json`; always linked.', '', '| Skill | What it covers | Source |', '| --- | --- | --- |');
+    for (const s of pinned) out.push(`| ${skillLink(s.id)} | ${describe(s)} | ${cell(s.external.source ?? '')} |`);
   }
   return `${out.join('\n')}\n`;
 }

@@ -1,6 +1,7 @@
-// Installation manifest (aios.manifest.json): classifies repository paths as managed, seed, block or excluded.
+// Installation manifest (vectora-kit/manifest.json): classifies repository paths as managed, seed, block or excluded.
 // Used by the installer (bin/vectora-kit.mjs) and by check:framework (framework files must be self-contained).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { MANIFEST_FILE } from './kit-files.mjs';
 import { join, relative, sep } from 'node:path';
 
 export function globToRegExp(pattern) {
@@ -20,7 +21,7 @@ export function globToRegExp(pattern) {
 }
 
 export function loadManifest(root) {
-  const file = join(root, 'aios.manifest.json');
+  const file = join(root, MANIFEST_FILE);
   if (!existsSync(file)) return null;
   const m = JSON.parse(readFileSync(file, 'utf8'));
   const compile = (list) => list.map((g) => [g, globToRegExp(g)]);
@@ -37,7 +38,7 @@ export function classify(manifest, path) {
   return 'project';
 }
 
-const SKIP = new Set(['.git', 'node_modules', '.runs', '.aios']);
+const SKIP = new Set(['.git', 'node_modules', '.runs', '.aios']); // .aios: pre-3.0 install state
 
 // All files of the framework source by class: { managed: [...], seed: [...] } (posix paths).
 export function frameworkFiles(root, manifest) {

@@ -1,11 +1,11 @@
 // Runtime adapters: generate agent files for each enabled runtime from the canonical sources.
-// Enabled runtimes come from .aios.yml `runtimes` (default: claude, codex). Every generated file carries
+// Enabled runtimes come from vectora-kit.yml `runtimes` (default: claude, codex). Every generated file carries
 // MARKER; stale generated files are removed, files without the marker (the user's own) are never touched.
 //   claude   → .claude/agents/<id>.md            subagents (read-only agents lose edit tools)
 //   codex    → .codex/agents/<id>.toml           agents
 //   opencode → .opencode/agent/<id>.md           subagents (read-only agents: write/edit disabled)
-//   cursor   → .cursor/rules/aios.mdc            always-on rule: rules, project context, roster
-//   windsurf → .windsurf/rules/aios.md           always-on rule
+//   cursor   → .cursor/rules/vectora-kit.mdc     always-on rule: rules, project context, roster
+//   windsurf → .windsurf/rules/vectora-kit.md    always-on rule
 //   copilot  → .github/copilot-instructions.md   repository instructions (written only if absent or generated)
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -61,7 +61,7 @@ function removeIfGenerated(file) {
 
 export function projectContext(project, pm = 'npm') {
   if (!project) return '';
-  const lines = ['## Project context', '', 'From `.aios.yml` — the project these rules serve.', ''];
+  const lines = ['## Project context', '', 'From `vectora-kit.yml` — the project these rules serve.', ''];
   if (project.project?.name) lines.push(`- Project: ${project.project.name}${project.project.type ? ` (${project.project.type})` : ''}`);
   if (project.project?.description) lines.push(`- About: ${project.project.description}`);
   for (const [layer, tech] of Object.entries(project.stack ?? {})) lines.push(`- ${layer}: ${(Array.isArray(tech) ? tech : [tech]).join(', ')}`);
@@ -91,7 +91,7 @@ export function generateRuntimes(root, { agents, skills, config, runtimes, pream
     ].join('\n');
 
   const unknown = [...runtimes].filter((r) => !RUNTIMES.includes(r));
-  if (unknown.length) throw new Error(`.aios.yml runtimes: unknown ${unknown.join(', ')} (known: ${RUNTIMES.join(', ')})`);
+  if (unknown.length) throw new Error(`vectora-kit.yml runtimes: unknown ${unknown.join(', ')} (known: ${RUNTIMES.join(', ')})`);
 
   if (runtimes.has('claude')) {
     const files = {};
@@ -139,10 +139,12 @@ export function generateRuntimes(root, { agents, skills, config, runtimes, pream
   ].join('\n');
 
   const single = {
-    cursor: [join(root, '.cursor', 'rules', 'aios.mdc'), `---\ndescription: Vectora Kit — organization rules and agent roster\nglobs:\nalwaysApply: true\n---\n\n${rule}`],
-    windsurf: [join(root, '.windsurf', 'rules', 'aios.md'), `---\ntrigger: always_on\n---\n\n${rule}`],
+    cursor: [join(root, '.cursor', 'rules', 'vectora-kit.mdc'), `---\ndescription: Vectora Kit — organization rules and agent roster\nglobs:\nalwaysApply: true\n---\n\n${rule}`],
+    windsurf: [join(root, '.windsurf', 'rules', 'vectora-kit.md'), `---\ntrigger: always_on\n---\n\n${rule}`],
     copilot: [join(root, '.github', 'copilot-instructions.md'), rule],
   };
+  // Rule files generated before 3.0 under the old name.
+  for (const legacy of [join(root, '.cursor', 'rules', 'aios.mdc'), join(root, '.windsurf', 'rules', 'aios.md')]) removeIfGenerated(legacy);
   for (const [name, [file, content]] of Object.entries(single)) {
     if (runtimes.has(name)) {
       if (writeSingle(file, content)) written.push(file.slice(root.length + 1).replace(/\\/g, '/'));

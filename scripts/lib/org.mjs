@@ -1,6 +1,7 @@
 // Shared model of the AI organization: frontmatter parsing, loading agents and skills,
 // organization config and activation profiles. Used by sync-agents, link-agent-skills,
 // catalog, validate-framework, brain and gates. No external dependencies.
+import { configFile, profileFromEnv } from './kit-files.mjs';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseYaml } from './yaml.mjs';
@@ -162,7 +163,7 @@ const DEFAULT_CONFIG = {
 };
 
 // Organization config (.agents/org.config.json) + profiles (.agents/profiles/*.json, file name = profile name)
-// + project config (.aios.yml). Profiles in the folder override same-named profiles in the config file.
+// + project config (vectora-kit.yml). Profiles in the folder override same-named profiles in the config file.
 export function loadConfig(root) {
   const file = join(root, '.agents', 'org.config.json');
   const raw = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
@@ -176,25 +177,26 @@ export function loadConfig(root) {
   return { ...DEFAULT_CONFIG, ...raw, profiles, file: existsSync(file) ? file : null, project: loadProjectConfig(root) };
 }
 
-// Project config: .aios.yml at the repository root (project, stack, agents, memory, quality, runtimes).
+// Project config: vectora-kit.yml at the repository root (project, stack, agents, memory, quality, runtimes);
+// the pre-3.0 .aios.yml is read with a warning (scripts/lib/kit-files.mjs).
 export function loadProjectConfig(root) {
-  const file = join(root, '.aios.yml');
-  if (!existsSync(file)) return null;
+  const name = configFile(root);
+  if (!name) return null;
   try {
-    return parseYaml(readFileSync(file, 'utf8'));
+    return parseYaml(readFileSync(join(root, name), 'utf8'));
   } catch (e) {
-    throw new Error(`.aios.yml: ${e.message}`);
+    throw new Error(`${name}: ${e.message}`);
   }
 }
 
-// Profile resolution order: --profile <name> argument, AI_ORG_PROFILE variable, .aios.yml agents.profile,
+// Profile resolution order: --profile <name> argument, VECTORA_PROFILE variable, vectora-kit.yml agents.profile,
 // the organization default.
 export function profileName(config, argv = process.argv, env = process.env) {
   const i = argv.indexOf('--profile');
   if (i !== -1 && argv[i + 1]) return argv[i + 1];
   const eq = argv.find((a) => a.startsWith('--profile='));
   if (eq) return eq.slice('--profile='.length);
-  return env.AI_ORG_PROFILE || config.project?.agents?.profile || config.profile;
+  return profileFromEnv(env) || config.project?.agents?.profile || config.profile;
 }
 
 // The agent that now owns the zone of a removed agent (org.config "retiredAgents", ADR 0009); other ids are returned

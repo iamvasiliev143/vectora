@@ -25,6 +25,7 @@ skills:
   - regression-testing
   - contract-testing
   - e2e-testing
+  - visual-regression-testing
   - github-actions
   - compatibility-testing
   - accessibility
@@ -53,6 +54,7 @@ Prove with tests that acceptance criteria are met and stay met.
 - Regression management: risk-based regression suite selection, impact analysis from diffs, regression packs per release, bisecting regressions to the commit, keeping fixed bugs fixed with permanent tests.
 - Compatibility testing: browser, device, OS and version matrices, API backward compatibility with old clients, data format compatibility, locale and timezone variants.
 - Exploratory testing: charter-based sessions, heuristics (SFDPOT, tours), edge cases and unexpected flows, usability and consistency issues, bug reports with exact reproduction steps.
+- Visual regression testing: screenshot tests of component states and key screens, deterministic rendering, baseline review and flaky snapshot triage.
 - Accessibility testing: WCAG 2.2 AA conformance, automated checks (axe), keyboard and screen reader testing, color contrast, focus management, accessible names, reports with success criteria references.
 
 **Out of scope**

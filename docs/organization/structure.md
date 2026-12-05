@@ -4,7 +4,7 @@ How the AI organization is laid out: departments, who leads each, how requests a
 
 ## Principles
 
-1. **Humans own vision and final approval.** Product vision, strategy, spending, accepting ADRs, merging and releasing stay with humans ([approval matrix](../../policies/approval-matrix.md)). Everything else can be delegated to agents within their [autonomy level](../../policies/autonomy-levels.md).
+1. **Humans own vision and final approval.** Product vision, strategy, spending, accepting ADRs, merging and the release decision stay with humans; an agent publishes a release only on the release owner's explicit instruction ([approval matrix](../../policies/approval-matrix.md)). Everything else can be delegated to agents within their [autonomy level](../../policies/autonomy-levels.md).
 2. **One zone, one owner.** Each agent owns one zone (files, result type, roles). Requested roles that overlap are consolidated into one agent; the [role index](../catalog/agents.md#role-index) shows which agent serves which role.
 3. **Author ≠ reviewer.** Every result is reviewed by a different agent in a fresh session. Reviewers, auditors and decision agents are read-only.
 4. **Major decisions are collective.** Architecture, engineering-wide, security and release decisions go through [councils](councils.md), never through one agent.
@@ -78,9 +78,9 @@ The main session (or any coordinator) routes with the [`orchestration` skill](..
 
 All canonical agents are validated on every check, but only the agents of the **active profile** are generated into `.claude/agents/` and `.codex/agents/`, and only their skills are linked into `.claude/skills/`. Every loaded agent and skill description sits in each session's context, so the profile is the context budget ([ADR 0002](../framework/adr/0002-activation-profiles.md)).
 
-- Profiles are files in `.agents/profiles/<name>.json`: by tier, by department, or by explicit agent list, minus exclusions ([shipped profiles](../installation.md#profiles)). The project chooses one in `.aios.yml` (`agents.profile`) and may add agents (`agents.extra`) or let its declared stack add them (`auto_stack`, mapping in `stackAgents` of [.agents/org.config.json](../../.agents/org.config.json)).
+- Profiles are files in `.agents/profiles/<name>.json`: by tier, by department, or by explicit agent list, minus exclusions ([shipped profiles](../installation.md#profiles)). The project chooses one in `vectora-kit.yml` (`agents.profile`) and may add agents (`agents.extra`) or let its declared stack add them (`auto_stack`, mapping in `stackAgents` of [.agents/org.config.json](../../.agents/org.config.json)).
 - The default profile `core` activates one generalist per zone; `full` activates the whole organization; `solo-dev`, `startup`, `web-product`, `ai-product`, `ai-company`, `game-dev`, `fintech`, `platform` and `enterprise` fit typical teams.
-- Switch per run: `npm run setup:ai -- --profile full` or `AI_ORG_PROFILE=full npm run setup:ai`; switch permanently in `.aios.yml`.
+- Switch per run: `npm run setup:ai -- --profile full` or `VECTORA_PROFILE=full npm run setup:ai`; switch permanently in `vectora-kit.yml`.
 - **Fallback rule:** every `extended` agent names a `core` fallback. When a workflow step names an inactive agent, the orchestrator uses the fallback (which carries the closest skills) or proposes activating the specialist.
 
 ## Escalation chain

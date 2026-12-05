@@ -4,7 +4,7 @@ Official agent skills for the chosen stack, taken in on 2026-12-01 through the V
 
 | Skill | Source @ commit | License | Decision | Reason |
 | --- | --- | --- | --- | --- |
-| `angular-developer` | `angular/angular` `skills/dev-skills/angular-developer` @ `99535e1` | MIT (Google) | pinned | Official, current Angular. Overlaps the Vectora Kit `angular` skill, which stays as the short method; this one is the reference. |
+| `angular-developer` | `angular/angular` `skills/dev-skills/angular-developer` @ `99535e1` | MIT (Google) | pinned | Official, current Angular. Since Vectora Kit 3.0 it replaces the framework `angular` skill; this project pin wins over the copy in `.agents/vendor-skills.lock.json`. |
 | `nestjs` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned, replaces the Vectora Kit `nestjs` skill | Official, written for NestJS 12. Mentions NestJS Observe — overridden by the telemetry invariant in `AGENTS.md`. |
 | `nestjs-feature` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned | Endpoints with Zod / Standard Schema validation — matches `packages/contracts`. Its structure reference recommends Observe — overridden as above. |
 | `nestjs-testing` | `nestjs/agent-skills` @ `530e2fc` | MIT | pinned | Vitest in ESM projects — matches the server setup. |

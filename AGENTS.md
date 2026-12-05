@@ -85,7 +85,7 @@ Violating any invariant is a blocker.
 - Definition of Done: acceptance criteria met, API and UI integrated, permissions tested, audit in place, contracts updated, a11y checked, docs updated.
 
 <!-- prettier-ignore-start -->
-<!-- aios:start — managed by Vectora Kit; edit outside this block -->
+<!-- vectora-kit:start — managed by Vectora Kit; edit outside this block -->
 ## Vectora Kit
 
 This repository runs an AI engineering organization: agents with skills, workflows, councils, Project Brain, a runtime and quality gates. Humans own product vision and final approval; everything else is delegated to agents within their autonomy level. Overview — [docs/concepts.md](docs/concepts.md); installation and commands — [docs/installation.md](docs/installation.md).
@@ -127,7 +127,7 @@ Before handing off work — `npm run check` (pre-merge [quality gates](policies/
 Violating any invariant is a blocker. Project-specific invariants live in the project part of this file, outside this block.
 
 - New dependencies, infrastructure, external services and MCP servers — only via an ADR.
-- No agent merges, releases, deploys or acts on production; humans do ([autonomy levels](policies/autonomy-levels.md)).
+- No agent merges, deploys or acts on production; humans do. The release decision is a human's; an agent publishes a release only on the release owner's explicit instruction for that release ([autonomy levels](policies/autonomy-levels.md#release-on-instruction)).
 - Quality gates are never disabled or weakened to make a change pass.
 
 ### Restrictions
@@ -139,5 +139,5 @@ Violating any invariant is a blocker. Project-specific invariants live in the pr
 ### Skills
 
 Before starting, read the `SKILL.md` of the relevant skill (`.agents/skills/<name>/SKILL.md`). All skills by category — [skill catalog](docs/catalog/skills.md). Process skills any session may need: `orchestration`, `project-brain`, `council-deliberation`, `decision-analysis`, `task-execution`, `product-requirements`, `delivery-planning`, `architecture-decisions`, `independent-code-review`, `independent-security-review`, `test-strategy`, `documentation`, `agent-engineering`, `skill-engineering`, `agent-evaluation`.
-<!-- aios:end -->
+<!-- vectora-kit:end -->
 <!-- prettier-ignore-end -->
