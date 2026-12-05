@@ -171,7 +171,11 @@ test('Ctrl+K reopened mid-close still returns focus where it was', async ({
   // Close and reopen at once, while the first dialog is still animating out.
   await page.keyboard.press('Control+k');
   await page.keyboard.press('Control+k');
-  await expect(dialog.getByLabel('Type a command')).toBeFocused();
+  // The closing dialog keeps its field focused until it leaves the DOM: wait for the new one,
+  // or Escape lands on the old dialog and the new one stays open.
+  await expect(
+    page.locator('tui-dialog:not(.tui-leave)').getByLabel('Type a command'),
+  ).toBeFocused();
   await page.keyboard.press('Escape');
 
   await expect(page.locator('tui-dialog')).toHaveCount(0);
