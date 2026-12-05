@@ -12,8 +12,8 @@ LICENSE
 
 # Vectora Kit (managed by vectora-kit update; formatted upstream)
 .agents/
-.aios/
-.aios.yml
+vectora-kit/
+vectora-kit.yml
 .claude/
 .codex/
 checklists/

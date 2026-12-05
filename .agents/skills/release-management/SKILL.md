@@ -39,7 +39,7 @@ Ship releases predictably with verified readiness and recorded history.
    Done when every gate has a result.
 3. **Go/no-go.** Prepare the package for the Release Council: evidence, risks, rollback.
    Done when the council can decide from the package.
-4. **Record.** After release: verification results, notes published (by humans), record in `project-brain/releases/`.
+4. **Record.** After release: verification results, notes published (by a human, or by an agent on the release owner's explicit instruction — `policies/autonomy-levels.md`), record in `project-brain/releases/`.
    Done when history is complete.
 
 ## Best practices

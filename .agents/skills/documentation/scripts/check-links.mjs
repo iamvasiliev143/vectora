@@ -31,13 +31,14 @@ const EXCLUDED_DIRS = new Set([
   '.vscode',
 ]);
 
-// Third-party skills pinned in skills-lock.json are kept exactly as their source ships them (links to sibling
-// skills that were not taken in included), so their folders are not checked.
+// Third-party skills (pinned in skills-lock.json or shipped in .agents/vendor-skills.lock.json) are kept exactly as
+// their source ships them (links to sibling skills that were not taken in included), so their folders are not checked.
 function lockedSkillDirs() {
-  const lockFile = join(ROOT, 'skills-lock.json');
-  if (!existsSync(lockFile)) return new Set();
-  const skills = JSON.parse(readFileSync(lockFile, 'utf8')).skills ?? {};
-  return new Set(Object.keys(skills).map((id) => resolve(ROOT, '.agents', 'skills', id)));
+  const ids = [];
+  for (const lockFile of [join(ROOT, 'skills-lock.json'), join(ROOT, '.agents', 'vendor-skills.lock.json')]) {
+    if (existsSync(lockFile)) ids.push(...Object.keys(JSON.parse(readFileSync(lockFile, 'utf8')).skills ?? {}));
+  }
+  return new Set(ids.map((id) => resolve(ROOT, '.agents', 'skills', id)));
 }
 const LOCKED_SKILL_DIRS = lockedSkillDirs();
 

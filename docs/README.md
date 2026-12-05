@@ -25,10 +25,10 @@
 - [Connecting agents over MCP](mcp.md) — tokens, Claude Code and Codex setup, security defaults.
 - [Third-party skills intake](skills-intake.md) — which vendor skills are pinned, rejected or deferred, and why.
 
-<!-- aios:start — managed by Vectora Kit; edit outside this block -->
+<!-- vectora-kit:start — managed by Vectora Kit; edit outside this block -->
 ## Vectora Kit
 
-- [Installation, configuration and commands](installation.md) — `vectora-kit init`, `.aios.yml`, profiles, runtimes, updates.
+- [Installation, configuration and commands](installation.md) — `vectora-kit init`, `vectora-kit.yml`, profiles, runtimes, updates.
 - [Getting started](getting-started.md) — first task in fifteen minutes.
 - [Concepts](concepts.md) — agents, skills, profiles, workflows, councils, Project Brain, runtime, gates in one page.
 - [Framework architecture](architecture.md) — layers, data flow, repository layout, extension points.
@@ -40,4 +40,4 @@
 - [Metrics dictionary](organization/metrics.md) — KPI definitions for every agent.
 - [Framework decisions](framework/adr/README.md) — ADRs of Vectora Kit itself.
 - [Roadmap and future vision](roadmap.md) — where the framework goes next.
-<!-- aios:end -->
+<!-- vectora-kit:end -->

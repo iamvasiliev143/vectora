@@ -7,6 +7,7 @@
 //      prompts/…, framework docs/…, project-brain/…, evals/…, examples/…, integrations/…) in agents, skills, policies and
 //      framework documents point to existing files.
 // Exit code 1 — problems found.
+import { BLOCK_BODY_RE, HASH_BLOCK_BODY_RE } from './lib/kit-files.mjs';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { headings, loadAgents, loadConfig, section, successorOf } from './lib/org.mjs';
@@ -148,8 +149,8 @@ if (manifest) {
 
 // 6. This repository's .gitignore block equals the manifest (the installer writes the manifest version).
 if (manifest?.gitignore && existsSync(join(root, '.gitignore'))) {
-  const m = readFileSync(join(root, '.gitignore'), 'utf8').replace(/\r\n/g, '\n').match(/# aios:start[^\n]*\n([\s\S]*?)# aios:end/);
-  if (!m || m[1].trimEnd() !== manifest.gitignore.join('\n')) problems.push('.gitignore: the aios block differs from aios.manifest.json gitignore');
+  const m = readFileSync(join(root, '.gitignore'), 'utf8').replace(/\r\n/g, '\n').match(HASH_BLOCK_BODY_RE);
+  if (!m || m[1].trimEnd() !== manifest.gitignore.join('\n')) problems.push('.gitignore: the vectora-kit block differs from vectora-kit/manifest.json gitignore');
 }
 
 // Anchors available inside the Vectora Kit block of AGENTS.md and docs/README.md.
@@ -158,7 +159,7 @@ function blockAnchors() {
   for (const f of ['AGENTS.md', 'docs/README.md']) {
     const full = join(root, f);
     if (!existsSync(full)) continue;
-    const block = readFileSync(full, 'utf8').replace(/\r\n/g, '\n').match(/<!-- aios:start[^>]*-->([\s\S]*?)<!-- aios:end -->/);
+    const block = readFileSync(full, 'utf8').replace(/\r\n/g, '\n').match(BLOCK_BODY_RE);
     for (const h of block ? [...headings(block[1], 2), ...headings(block[1], 3)] : []) {
       out.push(`${f}#${h.toLowerCase().replace(/[^\p{L}\p{N} -]/gu, '').replace(/ /g, '-')}`);
     }

@@ -1,4 +1,4 @@
-// Minimal YAML subset for .aios.yml (no dependencies): nested maps by indentation, lists of scalars ("- x")
+// Minimal YAML subset for vectora-kit.yml (no dependencies): nested maps by indentation, lists of scalars ("- x")
 // or inline lists ("[a, b]"), strings, numbers, booleans, null and "#" comments. Anchors, multi-line strings,
 // lists of maps and flow maps are not supported — keep the project config simple.
 export function parseYaml(text) {

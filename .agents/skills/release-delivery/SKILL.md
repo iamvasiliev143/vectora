@@ -90,7 +90,7 @@ Cite evidence for every claim; list open questions separately.
 
 ## Out of scope
 
-- The launch decision, publishing and deploying to production — a human with authority; release planning — `delivery-planning` (`delivery-manager`).
+- The launch decision, publishing and deploying to production — a human with authority (an agent publishes a release only on the release owner's explicit instruction, `policies/autonomy-levels.md`); release planning — `delivery-planning` (`delivery-manager`).
 - Monitoring, alerts, incidents, backups and restore — `operations`.
 - Security review of dependencies and the supply chain — `independent-security-review` in a separate session.
 - Choosing build, CI and deployment tools — `architecture-decisions` and an ADR.

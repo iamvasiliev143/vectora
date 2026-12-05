@@ -1,5 +1,5 @@
 {
-  "$comment": "Organization config: departments, skill categories, default profile, stack-to-agent mapping. Profiles live in .agents/profiles/<name>.json; the project chooses one in .aios.yml (agents.profile). Override per run: --profile <name> or AI_ORG_PROFILE. retiredAgents: removed agent → its successor (docs/framework/adr/0009-minimal-agent-roster.md); old ids in .aios.yml and project workflows resolve to the successor with a warning. Rationale: docs/framework/adr/0002-activation-profiles.md.",
+  "$comment": "Organization config: departments, skill categories, default profile, stack-to-agent mapping. Profiles live in .agents/profiles/<name>.json; the project chooses one in vectora-kit.yml (agents.profile). Override per run: --profile <name> or VECTORA_PROFILE. retiredAgents: removed agent → its successor (docs/framework/adr/0009-minimal-agent-roster.md); old ids in vectora-kit.yml and project workflows resolve to the successor with a warning. Rationale: docs/framework/adr/0002-activation-profiles.md.",
   "profile": "core",
   "alwaysLinkSkills": [
     "orchestration",

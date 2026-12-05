@@ -11,6 +11,7 @@ roles:
 skills:
   - task-execution
   - mobile-development
+  - ui-design
   - accessibility
   - project-brain
 ---

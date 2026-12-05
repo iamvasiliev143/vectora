@@ -26,6 +26,8 @@ skills:
   - technical-debt-management
   - database-migrations
   - feature-flags
+  - design-system
+  - visual-regression-testing
   - dependency-management
   - supply-chain-security
   - semantic-versioning

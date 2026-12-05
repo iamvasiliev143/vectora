@@ -1,18 +1,47 @@
-// Third-party skills taken in as is (skill-engineering/references/external-intake.md): skills-lock.json records
-// each one with its source, commit and folder hash. Such a skill keeps its own format, so the organization's
-// skill schema does not apply to it; instead its folder must still match the recorded hash.
+// Third-party skills taken in as is (skill-engineering/references/external-intake.md). Two lock files record each
+// one with its source, commit and folder hash:
+// - skills-lock.json — skills the project pinned itself; always linked; `vectora-kit update` never writes into them;
+// - .agents/vendor-skills.lock.json — official framework skills shipped with Vectora Kit (ADR 0014); linked only when
+//   the project stack names one of the entry's `stack` values; updated with the framework.
+// Such a skill keeps its own format, so the organization's skill schema does not apply to it; instead its folder must
+// still match the recorded hash. A project pin wins over a vendor entry of the same name.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const LOCK_FILE = 'skills-lock.json';
+export const VENDOR_LOCK_FILE = '.agents/vendor-skills.lock.json';
 const SKIP_DIRS = new Set(['.git', '__pycache__', '__pypackages__']);
 
+const readLock = (file) => (existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).skills ?? {}) : {});
+
+// Skills the project pinned in skills-lock.json.
+export function loadProjectSkillsLock(root) {
+  return readLock(join(root, LOCK_FILE));
+}
+
+// Vendor skills shipped with the framework, each marked `vendor: true`.
+export function loadVendorSkillsLock(root) {
+  return Object.fromEntries(Object.entries(readLock(join(root, VENDOR_LOCK_FILE))).map(([id, e]) => [id, { ...e, vendor: true }]));
+}
+
+// Every third-party skill: vendor entries, overridden by the project's own pins.
 export function loadSkillsLock(root) {
-  const file = join(root, LOCK_FILE);
-  if (!existsSync(file)) return {};
-  const lock = JSON.parse(readFileSync(file, 'utf8'));
-  return lock.skills ?? {};
+  return { ...loadVendorSkillsLock(root), ...loadProjectSkillsLock(root) };
+}
+
+// Technologies the project declares in vectora-kit.yml `stack` (any layer), lower-cased.
+export function stackTechs(project) {
+  const stack = project?.stack ?? {};
+  return new Set(Object.values(stack).flatMap((v) => (Array.isArray(v) ? v : [v])).filter(Boolean).map((t) => String(t).toLowerCase()));
+}
+
+// Vendor skills for the declared stack (a pinned project copy of the same name is linked as a project pin instead).
+export function vendorSkillsForStack(root, techs) {
+  const pinned = loadProjectSkillsLock(root);
+  return Object.entries(loadVendorSkillsLock(root))
+    .filter(([id, e]) => !pinned[id] && (e.stack ?? []).some((t) => techs.has(String(t).toLowerCase())))
+    .map(([id]) => id);
 }
 
 function listFiles(dir, prefix = '') {

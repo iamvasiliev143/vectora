@@ -33,7 +33,7 @@ Every release candidate before go/no-go.
 
 ### Communication
 
-- [ ] Release notes drafted; humans publish them.
+- [ ] Release notes drafted; a human publishes them, or an agent on the release owner's explicit instruction ([release on instruction](../policies/autonomy-levels.md#release-on-instruction)).
 - [ ] Release Council record linked; human decision recorded.
 
 ## Evidence

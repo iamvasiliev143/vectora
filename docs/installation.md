@@ -25,47 +25,51 @@ bunx github:vectora-os/kit init
 
 The installed tooling detects the project's package manager (`packageManager` in `package.json`, then `devEngines.packageManager`, then the lockfile, otherwise npm): quality gates run project scripts through it; hints, task cards and generated agent files name it, e.g. `pnpm run check`, `pnpm run brain query "<topic>"` (pnpm, Yarn and Bun need no `--` before script arguments). The seeded `.github/workflows/ai-checks.yml` is built for it as well: package manager setup, dependency install from the lockfile, the Node version from `.nvmrc` or `.node-version`. The commands below use npm; substitute your package manager.
 
-`init` detects the stack (from `package.json` dependencies and files such as `Dockerfile`, `go.mod`, `project.godot`), picks a project type and profile, writes `.aios.yml`, installs the framework, and runs `npm run setup:ai`. Then:
+`init` detects the stack (from `package.json` dependencies and files such as `Dockerfile`, `go.mod`, `project.godot`), picks a project type and profile, writes `vectora-kit.yml`, installs the framework, and runs `npm run setup:ai`. For Angular, Next.js and Svelte it also adds the framework's official MCP server to `.mcp.json` and `.codex/config.toml` ([list](../integrations/mcp.md#servers-for-the-project-stack); skip with `--no-mcp`). Official framework skills are linked by the stack declared in `vectora-kit.yml` ([catalog](catalog/skills.md#official-framework-skills)). Then:
 
-1. Review `.aios.yml`.
+1. Review `vectora-kit.yml`.
 2. Fill in the project part of `AGENTS.md` (name, repository map, project invariants) and `project-brain/context/`.
 3. Configure the project gates (lint, tests, secret scan) in `policies/quality-gates.json`.
-4. Run `npm run check` and commit, including `.aios/lock.json`.
+4. Run `npm run check` and commit, including `vectora-kit/lock.json`.
 
 ### What gets installed
 
-The rules are in the framework's installation manifest (`aios.manifest.json`):
+The rules are in the framework's installation manifest (`vectora-kit/manifest.json`):
 
 | Class | Examples | On `update` |
 | --- | --- | --- |
-| **managed** — framework files | `.agents/`, `workflows/`, `playbooks/`, `templates/`, `checklists/`, `standards/`, `policies/`, `prompts/`, `runtime/`, `scripts/`, `evals/`, `integrations/`, framework docs in `docs/` | Replaced if you did not change them; if you did, yours is kept and the new version is written next to it as `<file>.aios-new` |
-| **seed** — project-owned starting points | `.aios.yml`, `docs/glossary.md`, `docs/adr/README.md`, `project-brain/context/*`, `.github/` workflow and PR template | Created once if missing, never touched again |
-| **blocks** — shared files | `AGENTS.md` and `docs/README.md` (a block between `aios:start`/`aios:end` markers), `.gitignore` (a marked block), `CLAUDE.md` (`@AGENTS.md` line), `package.json` (scripts), `.claude/settings.json` (deny rules) | Only the Vectora Kit part is refreshed; everything else in the file stays yours |
+| **managed** — framework files | `.agents/`, `workflows/`, `playbooks/`, `templates/`, `checklists/`, `standards/`, `policies/`, `prompts/`, `runtime/`, `scripts/`, `evals/`, `integrations/`, framework docs in `docs/` | Replaced if you did not change them; if you did, yours is kept and the new version is written next to it as `<file>.vectora-new` |
+| **seed** — project-owned starting points | `vectora-kit.yml`, `docs/glossary.md`, `docs/adr/README.md`, `project-brain/context/*`, `.github/` workflow and PR template | Created once if missing, never touched again |
+| **blocks** — shared files | `AGENTS.md` and `docs/README.md` (a block between `vectora-kit:start`/`vectora-kit:end` markers), `.gitignore` (a marked block), `CLAUDE.md` (`@AGENTS.md` line), `package.json` (scripts), `.claude/settings.json` (deny rules) | Only the Vectora Kit part is refreshed; everything else in the file stays yours |
 
-Existing files are never overwritten on `init`: a framework file that already exists with different content gets an `.aios-new` sibling. An npm script name that already exists (for example `check`) is installed as `aios:check`.
+Existing files are never overwritten on `init`: a framework file that already exists with different content gets an `.vectora-new` sibling. An npm script name that already exists (for example `check`) is installed as `vectora:check`.
 
 ## Update
 
 ```bash
 npx vectora-os/kit update        # from the latest framework version
-npx vectora-os/kit status        # installed version, files you changed, pending .aios-new merges
+npx vectora-os/kit status        # installed version, files you changed, pending .vectora-new merges
 ```
 
-`.aios/lock.json` records the installed version and a hash of every framework file as installed. On update, for each framework file:
+`vectora-kit/lock.json` records the installed version and a hash of every framework file as installed. On update, for each framework file:
 
 | Your file | New framework version | Result |
 | --- | --- | --- |
 | unchanged | changed | replaced |
 | changed by you | unchanged | kept |
-| changed by you | changed | kept; new version in `<file>.aios-new` to merge by hand |
+| changed by you | changed | kept; new version in `<file>.vectora-new` to merge by hand |
 | deleted by you | any | stays deleted |
 | unchanged | removed from the framework | deleted |
 
-`.aios.yml` belongs to the project and is not replaced. The one exception is a migration: when agents are merged ([ADR 0009](framework/adr/0009-minimal-agent-roster.md)), `update` renames them to their successors in `agents.extra` and lists each rename; comments and the rest of the file stay as they were.
+`vectora-kit.yml` belongs to the project and is not replaced. The one exception is a migration: when agents are merged ([ADR 0009](framework/adr/0009-minimal-agent-roster.md)), `update` renames them to their successors in `agents.extra` and lists each rename; comments and the rest of the file stay as they were.
 
-Merge `.aios-new` files with your editor or an agent (`skill-engineer` for skills, `agent-engineer` for agents), delete them, then run `npm run catalog && npm run setup:ai && npm run check`.
+### From a version before 3.0
 
-## Project configuration (`.aios.yml`)
+Before 3.0 the files had the old name "aios" ([ADR 0015](framework/adr/0015-vectora-kit-file-names.md)). `update` renames them: `.aios.yml` → `vectora-kit.yml`, `.aios/lock.json` → `vectora-kit/lock.json`, the `aios:start`/`aios:end` block markers → `vectora-kit:start`/`vectora-kit:end`, `<file>.aios-new` → `<file>.vectora-new`, and the npm script `aios:<name>` → `vectora:<name>`. `npm run setup:ai` replaces `.cursor/rules/aios.mdc` and `.windsurf/rules/aios.md`. Rename `AI_ORG_PROFILE` to `VECTORA_PROFILE` yourself, for example in CI. Until 4.0 the old names are still read, with a warning.
+
+Merge `.vectora-new` files with your editor or an agent (`skill-engineer` for skills, `agent-engineer` for agents), delete them, then run `npm run catalog && npm run setup:ai && npm run check`.
+
+## Project configuration (`vectora-kit.yml`)
 
 The single file that tells the organization about the project. Agents receive it as a **Project context** section; the runtime, gates and generators read it.
 
@@ -101,7 +105,7 @@ runtimes:                        # which agent runtimes get generated files
   - codex
 ```
 
-Profile precedence: `--profile` flag → `AI_ORG_PROFILE` → `.aios.yml agents.profile` → the organization default (`core`). The stack mapping lives in `stackAgents` of `.agents/org.config.json`.
+Profile precedence: `--profile` flag → `VECTORA_PROFILE` → `vectora-kit.yml agents.profile` → the organization default (`core`). The stack mapping lives in `stackAgents` of `.agents/org.config.json`.
 
 ## Profiles
 
@@ -130,8 +134,8 @@ Add your own by creating a file in `.agents/profiles/`; `npm run agents:check` v
 | `claude` | `.claude/agents/*.md`, `.claude/skills/*` links | Subagents; read-only agents lose edit tools |
 | `codex` | `.codex/agents/*.toml` | Codex also reads `AGENTS.md` |
 | `opencode` | `.opencode/agent/*.md` | Subagents; read-only agents get `write`/`edit` disabled; OpenCode also reads `AGENTS.md` |
-| `cursor` | `.cursor/rules/aios.mdc` | One always-on rule: operating rules, project context, agent roster |
-| `windsurf` | `.windsurf/rules/aios.md` | One always-on rule |
+| `cursor` | `.cursor/rules/vectora-kit.mdc` | One always-on rule: operating rules, project context, agent roster |
+| `windsurf` | `.windsurf/rules/vectora-kit.md` | One always-on rule |
 | `copilot` | `.github/copilot-instructions.md` | Written only if absent or previously generated |
 
 Generated files carry a marker; regeneration never deletes files without it. Support status per runtime — [compatibility](compatibility.md).
@@ -155,4 +159,4 @@ Generated files carry a marker; regeneration never deletes files without it. Sup
 
 ## Uninstall
 
-Delete the managed directories listed above, the Vectora Kit blocks (between the `aios` markers) and `.aios/`. Seed files are yours to keep.
+Delete the managed directories listed above, the Vectora Kit blocks (between the `vectora-kit` markers) and `vectora-kit/`. Seed files are yours to keep.

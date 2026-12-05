@@ -2,11 +2,11 @@
 
 ## Framework versions
 
-Vectora Kit follows [Semantic Versioning](https://semver.org/). The version is in the framework's `package.json` and in each installed project's `.aios/lock.json`; `vectora-kit status` compares them.
+Vectora Kit follows [Semantic Versioning](https://semver.org/). The version is in the framework's `package.json` and in each installed project's `vectora-kit/lock.json`; `vectora-kit status` compares them.
 
 | Change | Version bump |
 | --- | --- |
-| Breaking change to an installed contract: canonical agent or skill schema, `.aios.yml` keys, manifest classes, npm script names, runtime CLI commands, file locations | major |
+| Breaking change to an installed contract: canonical agent or skill schema, `vectora-kit.yml` keys, manifest classes, npm script names, runtime CLI commands, file locations | major |
 | New agents, skills, workflows, profiles, runtimes, commands; backward-compatible schema additions | minor |
 | Content fixes and clarifications, bug fixes in tooling | patch |
 

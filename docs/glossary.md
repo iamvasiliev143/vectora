@@ -11,7 +11,7 @@ Project terms. A new term is added here first and only then used in documents, c
 | Agent | An executable AI agent profile with one zone of responsibility, roles, skills, KPIs and a prompt template; canonical location — `.agents/agents/`. | [Agents](agents.md), [catalog](catalog/agents.md) |
 | Agent preamble | Operating rules shared by every agent, appended to generated agents; canonical location — `.agents/agent-preamble.md`. | [Preamble](../.agents/agent-preamble.md) |
 | Vectora Kit | This framework: an installable operating system for AI-native engineering in any repository (agents, skills, workflows, councils, Project Brain, runtime, gates). | [Installation](installation.md) |
-| Vectora Kit block | The part of a shared file (`AGENTS.md`, `docs/README.md`, `.gitignore`) between `aios:start`/`aios:end` markers that the framework owns and refreshes; the rest belongs to the project. | [Installation](installation.md#what-gets-installed) |
+| Vectora Kit block | The part of a shared file (`AGENTS.md`, `docs/README.md`, `.gitignore`) between `vectora-kit:start`/`vectora-kit:end` markers that the framework owns and refreshes; the rest belongs to the project. | [Installation](installation.md#what-gets-installed) |
 | Allowed files | Files and directories the task assignee may change. | [Workflow](agents.md#agent-task) |
 | Autonomy level | What an agent may do without a human: L0 advise, L1 draft, L2 implement, L3 coordinate; L4 operate is human-only. | [Autonomy levels](../policies/autonomy-levels.md) |
 | Brain entry | A typed, dated, owned knowledge record in `project-brain/` (pattern, anti-pattern, lesson, incident, report, release, design note, context). | [Project Brain](../project-brain/README.md#entry-format) |
@@ -29,13 +29,13 @@ Project terms. A new term is added here first and only then used in documents, c
 | Handoff report | Result, changed files, evidence of checks, limitations, open questions and the next owner. | [Template](../templates/handoff-report.md) |
 | Independent review | A check of a result by another agent or human in a separate session with a fresh context; the author never approves their own change. | [Workflow](agents.md#workflow) |
 | KPI | A metric from the metrics dictionary attached to an agent; targets are set by humans. | [Metrics](organization/metrics.md) |
-| Lock file | `.aios/lock.json` — installed framework version and hashes of installed framework files; the basis of safe updates. | [Installation](installation.md#update) |
+| Lock file | `vectora-kit/lock.json` — installed framework version and hashes of installed framework files; the basis of safe updates. | [Installation](installation.md#update) |
 | Major decision | A decision classified in the approval matrix as requiring a council recommendation and a human approver. | [Approval matrix](../policies/approval-matrix.md) |
 | Managed file | A framework file that `vectora-kit update` refreshes unless the project changed it. | [Installation](installation.md#what-gets-installed) |
 | MCP | Model Context Protocol — the protocol for connecting tools to agents; none are connected by default; the product may build or connect servers via an ADR. | [MCP](../integrations/mcp.md) |
 | Playbook | Step-by-step response to an operational situation; humans act, agents assist. | [Playbooks](../playbooks/README.md) |
 | Project Brain | The persistent project knowledge: one search entry point over canonical documents plus typed entries. | [Project Brain](../project-brain/README.md) |
-| Project configuration | `.aios.yml` — the project, its stack, profile, memory, quality strictness and runtimes; injected into agents as Project context. | [Installation](installation.md#project-configuration-aiosyml) |
+| Project configuration | `vectora-kit.yml` — the project, its stack, profile, memory, quality strictness and runtimes; injected into agents as Project context. | [Installation](installation.md#project-configuration-vectora-kityml) |
 | Quality gate | An automated command or evidence requirement a change must pass at a stage. | [Quality gates](../policies/quality-gates.md) |
 | Role | A job title the organization recognizes; served by exactly one agent. | [Role index](catalog/agents.md#role-index) |
 | Runtime adapter | Generator of agent files for one agent runtime (Claude Code, Codex, OpenCode, Cursor, Windsurf, Copilot). | [Agent runtimes](../integrations/agent-runtimes.md) |

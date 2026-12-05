@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { loadProjectConfig } from './lib/org.mjs';
+import { lockFile } from './lib/kit-files.mjs';
 import { detectPackageManager, runScriptCommand } from './lib/package-manager.mjs';
 import { cliArgs, isMain } from './lib/entry.mjs';
 
@@ -18,8 +19,8 @@ export function loadGates(file = join(root, 'policies', 'quality-gates.json')) {
 }
 
 // Gates marked frameworkOnly (e.g. the framework's own script tests) run only in the framework source repository,
-// not in projects where Vectora Kit is installed (.aios/lock.json present).
-export function selectGates(gates, stage, { installed = existsSync(join(root, '.aios', 'lock.json')) } = {}) {
+// not in projects where Vectora Kit is installed (vectora-kit/lock.json, or the pre-3.0 .aios/lock.json, present).
+export function selectGates(gates, stage, { installed = Boolean(lockFile(root)) } = {}) {
   const order = ['pre-merge', 'pre-release'];
   const upTo = order.indexOf(stage);
   if (upTo === -1) throw new Error(`unknown stage "${stage}"; known: ${order.join(', ')}`);

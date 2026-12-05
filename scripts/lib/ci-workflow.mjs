@@ -6,6 +6,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { detectPackageManager, LOCKFILES } from './package-manager.mjs';
 
+// Actions that exist only in the generated copy, not in the template. Pinned to commit digests with the version
+// in a comment; Renovate updates them through the custom manager in renovate.json, so keep this exact format.
+const PNPM_SETUP = 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1';
+const BUN_SETUP = 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0';
+
 function hasPackageManagerField(dir) {
   try {
     return typeof JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).packageManager === 'string';
@@ -25,17 +30,18 @@ export function ciWorkflow(dir, template) {
   const text = template.toString('utf8').replace(/\r\n/g, '\n');
   const at = text.indexOf('      - uses: actions/setup-node@');
   if (at === -1) throw new Error('ai-checks.yml template: setup-node step not found');
-  const setupNode = text.slice(at).match(/actions\/setup-node@(\S+)/)[1];
+  // A digest pin keeps its "# vX.Y.Z" comment, so Renovate in the project still knows the version.
+  const setupNode = text.slice(at).match(/actions\/setup-node@(\S+(?: # \S+)?)/)[1];
   const pm = detectPackageManager(dir);
   const locked = LOCKFILES.some(([file, owner]) => owner === pm && existsSync(join(dir, file)));
   const versionFile = ['.nvmrc', '.node-version'].find((f) => existsSync(join(dir, f)));
 
   const steps = [];
   if (pm === 'pnpm') {
-    steps.push('      - uses: pnpm/action-setup@v6');
+    steps.push(`      - uses: ${PNPM_SETUP}`);
     if (!hasPackageManagerField(dir)) steps.push('        with:', '          version: latest');
   }
-  if (pm === 'bun') steps.push('      - uses: oven-sh/setup-bun@v2');
+  if (pm === 'bun') steps.push(`      - uses: ${BUN_SETUP}`);
   steps.push(`      - uses: actions/setup-node@${setupNode}`, '        with:', versionFile ? `          node-version-file: ${versionFile}` : '          node-version: lts/*');
   if (locked && pm !== 'bun') steps.push(`          cache: ${pm}`);
   if (pm === 'yarn') {
